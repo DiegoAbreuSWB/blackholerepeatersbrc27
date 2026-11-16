@@ -1,0 +1,27 @@
+{
+  "requests_attack_arm": 1120000,
+  "exposed_old_flag": 9985,
+  "exposed_model_flag": 14979,
+  "classification_agreement": 0.9940089285714285,
+  "conditional_effect_old_flag_pp": [
+    17.195793690535805,
+    [
+      16.38351847081042,
+      18.03253287388037
+    ]
+  ],
+  "conditional_effect_model_flag_pp": [
+    20.108151411976767,
+    [
+      19.42881256560117,
+      20.809020730655256
+    ]
+  ],
+  "non_exposed_effect_model_flag_pp": [
+    0.005701249116532627,
+    [
+      -0.030404255113956568,
+      0.04243947748507515
+    ]
+  ]
+}
