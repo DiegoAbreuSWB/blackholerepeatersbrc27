@@ -55,14 +55,15 @@ class QraBarretKokA(BarretKokA):
             self._qra_click_time = msg.time
 
     def _entanglement_succeed(self):
-        super()._entanglement_succeed()
         ctx = ctx_of(self)
+        if ctx is not None and ctx.noise is not None:
+            # the pair is born at the click: set the memory clock BEFORE super() triggers the resource-manager
+            # update, which decoheres the memory (audit finding F1: the previous pair's timestamp was used)
+            self.memory._qra_last_update = getattr(self, "_qra_click_time", self.owner.timeline.now())
+        super()._entanglement_succeed()
         if ctx is not None:
-            now = self.owner.timeline.now()
-            born = getattr(self, "_qra_click_time", now)
             if ctx.noise is not None:
-                self.memory._qra_last_update = born
-                ctx.noise.decohere(self.memory, now)
+                ctx.noise.decohere(self.memory, self.owner.timeline.now())
             ctx.on_generation(self, True)
 
     def _entanglement_fail(self):
