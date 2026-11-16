@@ -68,6 +68,18 @@ def node_name(v) -> str:
     return f"n{v}"
 
 
+USEFUL_MARGIN = 1e-9
+
+
+def is_useful(f_phi_plus: float, threshold: float = 0.5) -> bool:
+    """Delivered pair counts as useful only if F(Phi+) is strictly above the threshold.
+
+    F = 0.5 is reachable by separable states, so the boundary itself is excluded (with a numerical margin;
+    audit finding M1: F = 0.49999999999999994 was excluded only by rounding).
+    """
+    return f_phi_plus > threshold + USEFUL_MARGIN
+
+
 # ---------------------------------------------------------------------------------------------
 # Topology
 # ---------------------------------------------------------------------------------------------
@@ -352,7 +364,7 @@ class RequestController:
         s["del_label_fidelity"] = info.fidelity
         s["delivered"] = 1
         s["latency_ps"] = self.tl.now() - r.t_start
-        s["above_threshold"] = int(summ["F_phi_plus"] >= self.fidelity_threshold)
+        s["above_threshold"] = int(is_useful(summ["F_phi_plus"], self.fidelity_threshold))
         self._finish(r, "SUCCESS")
 
     def _active_between(self, a, b):

@@ -6,8 +6,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from qra.experiments.sequence_net import RunSpec, run_sequence
-from qra.physical.params import load_profile
+from qra.experiments.sequence_net import RunSpec, is_useful, run_sequence
+from qra.physical.params import HardwareProfile, load_profile
 
 
 # ---------------------------------------------------------------------------------------------
@@ -31,3 +31,22 @@ def test_photonic_and_fast_agree_under_decoherence():
                                        swap_failure_budget=None, window_ps=10**10, slot_ps=50 * 10**9))
         out[gm] = pd.DataFrame(ctrl.results()).del_F_phi_plus.to_numpy()
     assert np.allclose(out["photonic"], out["fast"], atol=2e-3)
+
+
+# ---------------------------------------------------------------------------------------------
+# M1 — "useful" must exclude F = 0.5 (reachable by separable states)
+# ---------------------------------------------------------------------------------------------
+def test_useful_threshold_is_strict():
+    assert not is_useful(0.5, 0.5)
+    assert not is_useful(0.49999999999999994, 0.5)
+    assert not is_useful(0.5 + 1e-12, 0.5)
+    assert is_useful(0.5 + 1e-6, 0.5)
+    assert is_useful(0.92, 0.5)
+
+
+def test_wrong_basis_attack_deliveries_are_never_useful():
+    pol = {1: dict(variant="operation", report_success=True, targets=frozenset({"n0"}), seed=1)}
+    ctrl, _ = run_sequence(RunSpec(nx.path_graph(3), HardwareProfile(), [(0, 2)] * 6, seed=2, policies=pol))
+    df = pd.DataFrame(ctrl.results())
+    ok = df[df.outcome == "SUCCESS"]
+    assert len(ok) > 0 and (ok.del_F_phi_plus <= 0.5 + 1e-9).all() and (ok.above_threshold == 0).all()
