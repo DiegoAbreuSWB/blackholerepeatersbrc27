@@ -50,3 +50,14 @@ def test_wrong_basis_attack_deliveries_are_never_useful():
     df = pd.DataFrame(ctrl.results())
     ok = df[df.outcome == "SUCCESS"]
     assert len(ok) > 0 and (ok.del_F_phi_plus <= 0.5 + 1e-9).all() and (ok.above_threshold == 0).all()
+
+
+# ---------------------------------------------------------------------------------------------
+# F13 — t_coherence_s=None (no decoherence) crashed run_sequence
+# ---------------------------------------------------------------------------------------------
+def test_coherence_time_none_means_no_decoherence():
+    hw = HardwareProfile(raw_fidelity=0.95, generation_model="fast", t_coherence_s=None)
+    ctrl, _ = run_sequence(RunSpec(nx.path_graph(3), hw, [(0, 2)] * 3, seed=1, swap_failure_budget=None))
+    df = pd.DataFrame(ctrl.results())
+    assert (df.outcome == "SUCCESS").all()
+    assert np.allclose(df.del_F_phi_plus, 0.95 * 0.95 + 0.05 * 0.05 / 3, atol=1e-9)

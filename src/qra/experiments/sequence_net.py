@@ -432,7 +432,7 @@ def run_sequence(spec: RunSpec, trace: bool = False):
     for router in ctrl.routers.values():
         DeliveryApp(router, ctrl)
     noise = None
-    if spec.hw.t_coherence_s > 0 or spec.hw.gate_fidelity < 1 or spec.hw.meas_fidelity < 1:
+    if (spec.hw.t_coherence_s or 0) > 0 or spec.hw.gate_fidelity < 1 or spec.hw.meas_fidelity < 1:
         noise = NoiseModel(spec.hw.t_coherence_s, spec.hw.decoherence_errors,
                            spec.hw.gate_fidelity, spec.hw.meas_fidelity)
     policies = {node_name(v): QBHAPolicy(node=node_name(v), **kw) for v, kw in spec.policies.items()}
