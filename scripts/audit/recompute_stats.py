@@ -23,6 +23,8 @@ ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "results" / "raw" / "replication"
 OUT = ROOT / "results" / "audit" / "stats"
 LEVELS = ["A_orig", "A_swap", "B", "B_crn", "C"]
+# follow-up arms run only on the matched C subset (audit P1): included in sections 3-4 when their raw data exist
+OPTIONAL_LEVELS = [lv for lv in ("B_crn_p1", "C_v2") if any((RAW / lv).glob("*.csv.gz"))]
 COLS = ["rid", "epoch", "success", "eligible", "series", "n", "seed", "outcome"]
 EXTRA = ["above_threshold", "triggered", "del_F_phi_plus", "pairs_wasted", "latency_ps", "eg_success"]
 
@@ -151,7 +153,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     scs = {}
     import sys
-    for lv in LEVELS:
+    for lv in LEVELS + OPTIONAL_LEVELS:
         cache = OUT / f"scenarios_{lv}.csv"
         if "--cached" in sys.argv and cache.exists():
             scs[lv] = pd.read_csv(cache)
@@ -182,7 +184,7 @@ def main():
     keyc = scs["C"][["series", "n", "seed"]]
     matched = []
     msc = {}
-    for lv in LEVELS:
+    for lv in LEVELS + OPTIONAL_LEVELS:
         m = scs[lv].merge(keyc, on=["series", "n", "seed"], how="inner")
         msc[lv] = m
         matched.append(pooled_row(lv, m))
@@ -190,7 +192,9 @@ def main():
 
     # 4) paired differences between levels on common scenarios
     diffs = []
-    for a_, b_ in (("C", "B_crn"), ("B_crn", "A_swap"), ("B_crn", "B"), ("A_swap", "A_orig"), ("C", "A_swap")):
+    pairs = [("C", "B_crn"), ("B_crn", "A_swap"), ("B_crn", "B"), ("A_swap", "A_orig"), ("C", "A_swap")]
+    pairs += [p for p in (("B_crn_p1", "B_crn"), ("C_v2", "C"), ("C_v2", "B_crn_p1")) if set(p) <= set(scs)]
+    for a_, b_ in pairs:
         for scope, src in (("own", scs), ("C_subset", msc)):
             j = src[a_].merge(src[b_], on=["series", "n", "seed"], suffixes=("_1", "_2"))
             if len(j) < 3:
