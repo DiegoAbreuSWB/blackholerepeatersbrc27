@@ -26,6 +26,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from qra.experiments.replication import SERIES, _task, series_name  # noqa: E402
+from qra.metrics.provenance import campaign_manifest_path, write_manifest  # noqa: E402
 
 B_SERIES = [("grid", 0), ("ba", 3), ("er", 0.3)]
 N = 48
@@ -68,6 +69,8 @@ def cmd_run(args):
     logdir = ROOT / "results" / "raw" / "expansions_logs"
     logdir.mkdir(parents=True, exist_ok=True)
     if args.shard is None:
+        write_manifest(campaign_manifest_path(logdir, "run_expansions"),
+                       {"n_tasks": len(tasks), "only": args.only, "workers": args.workers})
         extra = ["--only", *args.only] if args.only else []
         procs = [subprocess.Popen([sys.executable, __file__, "run", "--workers", str(args.workers), "--shard", str(k),
                                    *extra], stdout=open(logdir / f"shard{k}.out", "w"), stderr=subprocess.STDOUT)

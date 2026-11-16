@@ -3,10 +3,13 @@
 A *scenario* (topology, parameter, n, seed) fixes, with independent seed streams:
   graph (topology stream), attackers + targets (attack stream), request list (traffic stream).
 Every level and both arms (baseline / attack) of a scenario use the same graph, attackers, targets and
-requests; the event stream is shared between arms (common random numbers). Baseline and attack are
-therefore *paired*, unlike the original study.
+requests, so baseline and attack are *paired* per scenario, unlike the original study. Common random numbers
+per request (identical physical randomness in both arms) hold exactly only for B_crn and C (``reseed_modulo``);
+in A_orig, A_swap and B the arms share the event seed but their random streams diverge after the first
+attack-dependent draw (audit findings E2/M4).
 
-Per-request rows are written to results/raw/<experiment>/<level>/<series>_n<n>_s<seed>.csv.gz.
+Per-request rows are written to results/raw/<experiment>/<level>/<series>_n<n>_s<seed>.csv.gz, each with a
+sidecar ``.manifest.json`` (content key, code hash, versions, data hash; see qra.metrics.provenance).
 """
 from __future__ import annotations
 
@@ -14,7 +17,7 @@ import os
 import time
 import traceback
 from concurrent.futures import ProcessPoolExecutor, as_completed
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import networkx as nx
@@ -22,6 +25,7 @@ import numpy as np
 import pandas as pd
 
 from ..attacks.qbha import select_attackers, select_targets
+from ..metrics.provenance import cache_status, reuse_allowed, write_sidecar
 from ..physical.params import HardwareProfile, load_profile
 from ..routing.hops import HopRouting
 from .level_a import sample_pairs_original, simulate_orig, simulate_swap
@@ -146,19 +150,29 @@ LEVEL_PROFILES = {
 }
 
 
+def task_spec(args, hw: HardwareProfile | None, window) -> dict:
+    """Everything that determines a replication task's output (the content-key input)."""
+    exp, level, topo, param, n, seed, intensity, variant, frac, placement, overrides = args
+    return dict(kind="replication", exp=exp, level=level, topo=topo, param=param, n=n, seed=seed,
+                intensity=intensity, variant=variant, frac=frac, placement=placement, overrides=overrides or {},
+                hardware=asdict(hw) if hw is not None else None, window_ps=window)
+
+
 def _task(args):
     exp, level, topo, param, n, seed, intensity, variant, frac, placement, overrides = args
     out = ROOT / "results" / "raw" / exp / level / f"{series_name(topo, param)}_n{n}_s{seed}.csv.gz"
-    if out.exists():
-        return str(out), 0.0, "cached"
     t0 = time.time()
     try:
-        scn = make_scenario(topo, param, n, seed, frac=frac, placement=placement)
         hw, window = None, None
         prof = LEVEL_PROFILES.get(level.split("@")[0])
         if prof is not None:
             hw = load_profile(ROOT / prof[0]).with_(**prof[1], **(overrides or {}))
             window = prof[2]
+        spec = task_spec(args, hw, window)
+        status = cache_status(out, spec)
+        if reuse_allowed(status):
+            return str(out), 0.0, f"cached({status})"
+        scn = make_scenario(topo, param, n, seed, frac=frac, placement=placement)
         df = run_level(level.split("@")[0], scn, hw, intensity=intensity, variant=variant, window_ps=window)
         df["wall_s"] = time.time() - t0
         df["intensity"], df["variant"], df["frac"], df["placement"] = intensity, variant, frac, placement
@@ -166,7 +180,8 @@ def _task(args):
         tmp = out.with_name(out.name + ".tmp")
         df.to_csv(tmp, index=False, compression="gzip")
         os.replace(tmp, out)          # atomic: an interrupted task never leaves a "finished" file
-        return str(out), time.time() - t0, "ok"
+        write_sidecar(out, spec, {"wall_s": time.time() - t0, "replaced": status})
+        return str(out), time.time() - t0, "ok" if status == "missing" else f"ok(recomputed {status})"
     except Exception:
         return str(out), time.time() - t0, "ERROR " + traceback.format_exc()
 

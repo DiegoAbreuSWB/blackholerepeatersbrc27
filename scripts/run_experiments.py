@@ -23,7 +23,7 @@ import subprocess  # noqa: E402
 import time  # noqa: E402
 
 from qra.experiments.replication import ROOT, SERIES, SIZES, _task, series_name  # noqa: E402
-from qra.metrics.provenance import write_manifest  # noqa: E402
+from qra.metrics.provenance import campaign_manifest_path, write_manifest  # noqa: E402
 
 ALL_SERIES = [(t, p) for t, p in SERIES]
 C_SERIES = [("grid", 0), ("ba", 3), ("er", 0.3)]
@@ -56,7 +56,7 @@ def main():
     logdir = ROOT / "results" / "raw" / "replication"
     logdir.mkdir(parents=True, exist_ok=True)
     if args.shard is None:   # coordinator: spawn one independent process per shard and wait
-        write_manifest(logdir / "manifest_run_experiments.json",
+        write_manifest(campaign_manifest_path(logdir, "run_experiments"),
                        {"pid": os.getpid(), "n_tasks": len(tasks), "plan": [(n, len(t)) for n, t in plan],
                         "workers": args.workers})
         extra = ["--only", *args.only] if args.only else []

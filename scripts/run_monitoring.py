@@ -27,6 +27,7 @@ import pandas as pd  # noqa: E402
 from qra.monitoring.detectors import (agg_alarm, node_alarm, prf, qst_alarm, qst_src_alarm,  # noqa: E402
                                       sample_tomography, src_alarm)
 from qra.monitoring.experiment import VARIANTS, run_monitoring_task  # noqa: E402
+from qra.metrics.provenance import campaign_manifest_path, write_manifest  # noqa: E402
 
 TOPOS = [("grid", 0, 24), ("ba", 3, 48), ("er", 0.3, 48)]
 K = 300
@@ -41,6 +42,8 @@ def cmd_run(args):
     logdir = ROOT / "results" / "raw" / "monitoring"
     logdir.mkdir(parents=True, exist_ok=True)
     if args.shard is None:
+        write_manifest(campaign_manifest_path(logdir, "run_monitoring"),
+                       {"n_tasks": len(tasks), "seeds": args.seeds, "workers": args.workers})
         procs = [subprocess.Popen([sys.executable, __file__, "run", "--workers", str(args.workers), "--seeds",
                                    str(args.seeds), "--shard", str(k)],
                                   stdout=open(logdir / f"shard{k}.out", "w"), stderr=subprocess.STDOUT)

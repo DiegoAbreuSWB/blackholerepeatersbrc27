@@ -21,7 +21,7 @@ warnings.filterwarnings("ignore", category=SyntaxWarning)
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from qra.experiments.replication import ROOT, SERIES, SIZES, run_batch, series_name  # noqa: E402
-from qra.metrics.provenance import write_manifest  # noqa: E402
+from qra.metrics.provenance import campaign_manifest_path, write_manifest  # noqa: E402
 
 
 def main():
@@ -50,7 +50,7 @@ def main():
     # biggest jobs first for better load balancing
     tasks.sort(key=lambda t: (t[1].startswith("A"), -t[4]))
     t0 = time.time()
-    write_manifest(ROOT / "results" / "raw" / args.exp / f"manifest_{'_'.join(args.levels)}.json",
+    write_manifest(campaign_manifest_path(ROOT / "results" / "raw" / args.exp, '_'.join(args.levels)),
                    {"args": vars(args), "n_tasks": len(tasks)})
     run_batch(tasks, args.workers, ROOT / "results" / "raw" / args.exp / "batch.log")
     print(f"{len(tasks)} tasks in {time.time() - t0:.0f}s")

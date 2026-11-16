@@ -17,6 +17,7 @@ import numpy as np
 import pandas as pd
 
 from ..experiments.replication import ROOT, make_scenario, series_name
+from ..metrics.provenance import cache_status, reuse_allowed, write_sidecar
 from ..physical.params import load_profile
 
 VARIANTS = {
@@ -31,8 +32,12 @@ VARIANTS = {
 def run_monitoring_task(args):
     vname, topo, param, n, seed, K, profile, overrides = args
     base = ROOT / "results" / "raw" / "monitoring" / vname / f"{series_name(topo, param)}_n{n}_s{seed}"
-    if Path(str(base) + "_requests.csv.gz").exists():
-        return str(base), 0.0, "cached"
+    done = Path(str(base) + "_requests.csv.gz")
+    spec = dict(kind="monitoring", variant=vname, attack=VARIANTS[vname], topo=topo, param=param, n=n, seed=seed,
+                K=K, profile=str(profile), overrides=overrides or {})
+    status = cache_status(done, spec)
+    if reuse_allowed(status):
+        return str(base), 0.0, f"cached({status})"
     t0 = time.time()
     try:
         from ..experiments.level_a import sample_pairs_original
@@ -61,6 +66,8 @@ def run_monitoring_task(args):
         # the requests file marks completion: write it last and atomically
         req.to_csv(str(base) + "_requests.csv.gz.tmp", index=False, compression="gzip")
         os.replace(str(base) + "_requests.csv.gz.tmp", str(base) + "_requests.csv.gz")
-        return str(base), time.time() - t0, "ok"
+        write_sidecar(done, spec, {"wall_s": time.time() - t0, "replaced": status,
+                                   "companions": {"swaps": base.name + "_swaps.csv.gz", "truth": base.name + "_truth.csv"}})
+        return str(base), time.time() - t0, "ok" if status == "missing" else f"ok(recomputed {status})"
     except Exception:
         return str(base), time.time() - t0, "ERROR " + traceback.format_exc()

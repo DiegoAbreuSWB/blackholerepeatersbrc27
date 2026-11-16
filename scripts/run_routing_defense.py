@@ -111,6 +111,8 @@ def main():
     df = pd.DataFrame(rows)
     out = ROOT / "results" / "processed"
     df.to_csv(out / "routing_defense_runs.csv", index=False)
+    from qra.metrics.provenance import campaign_manifest_path, write_manifest
+    write_manifest(campaign_manifest_path(out, "routing_defense"), {"args": vars(args), "rows": len(df)})
     df["series"] = df.horizon.astype(str) + ":" + df.series
     g = df.groupby("series")
     summ = pd.DataFrame({
