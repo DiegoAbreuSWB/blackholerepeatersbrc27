@@ -1,0 +1,4 @@
+level,requests,trig_in_baseline,eligswaps_in_baseline,malicious_fail_in_baseline,trig_on_static_noneligible,runtime_elig_on_static_noneligible,static_elig_requests_attack_epoch,static_elig_with_runtime_elig,static_elig_triggered,malicious_fail_without_trigger,success_without_delivery,delivery_without_success,useful_without_success,swaps_ok_gt_swaps,success_flag_mismatch
+B,336000,0,0,0,0,0,1540,1467,692,0,0,0,0,0,0
+B_crn,336000,0,0,0,0,0,1540,1465,699,0,0,0,0,0,0
+C,48000,0,0,0,0,0,284,284,142,0,0,0,0,0,0

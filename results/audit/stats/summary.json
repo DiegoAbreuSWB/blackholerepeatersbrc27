@@ -1,0 +1,30 @@
+{
+  "unpaired_share_negative": 0.26785714285714285,
+  "unpaired_share_ci_covers_0": 0.9285714285714286,
+  "unpaired_range": [
+    -1.1999999999999957,
+    1.75
+  ],
+  "points_ci_excludes_0": {
+    "A_orig": 22,
+    "A_swap": 54,
+    "B": 4,
+    "B_crn": 31,
+    "C": 6
+  },
+  "points": {
+    "A_orig": 56,
+    "A_swap": 56,
+    "B": 56,
+    "B_crn": 56,
+    "C": 12
+  },
+  "mde80_median": {
+    "A_orig": 0.40249463577478184,
+    "A_swap": 0.1370551634329571,
+    "B": 1.7845592774557526,
+    "B_crn": 0.27945248668268,
+    "C": 0.4436373751547322
+  },
+  "claims_mismatch": []
+}

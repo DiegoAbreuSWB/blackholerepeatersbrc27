@@ -1,0 +1,11 @@
+variant,window,QST,QST_SRC,AGG,SRC,NODE,NODE_SRC,T_mon,T_ref,F_delivered_mean
+abort_i0.5,attack,0.0,0.0,0.0,0.0,0.033,0.0,0.906,0.91,1.0
+abort_i0.5,clean,0.0,0.0,0.0,0.0,0.0,0.0,0.906,0.91,1.0
+abort_i1.0,attack,0.0,0.0,0.0,0.0,0.067,0.133,0.9,0.91,1.0
+abort_i1.0,clean,0.0,0.0,0.0,0.0,0.0,0.0,0.906,0.91,1.0
+control_drop,attack,0.0,0.0,0.033,0.0,0.0,0.0,0.904,0.91,1.0
+control_drop,clean,0.0,0.0,0.0,0.0,0.0,0.0,0.906,0.91,1.0
+control_flip,attack,0.0,0.0,0.0,0.0,0.0,0.0,0.914,0.91,0.988
+control_flip,clean,0.0,0.0,0.0,0.0,0.0,0.0,0.906,0.91,1.0
+operation_success,attack,0.0,0.0,0.0,0.0,0.0,0.0,0.914,0.91,0.991
+operation_success,clean,0.0,0.0,0.0,0.0,0.0,0.0,0.906,0.91,1.0

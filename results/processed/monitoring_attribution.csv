@@ -1,0 +1,6 @@
+variant,NODE_precision,NODE_recall,NODE_SRC_precision,NODE_SRC_recall
+abort_i0.5,1.0,0.004,,0.0
+abort_i1.0,1.0,0.017,1.0,0.024
+control_drop,,0.0,,0.0
+control_flip,,0.0,,0.0
+operation_success,,0.0,,0.0

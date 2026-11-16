@@ -1,0 +1,4 @@
+..................................FF....                                 [100%]
+=========================== short test summary info ===========================
+FAILED tests/test_memory_decoherence.py::test_fast_bk_matches_photonic_bk[pair0]
+FAILED tests/test_memory_decoherence.py::test_fast_bk_matches_photonic_bk[pair1]

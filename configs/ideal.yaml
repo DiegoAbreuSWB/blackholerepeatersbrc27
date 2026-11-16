@@ -1,0 +1,21 @@
+# Scenario 1 — ideal (debugging / analytical comparison). No loss, no noise, no decoherence.
+# Level B of the replication overrides swap_success_prob with the paper's 0.8 (same semantics:
+# probability that a swap attempt succeeds) — see configs/original_replication.yaml.
+hardware:
+  name: ideal
+  link_length_km: 1.0
+  attenuation_db_per_km: 0.0
+  raw_fidelity: 1.0
+  memory_efficiency: 1.0
+  memory_frequency_hz: 2000000.0
+  t_coherence_s: -1.0
+  decoherence_errors: [0.3333333333333333, 0.3333333333333333, 0.3333333333333333]
+  memory_cutoff_s: -1.0
+  memo_size: 4
+  detector_efficiency: 1.0
+  dark_count_hz: 0.0
+  time_resolution_ps: 150
+  swap_success_prob: 1.0
+  gate_fidelity: 1.0
+  meas_fidelity: 1.0
+  generation_model: photonic

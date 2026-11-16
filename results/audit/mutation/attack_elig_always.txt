@@ -1,0 +1,4 @@
+FF.........                                                              [100%]
+=========================== short test summary info ===========================
+FAILED tests/test_black_hole_attack.py::test_abort_blocks_target_requests_only
+FAILED tests/test_black_hole_attack.py::test_natural_failures_are_not_labelled_attacks

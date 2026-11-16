@@ -1,0 +1,13 @@
+...FFFFFFFFFF.........................F.                                 [100%]
+=========================== short test summary info ===========================
+FAILED tests/test_memory_decoherence.py::test_density_decoherence_matches_sequence_bds[0.05-errors0]
+FAILED tests/test_memory_decoherence.py::test_density_decoherence_matches_sequence_bds[0.05-errors1]
+FAILED tests/test_memory_decoherence.py::test_density_decoherence_matches_sequence_bds[0.05-errors2]
+FAILED tests/test_memory_decoherence.py::test_density_decoherence_matches_sequence_bds[0.3-errors0]
+FAILED tests/test_memory_decoherence.py::test_density_decoherence_matches_sequence_bds[0.3-errors1]
+FAILED tests/test_memory_decoherence.py::test_density_decoherence_matches_sequence_bds[0.3-errors2]
+FAILED tests/test_memory_decoherence.py::test_density_decoherence_matches_sequence_bds[1.0-errors0]
+FAILED tests/test_memory_decoherence.py::test_density_decoherence_matches_sequence_bds[1.0-errors1]
+FAILED tests/test_memory_decoherence.py::test_density_decoherence_matches_sequence_bds[1.0-errors2]
+FAILED tests/test_memory_decoherence.py::test_shorter_coherence_never_improves_fidelity
+FAILED tests/test_memory_decoherence.py::test_fidelity_monotone_in_coherence_time_and_distance

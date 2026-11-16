@@ -1,0 +1,4 @@
+FF....                                                                   [100%]
+=========================== short test summary info ===========================
+FAILED tests/test_level_a.py::test_orig_two_hop_honest_matches_closed_form - ...
+FAILED tests/test_level_a.py::test_orig_two_hop_attacked_matches_closed_form

@@ -1,0 +1,7 @@
+epoch,FAIL_SWAP,NO_ROUTE,SUCCESS,level,TIMEOUT
+attack,18724,3226,146050,B,
+baseline,18364,3226,146410,B,
+attack,18788,3226,145986,B_crn,
+baseline,18323,3226,146451,B_crn,
+attack,80,47,23872,C,1.0
+baseline,0,47,23953,C,0.0

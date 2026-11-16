@@ -1,0 +1,163 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage[numbers,sort&compress]{natbib}
+
+\title{Revisiting Quantum Black Hole Attacks: A Physically Grounded Evaluation of Malicious Repeaters in Quantum Entanglement Networks}
+\author{Draft prepared from the reproducible artefacts in \texttt{quantum-repeater-attacks/} -- authorship to be confirmed}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A Quantum Black Hole Attack (QBHA) is mounted by a compromised quantum repeater that selectively sabotages entanglement swapping for requests coming from a chosen target, wasting the elementary pairs already allocated along the route. Prior work evaluated the QBHA with a probabilistic model in which success probabilities are multiplied along a route and concluded that its impact is small, erratic in sign, and invisible to state and network tomography. We re-implement that study in the SeQUeNCe discrete-event simulator, where elementary pairs are heralded, Bell-state measurements are executed on the joint density matrix, Pauli-frame corrections are applied, memories are consumed, and classical signalling has latency. We first prove---against an independent four-qubit oracle, state by state---that SeQUeNCe performs genuine entanglement swapping, and we validate chained swapping, our physical extensions (memory decoherence, gate and readout noise), a calibrated fast-forward heralding model, and the attack implementation. We then compare four levels on the original topologies with a paired design: the original code, the paper's textual semantics, SeQUeNCe in an ideal regime, and SeQUeNCe with near-term nitrogen-vacancy hardware parameters. The targeted attack's aggregate effect has the same sign and similar magnitude at every level ($0.21$--$0.34$ percentage points), decreasing with size and density, while requests whose route crosses an attacker that targets them lose $\approx30$ points of success and waste $1.5$--$3.3\times$ more elementary pairs. The sign changes reported originally are explained by its unpaired design. With NV hardware, success saturates and decoherence, not the attacker, determines how many deliveries are usable. A monitoring study using only observables shows that tomography of delivered pairs is structurally blind to aborted swaps, that state-corrupting variants are rarely caught because they touch about 1\% of the traffic, and that source-conditioned control-plane telemetry is the most effective (but still weak) detector.
+\end{abstract}
+
+\section{Introduction}
+Entanglement-based quantum networks rely on intermediate repeaters to extend entanglement through entanglement swapping~\cite{briegel1998repeaters}. Because end users cannot inspect the internal operation of repeaters, a compromised repeater can degrade the network without altering the quantum states that are eventually delivered~\cite{suzuki2015classification,satoh2018hijacking,satoh2021attacking}. Smith \emph{et al.}~\cite{smith2025ataques,smith2025blackhole} analysed two such threats, the Quantum Hijacking Attack and the Quantum Black Hole Attack (QBHA), and evaluated the QBHA by simulation on grid, Barab\'asi--Albert (BA) and Erd\H{o}s--R\'enyi (ER) topologies. They reported that, under a targeted attack, the difference $T_s=T_p-T_a$ between the success rates without and with attack is small and fluctuates in sign, and argued that state tomography (QST) and network tomography (QNT)~\cite{altepeter2005tomography,deandrade2022qnt,deandrade2024qnt} cannot detect the attack.
+
+That evaluation used a probabilistic model without time, loss, decoherence, memory limits or classical signalling. Our audit of the authors' public artefacts shows, in addition, that the parameter described as the swap success probability (0.8) is a per-node factor that enters three times in each swap, that one-hop requests always succeed, and that $T_s$ is the difference of two \emph{independent} averages in percentage points. This paper asks whether the qualitative behaviour of the QBHA survives when the probabilistic abstraction is replaced by explicit entanglement generation, swapping and control in a physical simulator. Our contributions are:
+\begin{enumerate}
+\item A code-level audit of the original model and of SeQUeNCe~1.3.1~\cite{wu2021sequence}, separating what each simulates explicitly from what it abstracts (Sec.~\ref{sec:model}).
+\item A validation, against an independent four-qubit oracle, that SeQUeNCe's swapping executes a Bell-state measurement on the joint state and that the delivered state is the one quantum mechanics predicts, including chained swaps and negative controls (Sec.~\ref{sec:validation}).
+\item An implementation of three QBHA variants inside the swapping protocol, with ground truth kept separate from observables (Sec.~\ref{sec:threat}).
+\item A paired, multi-level comparison (original code, textual semantics, SeQUeNCe ideal, SeQUeNCe with near-term NV parameters) on the original topologies, plus expansions and a monitoring study that tests---rather than assumes---the detectability claims (Secs.~\ref{sec:results}--\ref{sec:monitoring}).
+\end{enumerate}
+
+\section{Background and Related Work}
+\paragraph{Entanglement swapping.} Given pairs $|\Phi^+\rangle_{A R_1}$ and $|\Phi^+\rangle_{R_2 B}$, a Bell-state measurement (BSM) on $(R_1,R_2)$ projects $(A,B)$ onto one of four Bell states with probability $1/4$ each; after a Pauli correction $Z^{m_0}X^{m_1}$ conditioned on the classical outcome $(m_0,m_1)$, $(A,B)$ is left in $|\Phi^+\rangle$. For Werner inputs of fidelities $F_1,F_2$ the output fidelity is $F_1F_2+(1-F_1)(1-F_2)/3$~\cite{briegel1998repeaters}. Entanglement is quantified by the concurrence~\cite{wootters1998concurrence} and the negativity~\cite{vidal2002negativity}.
+\paragraph{Repeater attacks.} Suzuki and Van Meter classified repeater attacks~\cite{suzuki2015classification}; Satoh \emph{et al.} analysed the network impact of hijacked repeaters and showed that randomised, cryptographically secure selection of Bell pairs for tomography mitigates them~\cite{satoh2018hijacking,satoh2021attacking}. Harkness \emph{et al.} studied partially corrupted repeater chains~\cite{harkness2024partially}. QNT estimates link and network properties from end-node measurements~\cite{deandrade2022qnt,deandrade2024qnt}.
+\paragraph{Simulation.} SeQUeNCe~\cite{wu2021sequence} is a discrete-event simulator with quantum memories, Barrett--Kok heralded generation~\cite{barrett2005efficient}, reservation-based resource management and several quantum-state formalisms.
+
+\section{Threat Model and Research Questions}\label{sec:threat}
+An adversary controls $\lfloor 0.2\,n\rfloor$ repeaters, each with one target drawn among honest nodes, as in the original code. A repeater observes only its own control plane: the reservation behind each swapping rule, including its initiator. A swap is \emph{eligible} if the reservation's initiator is the attacker's target. The \emph{intensity} is the probability of acting on an eligible swap and is independent of the physical swap success probability; intensity $0.5$ on top of $0.8$ reproduces the original attacker factor $0.4$. We implement three variants inside the swapping protocol:
+\begin{itemize}
+\item \textbf{QBHA-abort}: skip the BSM and report failure; the pairs are consumed.
+\item \textbf{QBHA-operation}: measure in the wrong basis ($Z\otimes Z$) and report failure, or (integrity variant) report success, delivering an unentangled pair.
+\item \textbf{QBHA-control}: perform a correct BSM, then drop, delay or corrupt (flip a Pauli-frame bit of) the classical result.
+\end{itemize}
+\noindent Research questions: (RQ1) Do the sign, magnitude and trend of $T_s$ persist from the abstract model to SeQUeNCe ideal and to SeQUeNCe with physical parameters? (RQ2) How do position, topology, number of swaps and memory affect the impact? (RQ3) What do loss, decoherence and signalling change? (RQ4) Do aggregate metrics hide target-conditioned degradation? (RQ5) Which monitoring methods detect which variant, and with how much data?
+
+\section{Physical and Protocol Modelling}\label{sec:model}
+\paragraph{Original model (level A-orig).} Each swap $k$ on route $(v_0{=}A,\dots,v_h{=}B)$ succeeds with probability $[F_1F_2+(1-F_1)(1-F_2)]\,p(A)\,p(v_k)\,p(v_{k+1})$ with $p=0.8$ for honest nodes and $0.4$ for an attacker whose target is $A$; with $F=1$ an honest swap succeeds with $0.512$. Routes are hop-count shortest paths (the authors cite qDijkstra~\cite{vanmeter2013path}; the code uses unweighted breadth-first search). Requests get two attempts, the second resuming from the failed swap; one-hop requests always succeed; EPR stocks are replenished every ten requests; there is no time, loss or decoherence. We re-implemented this model from the audited code. We also define \textbf{A-swap}, the paper's textual semantics: each swap succeeds with $0.8$, an eligible attacker sabotages it with probability $0.5$, and a request fails after two swap failures.
+\paragraph{SeQUeNCe (levels B and C).} Routers hold single-atom memories; each link has a mid-point BSM station and uses Barrett--Kok heralding; requests are RSVP reservations with one memory per end and two per interior node; swapping follows SeQUeNCe's nested schedule. We use the density-matrix formalism, in which the swap is a circuit (CNOT, Hadamard, two $Z$ measurements) applied to the joint state with Born-rule outcomes, followed by a Pauli correction at one end. SeQUeNCe also abstracts: the success of a swap is a coin drawn before the circuit, the heralded state is written directly as a Werner state, and the fidelity label propagated by the protocol is a heuristic. All our metrics read the true state from the quantum manager. We added (i) Pauli-channel memory decoherence applied lazily to the density matrix, with the rate model of SeQUeNCe's Bell-diagonal formalism, (ii) two-qubit depolarising gate noise and outcome bit-flips at the BSM, and (iii) a calibrated fast-forward Barrett--Kok generator that reproduces the per-attempt success, failure-round and timing statistics of the photonic implementation without simulating each attempt. Hop-count routing replaces SeQUeNCe's distance-based routing. Requests are confirmed only when both end memories point at each other.
+\paragraph{Hardware.} Level B is ideal (no loss or noise, swap success $0.8$). Level C uses one platform, near-term NV centres~\cite{rozpedek2019nearterm,hensen2015loophole}: telecom attenuation $0.2$\,dB/km, emission$\times$collection$\times$conversion efficiency $0.46\times0.49\times0.3$, detector efficiency $0.8$, heralded fidelity $0.92$, gate and readout fidelities $0.98$ and $0.95$, dephasing-dominated memory coherence $0.1$\,s derived from the per-attempt nuclear dephasing (with $1$\,s electron coherence~\cite{abobeih2018onesecond} as the optimistic bound), a $0.1$\,s cutoff, 2-km links and a deterministic gate-based BSM.
+
+\section{Implementation and Validation in SeQUeNCe}\label{sec:validation}
+\paragraph{Gate 1: swapping is physical.} On A--R--B (no A--B channel), we drove SeQUeNCe's unmodified swapping protocols and compared every outcome with a NumPy four-qubit oracle. Over 400 ideal trials, the A--B concurrence was $0$ before the swap; the uncorrected post-BSM state was exactly the Bell state predicted for each outcome (00$\to\Phi^+$, 01$\to\Psi^+$, 10$\to\Phi^-$, 11$\to\Psi^-$); outcomes were uniform (108/99/93/100); after correction $F(\Phi^+)=1$; the intermediate memories were reset; and the classical results arrived after exactly the channel delays. For 100 random mixed inputs, the delivered density matrix matched the oracle branch with maximum entry error $1.1\times10^{-16}$; Werner inputs matched the closed form to $10^{-9}$. Negative controls (swap disabled, missing pair, expired memory, lost classical result, wrong correction) produced no false success; a missing correction leaves a maximally entangled state in the wrong Pauli frame, which our validator distinguishes from the absence of entanglement. Fifty full-stack requests (reservation, heralding, swap, corrections) delivered $F=1$ only after both ends updated.
+\paragraph{Gate 2: chained swapping.} For 2--5 links the delivered fidelity matched the iterated Werner formula to machine precision (e.g., $F_0=0.9$: $0.813,\,0.738,\,0.673,\,0.617$), while SeQUeNCe's heuristic label deviated increasingly ($0.810,\,0.729,\,0.656,\,0.590$); latency grew monotonically ($87$--$200\,\mu$s at 1\,km per link); memories freed by early swaps regenerate links that are later discarded (1.4 wasted pairs per 5-link request even without failures).
+\paragraph{Gate 3: physics.} The density-matrix decoherence reproduced SeQUeNCe's Bell-diagonal decoherence and the BSM noise reproduced its analytical swapping formula to $10^{-12}$; the fast heralding model matched the photonic one in minimum latency and distribution; decoherence changed only fidelities, never the event history. With NV parameters, all requests on a 12-node grid were delivered but the delivered fidelity fell from $0.92$ (one hop) to $\approx0.55$ (two hops) and $\approx0.4$ (four hops).
+\paragraph{Gate 4: attack.} Requests outside the target were bit-for-bit identical to the attack-free run; aborted swaps executed no BSM and were attributed to the attack, while natural failures never were; the variants left distinct signatures (timeouts for dropped results, unentangled deliveries for wrong-basis measurements reported as success, perfect Bell states in the wrong frame for flipped results).
+
+\section{Experimental Methodology}
+Topologies, sizes ($n=12,\dots,96$), attacker fraction, targets, traffic (source uniform among honest nodes, destination uniform among the others), 100 requests per run and a two-failure budget follow the original code. Each scenario fixes graph, attackers, targets and requests through independent seed streams; both arms and all levels share them, and $T_s$ is computed per scenario (paired). We use 200 seeds per point for level A, 30 for B, and 20 for C on a subset (grid, BA $m{=}3$, ER $p{=}0.3$; $n\le48$) bounded by simulation cost. We report paired means with 95\% $t$ intervals, Wilcoxon tests, the share of scenarios with $T_s<0$, the effect on \emph{eligible} requests (routes crossing an attacker whose target is the source), the share of deliveries with $F\ge0.5$, delivered fidelity, wasted pairs and latency. For level A we also reproduce the original unpaired estimator (100 baseline runs vs.\ 100 other attacked runs).
+
+\section{Results}\label{sec:results}
+\paragraph{Does the behaviour persist? (RQ1).} Table~\ref{tab:pooled} pools all scenarios of each level. The aggregate effect of the targeted QBHA has the same sign and a similar magnitude at every level, between $0.21$ and $0.34$ percentage points (p.p.), and the effect restricted to eligible requests is $\approx30$\,p.p. in the textual model, in SeQUeNCe ideal and in SeQUeNCe with NV parameters. On the same 1680 scenarios, the paired difference between SeQUeNCe ideal and the textual model is $-0.05$\,p.p. $[-0.24,0.14]$. Per point (Fig.~\ref{fig:levels}), A-swap, B-crn and C follow the same curves: $T_s$ is small, positive and decreases with size and density. The original implementation (A-orig) agrees in pooled magnitude but is noisier and drifts to zero on large grids, where its own baseline success has collapsed (Sec.~\ref{sec:div}).
+
+\begin{table}[t]
+\centering\small
+\caption{Pooled paired effect of the targeted QBHA (intensity $0.4/0.8$). $T_s$ in p.p.\ with 95\% CI; SD is the per-scenario standard deviation; ``elig.'' is the effect on requests whose route crosses an attacker that targets their source (weighted by their number).}\label{tab:pooled}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Level & scen. & $T_p$ (\%) & $T_a$ (\%) & $T_s$ (p.p.) & SD & $T_s<0$ & elig. (p.p.)\\
+\midrule
+A-orig (original code) & 11200 & 60.65 & 60.37 & $0.274\;[0.236,0.313]$ & 2.08 & 9\% & 17.2\\
+A-swap (0.8 per swap) & 11200 & 88.89 & 88.63 & $0.263\;[0.247,0.279]$ & 0.87 & 4\% & 29.9\\
+B (SeQUeNCe ideal, weakly paired) & 1680 & 87.15 & 86.93 & $0.214\;[0.025,0.404]$ & 3.97 & 41\% & 31.0\\
+B-crn (SeQUeNCe ideal, CRN) & 1680 & 87.17 & 86.90 & $0.277\;[0.244,0.309]$ & 0.68 & 0\% & 30.2\\
+C (SeQUeNCe NV, CRN; subset) & 240 & 99.80 & 99.47 & $0.338\;[0.248,0.427]$ & 0.71 & 0\% & 28.5\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/replication_levels.png}
+\caption{Paired $T_s$ (mean and 95\% CI) per topology and size: original code (A-orig), textual semantics (A-swap), SeQUeNCe ideal with common random numbers (B-crn) and SeQUeNCe with NV parameters (C; grid, BA $m{=}3$, ER $p{=}0.3$, $n\le48$).}\label{fig:levels}
+\end{figure}
+
+\paragraph{Why the original figure looks erratic.} With the same graphs, attackers and requests but independent random streams in the two arms (level B), 41\% of the scenarios have $T_s<0$ and per-point intervals span $\pm1$--$3$\,p.p.; with common random numbers per request (B-crn), no scenario has $T_s<0$ and intervals shrink to $\pm0.1$--$0.4$\,p.p. The original study subtracted averages of independent runs with different graphs, request pairs and coin flips. An effect of $\sim0.3$\,p.p.\ under per-run noise of $\sim4$\,p.p.\ is enough to produce the sign changes of its Fig.~3; they need not reflect ``natural variations of the network''.
+
+\paragraph{Divergences and their causes.}\label{sec:div}
+(i)~In the original code the 0.8 factor enters three times per swap and EPR stocks deplete, so baseline success is $60.7\%$ (down to $17\%$ on the 96-node grid) against $88.9\%$ in the textual model; with little baseline success left, $T_s$ vanishes on large grids. (ii)~Failed swaps consume shared stocks in the original model, which slightly harms non-eligible requests ($+0.12$\,p.p.); in SeQUeNCe with sequential requests this coupling is exactly zero. (iii)~SeQUeNCe's nested swapping re-does lower-level swaps when a higher-level swap fails, which lowers baseline success by $1.7$\,p.p.\ on average ($4.6$ on grids) without changing $T_s$. (iv)~With NV hardware and a deterministic gate-based BSM, natural failures disappear ($T_p\approx99.8\%$), yet only $\approx60\%$ of the deliveries have $F(\Phi^+)\ge0.5$ ($36\%$ on grids). The attack removes deliveries but leaves the fidelity of the remaining ones unchanged (mean $0.596$ in both arms); counted on useful deliveries, $T_s$ is $0.125$\,p.p.\ $[0.065,0.185]$.
+
+\paragraph{Aggregate vs.\ conditioned metrics (RQ4).} Eligible requests are only $\approx1\%$ of the traffic: each attacker has a single target, and the route must cross it. For them the attack is severe (Table~\ref{tab:cost}): success drops by $30$\,p.p.\ in B-crn and $28.5$\,p.p.\ in C, wasted elementary pairs grow $1.5\times$ and $3.3\times$, and heralding attempts and latency increase. Requests outside the target are unaffected (identical outcomes in both arms). The QBHA is therefore not weak; it is \emph{diluted} by aggregate metrics.
+
+\begin{table}[t]
+\centering\small
+\caption{Per eligible request: cost of the attack (non-eligible requests are identical in both arms).}\label{tab:cost}
+\begin{tabular}{llrrrrr}
+\toprule
+Level & arm & success & pairs generated & pairs wasted & failed BK attempts & latency of successes\\
+\midrule
+B-crn & baseline & 76.6\% & 5.48 & 2.84 & 5.6 & 0.171 ms\\
+B-crn & attack & 46.4\% & 5.87 & 4.30 & 6.0 & 0.178 ms\\
+C & baseline & 100\% & 4.70 & 1.09 & 3465 & 78.5 ms\\
+C & attack & 71.5\% & 6.10 & 3.56 & 4456 & 86.2 ms\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The original estimator.} Applying the original estimator to the original model (mean of 100 attack-free runs minus mean of 100 \emph{other} attacked runs, Fig.~\ref{fig:unpaired}) gives negative values at $27\%$ of the 56 points, and $93\%$ of their 95\% intervals contain zero; the values range from $-1.2$ to $+1.75$\,p.p., which matches the range and erratic pattern of the published figure. On the same model, the paired estimate over 11200 scenarios is $0.274$\,p.p.\ $[0.236,0.313]$. The effect is real, small and positive; the original design lacks the power to resolve it point by point.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/replication_unpaired_vs_paired.png}
+\caption{Original model (A-orig): paired estimate with 95\% CI vs.\ the original unpaired estimator (100 vs.\ 100 independent runs, $\pm1.96$ SE).}\label{fig:unpaired}
+\end{figure}
+
+\paragraph{Exposure, placement and intensity (RQ2).} At $n=48$ (A-swap, 7 series, 200 seeds; B-crn, 3 series, 20 seeds), the aggregate effect grows with the fraction of attackers, from $0.04$\,p.p.\ (5\%) to $0.70$\,p.p.\ (40\%), while the effect on eligible requests stays at $\approx30$\,p.p.; the growth comes from exposure (eligible share $0.1\%\to2.2\%$). The per-request damage scales with intensity ($12$, $32$, $54$, $85$\,p.p.\ for $0.25$--$1.0$). Placing attackers on the highest-degree or highest-betweenness nodes triples the aggregate effect ($0.23\to0.70$\,p.p.) by tripling exposure; on scale-free graphs with $m=1$ it rises from $0.30$ to $\approx2$\,p.p., and on grids placement does not matter (Fig.~\ref{fig:expansions}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.49\linewidth]{figures/expansion_frac.png}\hfill
+\includegraphics[width=0.49\linewidth]{figures/expansion_placement.png}
+\caption{Left: $T_s$ vs.\ attacker fraction ($n=48$). Right: $T_s$ for random, highest-degree and highest-betweenness placement.}\label{fig:expansions}
+\end{figure}
+
+\paragraph{Physics (RQ3).} On the 24-node grid with NV parameters, gate and readout fidelity, coherence time and memory count leave success and $T_s$ unchanged (outcomes are identical under common random numbers) and change only quality: the share of useful deliveries ranges from $25\%$ ($T=10$\,ms) to $73\%$ ($T=1$\,s). Longer links (5 and 10\,km) and short cutoffs introduce natural failures (baseline success $90\%$ and $47\%$), and $T_s$ shrinks to $0.5$ and $0.3$\,p.p.\ because the attack then hits requests that would fail anyway. The attack's damage to \emph{useful} deliveries is $\le0.4$\,p.p.\ in every configuration: eligible requests cross at least one repeater and tend to be long, which is where decoherence already pushes fidelity below $0.5$.
+
+\paragraph{Avoiding suspicious repeaters.} Flagging repeaters from their reported swap outcomes per request source (observable control-plane telemetry) never flagged an honest node, but found $<0.2\%$, $0.4$--$3.7\%$ and $3$--$12\%$ of the attackers after 100, 1000 and 5000 monitoring requests; routing around flagged nodes produced no measurable gain.
+
+\section{Monitoring and Detection Analysis}\label{sec:monitoring}
+We tested, rather than assumed, the detectability claims. In SeQUeNCe ideal (grid $n=24$, BA $m=3$ and ER $p=0.3$ with $n=48$; 10 seeds each), every run serves 300 clean requests followed by 300 attacked ones, for five variants. Detectors use only observables: request outcomes, the swap result each repeater \emph{reports}, and single-shot tomography samples of 25\% of the delivered pairs, each measured in a random correlator basis (XX, YY or ZZ) and consumed, from which $\hat F=(1+\langle XX\rangle-\langle YY\rangle+\langle ZZ\rangle)/4$ is estimated. The simulator's true state is never used as a measurement. The first half of the clean epoch is the reference. False alarms are measured by running the same sequential procedure (windows grown by 25 requests) on the second clean half; detection is measured on the attacked epoch ($\alpha=0.01$, Bonferroni for per-source and per-node tests).
+
+\begin{table}[t]
+\centering\small
+\caption{Probability of detection within 300 attacked requests (30 runs per variant) and of a false alarm within 150 clean requests.}\label{tab:detect}
+\begin{tabular}{lrrrrrr}
+\toprule
+Detector & abort 0.5 & abort 1.0 & drop & flip & operation & false alarm\\
+\midrule
+QST, delivered pairs & 0 & 0 & 0 & 0 & 0 & 0\\
+QST per source & 0 & 0 & 0 & 0.10 & 0.03 & 0\\
+Aggregate success & 0 & 0.03 & 0.03 & 0 & 0 & 0\\
+Success per source & 0 & 0 & 0 & 0 & 0 & 0\\
+Reported failures per node & 0.07 & 0.20 & 0.03 & 0.03 & 0.03 & 0\\
+Reported failures per node$\times$source & 0.07 & 0.27 & 0 & 0 & 0 & 0.03\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:detect} supports a sharper version of the original claim. (i)~Tomography of delivered pairs is \emph{structurally} blind to the availability variants (abort, drop): they deliver fewer pairs, not worse ones (delivered fidelity $1.000$ before and during the attack). (ii)~Variants that corrupt states (flip, wrong-basis measurement reported as success) are detectable in principle: a corrupted pair reveals a wrong parity with probability $2/3$ when measured. But they affect only $\approx1\%$ of the deliveries, so within 300 requests only per-source tomography detects them, and only in 3--10\% of the runs; aggregate tomography never did. (iii)~Conditioned control-plane telemetry is the most effective against abort (27\% at intensity 1, 7\% at 0.5), with precision 1.0 when it fires but low recall. Detectability is bounded first by the small amount of traffic the attacker touches, and only then by the method. We did not implement link-level QNT; for the same reason as (i), it would see unchanged link states under abort.
+
+\section{Discussion and Threats to Validity}
+\paragraph{What changes with physics.} Replacing the probabilistic model by explicit generation, swapping and control does not change the sign, magnitude or trend of the QBHA's aggregate effect. What changes is the meaning of the metric. With near-term NV hardware the success rate saturates, and decoherence rather than the attacker decides whether a delivered pair is usable. Under these conditions, the paper's success-rate metric overstates the damage to useful entanglement, and a fidelity-conditioned delivery metric should be preferred.
+\paragraph{Internal validity.} SeQUeNCe's swap success is a coin drawn before the circuit and its heralded state is imposed; we validated that both are applied consistently, but they remain abstractions. The fast heralding model reproduces the photonic one statistically, not event by event. Decoherence and gate noise are our extensions, validated against SeQUeNCe's own Bell-diagonal formulas. Our attack implementation was tested against ground truth, but a real attacker could also forge the telemetry used by our node detectors, which we did not model.
+\paragraph{External validity.} Requests are sequential, as in the original study; concurrent traffic would add memory contention and cross-request coupling (which the original model exhibits through shared EPR stocks). Level C covers three topologies up to 48 nodes because of simulation cost; one hardware platform was parameterised; link lengths are an assumption. The monitoring study uses ideal hardware, where any corrupted pair is a clear signal; with noisy baselines, integrity attacks would be harder to detect.
+\paragraph{Statistical validity.} Effects are paired per scenario, with 200, 30 and 20 seeds per point for levels A, B and C; pooled estimates have tight intervals, while single points in C have wide ones. No runs were discarded. The two pairing designs for SeQUeNCe are reported side by side so that the cost of the original unpaired design is explicit.
+
+\section{Conclusion}
+We re-evaluated the Quantum Black Hole Attack in a simulator that executes entanglement swapping, after proving state by state that it does. Across the original code, the paper's textual semantics, SeQUeNCe in an ideal regime and SeQUeNCe with near-term NV parameters, the targeted attack has the same small positive aggregate effect ($\approx0.2$--$0.35$\,p.p.), decreasing with network size and density. The effect on the requests it targets is severe ($\approx30$\,p.p.\ fewer successes and $1.5$--$3.3\times$ more wasted pairs). The erratic signs of the original figure are explained by its unpaired design. The attack's visibility depends on what it does: tomography of delivered pairs cannot see aborted swaps by construction, and even state-corrupting variants are rarely caught because so little traffic is affected. Two lessons follow for evaluating repeater attacks: use target-conditioned metrics and paired designs, and report delivered-pair quality alongside success, because with realistic hardware physics already decides most of what is useful.
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+\end{document}

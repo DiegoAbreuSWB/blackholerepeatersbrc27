@@ -1,0 +1,10 @@
+{
+  "SPEED_OF_LIGHT_m_per_ps": 0.0002,
+  "intended_attenuation_db_per_m": 0.0002,
+  "intended_half_link_m": 1000.0,
+  "intended_half_link_loss": 0.045007413978564004,
+  "intended_half_link_delay_ps": 5000000.0,
+  "intended_router_router_cc_delay_ps": 10000000.0,
+  "eta_link": 0.0516612789334156,
+  "p_success_per_attempt": 0.0013344438705180852
+}

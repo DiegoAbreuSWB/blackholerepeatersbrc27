@@ -1,0 +1,84 @@
+{
+  "timestamp_utc": "2026-11-01T23:16:33.661251+00:00",
+  "python": "3.12.14",
+  "platform": "Windows-11-10.0.26100-SP0",
+  "packages": {
+    "sequence": "1.3.1",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "networkx": "3.7",
+    "pandas": "3.1.0"
+  },
+  "qra_src_sha256": "875e3bbfde76a6daaade7df7f5d6b59edd8f74902a2b0c6f4dc2fb33ef842626",
+  "command": "scripts/validate_swapping.py",
+  "gate": "GATE 1",
+  "verdict": "PASS",
+  "per_test": [
+    {
+      "test": "full_stack_ideal",
+      "count": 50,
+      "passed": 50,
+      "all_pass": true
+    },
+    {
+      "test": "ideal",
+      "count": 400,
+      "passed": 400,
+      "all_pass": true
+    },
+    {
+      "test": "neg_memory_expired",
+      "count": 20,
+      "passed": 20,
+      "all_pass": true
+    },
+    {
+      "test": "neg_result_lost_at_B",
+      "count": 20,
+      "passed": 20,
+      "all_pass": true
+    },
+    {
+      "test": "neg_swap_disabled",
+      "count": 20,
+      "passed": 20,
+      "all_pass": true
+    },
+    {
+      "test": "random_mixed",
+      "count": 100,
+      "passed": 100,
+      "all_pass": true
+    },
+    {
+      "test": "werner_0.7_0.6",
+      "count": 25,
+      "passed": 25,
+      "all_pass": true
+    },
+    {
+      "test": "werner_0.8_0.7",
+      "count": 25,
+      "passed": 25,
+      "all_pass": true
+    },
+    {
+      "test": "werner_0.95_0.9",
+      "count": 25,
+      "passed": 25,
+      "all_pass": true
+    },
+    {
+      "test": "werner_0.9_0.8",
+      "count": 25,
+      "passed": 25,
+      "all_pass": true
+    }
+  ],
+  "ideal_outcome_counts": {
+    "00": 108,
+    "11": 100,
+    "01": 99,
+    "10": 93
+  }
+}

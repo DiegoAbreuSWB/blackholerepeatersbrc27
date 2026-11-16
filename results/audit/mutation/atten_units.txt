@@ -1,0 +1,3 @@
+......................................F....................              [100%]
+=========================== short test summary info ===========================
+FAILED tests/test_memory_decoherence.py::test_fidelity_monotone_in_coherence_time_and_distance

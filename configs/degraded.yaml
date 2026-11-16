@@ -1,0 +1,21 @@
+# Scenario 3 — degraded: controlled worsening of the realistic scenario (longer links, faster
+# decoherence, noisier operations, lower raw fidelity). Values are the pessimistic ends of the
+# sensitivity ranges in docs/physical_parameters.md, not claims about a specific device.
+hardware:
+  name: degraded_nv
+  link_length_km: 10.0
+  attenuation_db_per_km: 0.2
+  raw_fidelity: 0.85
+  memory_efficiency: 0.06762
+  memory_frequency_hz: 2000000.0
+  t_coherence_s: 0.02
+  decoherence_errors: [0.0, 0.0, 1.0]
+  memory_cutoff_s: 0.02
+  memo_size: 4
+  detector_efficiency: 0.8
+  dark_count_hz: 10.0
+  time_resolution_ps: 150
+  swap_success_prob: 1.0
+  gate_fidelity: 0.95
+  meas_fidelity: 0.90
+  generation_model: fast

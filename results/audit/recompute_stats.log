@@ -1,0 +1,170 @@
+A_orig scenarios 11200
+A_swap scenarios 11200
+B scenarios 1680
+B_crn scenarios 1680
+C scenarios 240
+                               0        1        2        3        4
+level                     A_orig   A_swap        B    B_crn        C
+scenarios                  11200    11200     1680     1680      240
+seeds                        200      200       30       30       20
+points                        56       56       56       56       12
+Tp                       60.6462  88.8879  87.1488  87.1732  99.8042
+Ta                       60.3718  88.6252  86.9345  86.8964  99.4667
+Ts                        0.2745   0.2627   0.2143   0.2768   0.3375
+Ts_lo_t                    0.236   0.2465   0.0244   0.2442   0.2475
+Ts_hi_t                   0.3129   0.2788   0.4041   0.3093   0.4275
+Ts_lo_strat               0.2362    0.247   0.0249   0.2459   0.2498
+Ts_hi_strat               0.3127   0.2784   0.4037   0.3077   0.4252
+Ts_sd                     2.0772    0.872   3.9673     0.68   0.7076
+share_neg                 0.0929   0.0407   0.4054   0.0018      0.0
+share_zero                0.7405   0.7664   0.1274    0.806   0.7625
+n_req_total              1120000  1120000   168000   168000    24000
+n_elig_total                9985     9985     1540     1540      284
+elig_share                0.0089   0.0089   0.0092   0.0092   0.0118
+share_scen_no_elig        0.5983   0.5983    0.594    0.594   0.5208
+Ts_elig_ratio            17.2158  29.9149   30.974  30.1948  28.5211
+Ts_elig_mean_scen        18.2368  29.9949  31.1082  29.8229  30.0856
+n10_elig                    1967     3352      592      475       81
+n01_elig                     248      365      115       10        0
+n10_nonelig                24595     8981    12225        0        0
+n01_nonelig                23240     9026    12342        0        0
+Ts_nonelig                0.1226  -0.0041   -0.068      0.0      0.0
+scen_nonelig_discordant   0.2818   0.2491   0.9917      0.0      0.0
+Ts_lo_boot                 0.237    0.247   0.0405   0.2518   0.2667
+Ts_hi_boot                0.3135   0.2787   0.3881   0.3012   0.4042
+Ts_elig_ratio_lo         16.4054  28.8359  28.1207  28.1463  23.8095
+Ts_elig_ratio_hi         18.0602  30.9451  33.8387   32.291  33.3361
+Us                           NaN      NaN   0.2143   0.2768    0.125
+trig_attack_epoch            NaN      NaN    887.0    883.0    222.0
+trig_baseline_epoch          NaN      NaN      0.0      0.0      0.0
+                               0        1        2        3        4
+level                     A_orig   A_swap        B    B_crn        C
+scenarios                    240      240      240      240      240
+seeds                         20       20       20       20       20
+points                        12       12       12       12       12
+Tp                       64.7583     91.7  90.5042  90.2375  99.8042
+Ta                       64.0833  91.3958   90.175  89.8875  99.4667
+Ts                         0.675   0.3042   0.3292     0.35   0.3375
+Ts_lo_t                   0.3431   0.1698  -0.1624   0.2635   0.2475
+Ts_hi_t                   1.0069   0.4385   0.8207   0.4365   0.4275
+Ts_lo_strat               0.3485   0.1728  -0.1636   0.2657   0.2498
+Ts_hi_strat               1.0015   0.4355   0.8219   0.4343   0.4252
+Ts_sd                     2.6104   1.0566   3.8654   0.6803   0.7076
+share_neg                 0.1042   0.0917   0.3958      0.0      0.0
+share_zero                  0.65   0.6625   0.1292   0.7458   0.7625
+n_req_total                24000    24000    24000    24000    24000
+n_elig_total                 284      284      284      284      284
+elig_share                0.0118   0.0118   0.0118   0.0118   0.0118
+share_scen_no_elig        0.5208   0.5208   0.5208   0.5208   0.5208
+Ts_elig_ratio            22.1831  26.7606  30.6338  29.5775  28.5211
+Ts_elig_mean_scen        22.7543  26.8019  34.0794  31.0711  30.0856
+n10_elig                      72       89      108       84       81
+n01_elig                       9       13       21        0        0
+n10_nonelig                  829      250     1628        0        0
+n01_nonelig                  730      253     1636        0        0
+Ts_nonelig                0.4184  -0.0122  -0.0279      0.0      0.0
+scen_nonelig_discordant   0.4042   0.3333      1.0      0.0      0.0
+Ts_lo_boot                0.3624     0.15  -0.0125    0.275   0.2667
+Ts_hi_boot                0.9833    0.475   0.6667   0.4292   0.4042
+Ts_elig_ratio_lo         15.9528   20.339  24.6101  25.1632  23.8095
+Ts_elig_ratio_hi         28.0376     32.0  37.0374  34.0695  33.3361
+Us                           NaN      NaN   0.3292     0.35    0.125
+trig_attack_epoch            NaN      NaN    151.0    154.0    222.0
+trig_baseline_epoch          NaN      NaN      0.0      0.0      0.0
+           contrast     scope quantity  scenarios     mean       lo       hi
+0         C - B_crn       own       Ts        240  -0.0125  -0.0583   0.0333
+1         C - B_crn       own       Tp        240   9.5667   8.4426  10.6907
+2         C - B_crn  C_subset       Ts        240  -0.0125  -0.0583   0.0333
+3         C - B_crn  C_subset       Tp        240   9.5667   8.4426  10.6907
+4    B_crn - A_swap       own       Ts       1680   0.0095  -0.0332   0.0523
+5    B_crn - A_swap       own       Tp       1680  -1.6845  -1.8859  -1.4831
+6    B_crn - A_swap  C_subset       Ts        240   0.0458  -0.0894   0.1811
+7    B_crn - A_swap  C_subset       Tp        240  -1.4625  -1.9740  -0.9510
+8         B_crn - B       own       Ts       1680   0.0625  -0.1245   0.2495
+9         B_crn - B       own       Tp       1680   0.0244  -0.1583   0.2071
+10        B_crn - B  C_subset       Ts        240   0.0208  -0.4598   0.5015
+11        B_crn - B  C_subset       Tp        240  -0.2667  -0.7452   0.2119
+12  A_swap - A_orig       own       Ts      11200  -0.0118  -0.0521   0.0285
+13  A_swap - A_orig       own       Tp      11200  28.2416  27.9539  28.5293
+14  A_swap - A_orig  C_subset       Ts        240  -0.3708  -0.7337  -0.0080
+15  A_swap - A_orig  C_subset       Tp        240  26.9417  25.2841  28.5992
+16       C - A_swap       own       Ts        240   0.0333  -0.1062   0.1729
+17       C - A_swap       own       Tp        240   8.1042   7.2146   8.9937
+18       C - A_swap  C_subset       Ts        240   0.0333  -0.1062   0.1729
+19       C - A_swap  C_subset       Tp        240   8.1042   7.2146   8.9937
+     level quantity    claimed    recomputed  match
+0   A_orig        n  11200.000  11200.000000   True
+1   A_orig       Tp     60.650     60.646250   True
+2   A_orig       Ta     60.370     60.371786   True
+3   A_orig       Ts      0.274      0.274464   True
+4   A_orig       lo      0.236      0.235990   True
+5   A_orig       hi      0.313      0.312939   True
+6   A_orig       sd      2.080      2.077228   True
+7   A_orig      neg      0.090      0.092946   True
+8   A_orig     elig     17.200     17.215824   True
+9   A_swap        n  11200.000  11200.000000   True
+10  A_swap       Tp     88.890     88.887857   True
+11  A_swap       Ta     88.630     88.625179   True
+12  A_swap       Ts      0.263      0.262679   True
+13  A_swap       lo      0.247      0.246528   True
+14  A_swap       hi      0.279      0.278829   True
+15  A_swap       sd      0.870      0.871983   True
+16  A_swap      neg      0.040      0.040714   True
+17  A_swap     elig     29.900     29.914872   True
+18       B        n   1680.000   1680.000000   True
+19       B       Tp     87.150     87.148810   True
+20       B       Ta     86.930     86.934524   True
+21       B       Ts      0.214      0.214286   True
+22       B       lo      0.025      0.024439   True
+23       B       hi      0.404      0.404133   True
+24       B       sd      3.970      3.967322   True
+25       B      neg      0.410      0.405357   True
+26       B     elig     31.000     30.974026   True
+27   B_crn        n   1680.000   1680.000000   True
+28   B_crn       Tp     87.170     87.173214   True
+29   B_crn       Ta     86.900     86.896429   True
+30   B_crn       Ts      0.277      0.276786   True
+31   B_crn       lo      0.244      0.244247   True
+32   B_crn       hi      0.309      0.309324   True
+33   B_crn       sd      0.680      0.679967   True
+34   B_crn      neg      0.000      0.001786   True
+35   B_crn     elig     30.200     30.194805   True
+36       C        n    240.000    240.000000   True
+37       C       Tp     99.800     99.804167   True
+38       C       Ta     99.470     99.466667   True
+39       C       Ts      0.338      0.337500   True
+40       C       lo      0.248      0.247524   True
+41       C       hi      0.427      0.427476   True
+42       C       sd      0.710      0.707587   True
+43       C      neg      0.000      0.000000   True
+44       C     elig     28.500     28.521127   True
+{
+ "unpaired_share_negative": 0.26785714285714285,
+ "unpaired_share_ci_covers_0": 0.9285714285714286,
+ "unpaired_range": [
+  -1.1999999999999957,
+  1.75
+ ],
+ "points_ci_excludes_0": {
+  "A_orig": 22,
+  "A_swap": 54,
+  "B": 4,
+  "B_crn": 31,
+  "C": 6
+ },
+ "points": {
+  "A_orig": 56,
+  "A_swap": 56,
+  "B": 56,
+  "B_crn": 56,
+  "C": 12
+ },
+ "mde80_median": {
+  "A_orig": 0.40249463577478184,
+  "A_swap": 0.1370551634329571,
+  "B": 1.7845592774557526,
+  "B_crn": 0.27945248668268,
+  "C": 0.4436373751547322
+ },
+ "claims_mismatch": []
+}

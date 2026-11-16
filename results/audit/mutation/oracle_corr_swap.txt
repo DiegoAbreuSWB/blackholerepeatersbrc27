@@ -1,0 +1,9 @@
+..F.F..........................FF..F.F..F............................    [100%]
+=========================== short test summary info ===========================
+FAILED tests/test_swapping_physics.py::test_oracle_circuit_corrections_restore_phi_plus
+FAILED tests/test_swapping_physics.py::test_oracle_werner_closed_form - asser...
+FAILED tests/test_swapping_physics.py::test_sequence_arbitrary_mixed_inputs_match_oracle[1]
+FAILED tests/test_swapping_physics.py::test_sequence_arbitrary_mixed_inputs_match_oracle[2]
+FAILED tests/test_swapping_physics.py::test_sequence_arbitrary_mixed_inputs_match_oracle[5]
+FAILED tests/test_swapping_physics.py::test_sequence_arbitrary_mixed_inputs_match_oracle[7]
+FAILED tests/test_swapping_physics.py::test_sequence_arbitrary_mixed_inputs_match_oracle[10]

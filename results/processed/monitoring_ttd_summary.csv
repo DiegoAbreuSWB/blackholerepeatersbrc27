@@ -1,0 +1,6 @@
+variant,ttd_QST,ttd_QST_SRC,ttd_AGG,ttd_SRC,ttd_NODE,ttd_NODE_SRC
+abort_i0.5,,,,,112.5,225.0
+abort_i1.0,,,100.0,,145.8,118.8
+control_drop,,,150.0,,75.0,
+control_flip,,241.7,,,75.0,
+operation_success,,275.0,,,75.0,

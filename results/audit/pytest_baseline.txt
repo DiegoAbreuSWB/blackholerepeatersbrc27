@@ -1,0 +1,25 @@
+........................................................................ [ 49%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+============================== warnings summary ===============================
+tests/test_black_hole_attack.py: 10 warnings
+  C:\Users\diego.abreu\Documents\Desenvolvimento\BlackHoleRepeaters\quantum-repeater-attacks\.venv\Lib\site-packages\pandas\core\internals\blocks.py:354: DeprecationWarning: Bitwise inversion '~' on bool is deprecated and will be removed in Python 3.16. This returns the bitwise inversion of the underlying int object and is usually not what you expect from negating a bool. Use the 'not' operator for boolean negation or ~int(x) if you really want the bitwise inversion of the underlying int.
+    result = func(self.values, **kwargs)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================ slowest 15 durations =============================
+19.51s call     tests/test_memory_decoherence.py::test_fast_bk_matches_photonic_bk[pair1]
+18.60s call     tests/test_black_hole_attack.py::test_intensity_is_independent_of_physics
+14.42s call     tests/test_memory_decoherence.py::test_fast_bk_matches_photonic_bk[pair0]
+11.60s call     tests/test_swapping_physics.py::test_sequence_outcome_frequencies_are_uniform
+6.89s call     tests/test_multihop_swapping.py::test_latency_grows_with_links
+6.61s call     tests/test_memory_decoherence.py::test_fidelity_monotone_in_coherence_time_and_distance
+4.14s call     tests/test_black_hole_attack.py::test_natural_failures_are_not_labelled_attacks
+3.13s call     tests/test_multihop_swapping.py::test_memory_cutoff_shorter_than_protocol_prevents_delivery
+2.49s call     tests/test_black_hole_attack.py::test_control_delay_increases_latency_or_expires
+1.92s call     tests/test_black_hole_attack.py::test_abort_blocks_target_requests_only
+1.60s call     tests/test_multihop_swapping.py::test_chain_ideal_state_and_order[5]
+1.56s call     tests/test_multihop_swapping.py::test_chain_ideal_state_and_order[4]
+1.32s call     tests/test_swapping_physics.py::test_full_stack_ARB_ideal
+1.22s call     tests/test_level_a.py::test_orig_two_hop_honest_matches_closed_form
+1.15s call     tests/test_memory_decoherence.py::test_memories_released_and_states_normalized_after_run

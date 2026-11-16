@@ -1,0 +1,4 @@
+{'level': 'C', 'file': 'grid_n12_s0.csv.gz', 'wall_s': 42.77, 'rows_stored': 200, 'rows_new': 200, 'cols_missing': '', 'cols_extra': '', 'differing_cols': '', 'max_abs_diff': 0.0, 'identical': True}
+{'level': 'C', 'file': 'ba3_n12_s0.csv.gz', 'wall_s': 4.18, 'rows_stored': 200, 'rows_new': 200, 'cols_missing': '', 'cols_extra': '', 'differing_cols': 'del_best_bell(1)', 'max_abs_diff': 0.0, 'identical': False}
+{'level': 'C', 'file': 'er0.3_n12_s0.csv.gz', 'wall_s': 9.39, 'rows_stored': 200, 'rows_new': 200, 'cols_missing': '', 'cols_extra': '', 'differing_cols': '', 'max_abs_diff': 0.0, 'identical': True}
+{'level': 'C', 'file': 'er0.3_n24_s3.csv.gz', 'wall_s': 7.01, 'rows_stored': 200, 'rows_new': 200, 'cols_missing': '', 'cols_extra': '', 'differing_cols': '', 'max_abs_diff': 0.0, 'identical': True}
