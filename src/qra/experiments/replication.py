@@ -4,7 +4,7 @@ A *scenario* (topology, parameter, n, seed) fixes, with independent seed streams
   graph (topology stream), attackers + targets (attack stream), request list (traffic stream).
 Every level and both arms (baseline / attack) of a scenario use the same graph, attackers, targets and
 requests, so baseline and attack are *paired* per scenario, unlike the original study. Common random numbers
-per request (identical physical randomness in both arms) hold exactly only for B_crn and C (``reseed_modulo``);
+per request (identical physical randomness in both arms) hold exactly only for B_crn, B_crn_p1 and the C levels (``reseed_modulo``);
 in A_orig, A_swap and B the arms share the event seed but their random streams diverge after the first
 attack-dependent draw (audit findings E2/M4).
 
@@ -118,7 +118,7 @@ def run_level(level: str, scn: Scenario, hw: HardwareProfile | None = None, inte
         policies = {a: dict(variant=variant, targets=frozenset({node_name(scn.targets[a])}), intensity=intensity,
                             seed=scn.event_seed % (2**31) + a) for a in scn.attackers}
         k = len(scn.pairs)
-        crn = level.endswith("_crn") or level.startswith("C")   # C always uses common random numbers
+        crn = "_crn" in level or level.startswith("C")   # C* always use common random numbers
         spec = RunSpec(scn.graph, hw, scn.pairs + scn.pairs, seed=scn.event_seed % 100_000, policies=policies,
                        attack_from_request=k, window_ps=window_ps or 10**10, slot_ps=10**9,
                        swap_failure_budget=budget, reseed_modulo=k if crn else None)
@@ -147,6 +147,9 @@ LEVEL_PROFILES = {
     "B_crn": ("configs/ideal.yaml", {"swap_success_prob": 0.8}, 10**10),  # B with per-request common random numbers
     "C": ("configs/realistic.yaml", {}, 10**12),                          # 1 s window
     "C_degraded": ("configs/degraded.yaml", {}, 10**12),
+    # audit P1 follow-ups (matched C subset only)
+    "B_crn_p1": ("configs/ideal.yaml", {"swap_success_prob": 1.0}, 10**10),  # no natural swap failures
+    "C_v2": ("configs/nv_phenom_v2.yaml", {}, 10**12),                    # phenomenological NV-inspired profile
 }
 
 

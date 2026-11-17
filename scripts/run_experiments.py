@@ -51,6 +51,9 @@ def main():
         ("C", tasks_for("C", C_SERIES, (12, 24, 36, 48), range(20))),  # common random numbers per request
         ("B_crn", tasks_for("B_crn", ALL_SERIES, SIZES, range(30))),   # B with common random numbers per request
         ("A_orig2", tasks_for("A_orig", ALL_SERIES, SIZES, range(100, 200))),
+        # audit P1 follow-ups on the matched C subset (same graphs, attackers, targets and requests as C)
+        ("B_crn_p1", tasks_for("B_crn_p1", C_SERIES, (12, 24, 36, 48), range(20))),
+        ("C_v2", tasks_for("C_v2", C_SERIES, (12, 24, 36, 48), range(20))),
     ]
     tasks = [t for name, ts in plan if args.only is None or name in args.only for t in ts]
     logdir = ROOT / "results" / "raw" / "replication"
