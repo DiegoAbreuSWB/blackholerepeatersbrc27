@@ -43,31 +43,28 @@ RUNS_DIR = "_runs"
 ORPHAN_EXIT_CODE = 3
 
 
-def watch_parent(pid: int, poll_s: float = 1.0) -> threading.Thread:
+def watch_parent(pid: int, poll_s: float = 2.0) -> threading.Thread:
     """Exit this process (``os._exit(ORPHAN_EXIT_CODE)``) as soon as process ``pid`` has ended.
 
-    On Windows a handle to ``pid`` is opened now (while it surely runs: it just started this process) and a daemon
-    thread waits on it, so a later reuse of the pid cannot fool the check; elsewhere the thread polls
-    ``os.getppid()`` every ``poll_s`` seconds."""
-    if os.name == "nt":
-        import ctypes
-        k32 = ctypes.WinDLL("kernel32", use_last_error=True)
-        k32.OpenProcess.restype = ctypes.c_void_p
-        k32.OpenProcess.argtypes = (ctypes.c_uint32, ctypes.c_int, ctypes.c_uint32)
-        k32.WaitForSingleObject.restype = ctypes.c_uint32
-        k32.WaitForSingleObject.argtypes = (ctypes.c_void_p, ctypes.c_uint32)
-        handle = k32.OpenProcess(0x00100000, 0, int(pid))           # SYNCHRONIZE
-        if not handle:
-            os._exit(ORPHAN_EXIT_CODE)                                  # already gone
+    A daemon thread polls every ``poll_s`` seconds whether ``pid`` still exists with the creation time it had when
+    the watch started (so a later reuse of the pid cannot fool the check). On Windows this replaces an earlier
+    blocking ``WaitForSingleObject`` call through ctypes: shards using it died twice with the CPython fatal error
+    ``drop_gil: PyCOND_WAIT(gil->switch_cond) failed`` in that thread (docs/ids/08_mvp_results.md §4)."""
+    import psutil
+    try:
+        created = psutil.Process(int(pid)).create_time()
+    except psutil.Error:
+        os._exit(ORPHAN_EXIT_CODE)                                      # already gone
 
-        def wait() -> None:
-            k32.WaitForSingleObject(handle, 0xFFFFFFFF)                 # INFINITE; releases the GIL
-            os._exit(ORPHAN_EXIT_CODE)
-    else:
-        def wait() -> None:
-            while os.getppid() == int(pid):
-                time.sleep(poll_s)
-            os._exit(ORPHAN_EXIT_CODE)
+    def wait() -> None:
+        while True:
+            time.sleep(poll_s)
+            try:
+                if psutil.Process(int(pid)).create_time() != created:
+                    break
+            except psutil.Error:
+                break
+        os._exit(ORPHAN_EXIT_CODE)
     thread = threading.Thread(target=wait, name="watch-parent", daemon=True)
     thread.start()
     return thread
