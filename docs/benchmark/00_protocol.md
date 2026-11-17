@@ -114,3 +114,8 @@ Todo método produz uma série de escores s(t) em instantes de decisão a cada �
   - largura da janela móvel;
   - viabilidade de custo.
 - **Orçamento da campanha final:** até ~40 CPU·h, em etapas com retomada por chave.
+
+## Registro de desvios antes do congelamento
+
+- **2026-11-17, piloto principal 1** (`bench_pilot_main`, tag `bench-pilot-2026-11-17`): com colocação aleatória e alvo uniforme, as 4 colocações sorteadas (sementes 1000 e 1001, grade e BA) puseram o atacante em nós que nenhuma rota do alvo atravessa. A exposição planejada foi 0 e o casamento benigno deu p = 0: nenhum ataque executou ação. Isso não é baixa exposição, é ausência de ameaça. **Mudança:** `placement: relay` (atacante uniforme entre os nós que retransmitem alguma rota) e `target_choice: relayed` (alvo uniforme entre as origens que o atacante retransmite para algum destino). Um atacante seletivo escolhe uma vítima que consegue afetar; a exposição continua variando com o número de destinos cobertos e com a fração de tráfego. O piloto principal foi refeito (`bench_pilot_main2`). Decidido só com a tabela de episódios (G0) do piloto; nenhum resultado de detecção foi aberto.
+

@@ -10,7 +10,9 @@ import networkx as nx
 import numpy as np
 import pandas as pd
 
-PLACEMENTS = ("random", "degree", "betweenness", "fixed")   # fixed: explicit node (benchmark ambiguity case)
+# fixed: explicit node (benchmark ambiguity case); relay: uniform among nodes interior to >= 1 hop-count route
+PLACEMENTS = ("random", "degree", "betweenness", "fixed", "relay")
+TARGET_CHOICES = ("uniform", "relayed")   # relayed: a source with >= 1 route through the attacker
 # "all": untargeted (every swap at the attacker is eligible, ``QBHAPolicy(targeted=False)``)
 TARGET_MODES = ("source", "destination", "either", "all")
 TARGET_ROLE = {"source": "initiator", "destination": "responder", "either": "either", "all": "all"}
@@ -60,6 +62,12 @@ def place_attackers(graph, k: int, placement: str, rng: np.random.Generator, fix
         if fixed is None or k != 1:
             raise ValueError("placement fixed needs one explicit attacker node")
         return [_plain(fixed)]
+    if placement == "relay":
+        relay = sorted(relayed_sources(graph))
+        if len(relay) < k:
+            raise ValueError(f"only {len(relay)} relaying nodes for k={k} attackers")
+        idx = rng.choice(len(relay), size=k, replace=False)
+        return [_plain(relay[int(i)]) for i in idx]
     if placement == "random":
         idx = rng.choice(len(nodes), size=k, replace=False)
         return [_plain(nodes[int(i)]) for i in idx]
@@ -68,7 +76,25 @@ def place_attackers(graph, k: int, placement: str, rng: np.random.Generator, fix
     return [_plain(v) for v in sorted(nodes, key=lambda v: (-score[v], jitter[v]))[:k]]
 
 
-def choose_targets(graph, attackers, mode: str, rng: np.random.Generator, fixed=None) -> dict:
+def relayed_sources(graph) -> dict:
+    """{node: sorted sources s such that the node is interior to the hop-count route from s to some destination}
+    for every node that relays at least one route (``qra.routing.hops.HopRouting``)."""
+    from ..routing.hops import HopRouting
+    routing = HopRouting(graph)
+    out: dict = {}
+    nodes = _node_list(graph)
+    for s in nodes:
+        for d in nodes:
+            if s == d:
+                continue
+            r = routing.route(s, d)
+            for v in (r[1:-1] if r else []):
+                out.setdefault(v, set()).add(s)
+    return {v: sorted(ss) for v, ss in out.items()}
+
+
+def choose_targets(graph, attackers, mode: str, rng: np.random.Generator, fixed=None,
+                   choice: str = "uniform") -> dict:
     """One target per attacker, uniform over the non-attacker nodes (original model).
 
     ``mode`` (source | destination | either | all) does not change the draw: it sets which end of a request
@@ -83,6 +109,17 @@ def choose_targets(graph, attackers, mode: str, rng: np.random.Generator, fixed=
         raise ValueError("no non-attacker node to target")
     if fixed is not None:
         return {_plain(a): _plain(fixed) for a in attackers}
+    if choice == "relayed":
+        rel = relayed_sources(graph)
+        out = {}
+        for a in attackers:
+            cand = [s for s in rel.get(a, []) if s not in att]
+            if not cand:
+                raise ValueError(f"attacker {a} relays no route of a non-attacker source")
+            out[_plain(a)] = _plain(cand[int(rng.integers(len(cand)))])
+        return out
+    if choice != "uniform":
+        raise ValueError(f"unknown target choice {choice!r}; expected one of {TARGET_CHOICES}")
     return {_plain(a): _plain(honest[int(rng.integers(len(honest)))]) for a in attackers}
 
 

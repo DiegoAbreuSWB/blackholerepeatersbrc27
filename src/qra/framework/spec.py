@@ -127,6 +127,8 @@ SPEC_SCHEMA: dict = {
                 "benign_prob": _factor({"oneOf": [_FRAC, {"const": "matched"}]}),
                 # placement "fixed": explicit attacker and target nodes (graph indices)
                 "attacker_node": _factor({"type": "integer", "minimum": 0}),
+                # target choice: uniform over non-attackers (legacy) or "relayed" (a source the attacker relays)
+                "target_choice": _factor({"enum": ["uniform", "relayed"]}),
                 "target_node": _factor({"type": "integer", "minimum": 0}),
                 "schedule": {
                     "type": "object",
@@ -175,7 +177,7 @@ _FIELD_FACTORS = (
     ("attack", "intensity"), ("attack", "control_delay_ps"),
     ("attack", "schedule", "onset_frac"), ("attack", "schedule", "duration_frac"),
     ("attack", "schedule", "model"),
-    ("attack", "benign_prob"), ("attack", "attacker_node"), ("attack", "target_node"),
+    ("attack", "benign_prob"), ("attack", "attacker_node"), ("attack", "target_node"), ("attack", "target_choice"),
     ("signalling",),
     ("routing", "policy"), ("routing", "diverse_frac"), ("routing", "max_stretch"),
 )

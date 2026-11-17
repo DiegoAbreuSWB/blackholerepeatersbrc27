@@ -185,7 +185,8 @@ def build_run(resolved: dict) -> dict:
     rng_att = np.random.default_rng(spec.derive_seed(resolved, "attack"))
     attackers = attacks.place_attackers(graph, att["n_attackers"], att["placement"], rng_att,
                                         fixed=att.get("attacker_node"))
-    targets = attacks.choose_targets(graph, attackers, att["target_mode"], rng_att, fixed=att.get("target_node"))
+    targets = attacks.choose_targets(graph, attackers, att["target_mode"], rng_att, fixed=att.get("target_node"),
+                                     choice=att.get("target_choice", "uniform"))
     rng_tr = np.random.default_rng(spec.derive_seed(resolved, "traffic"))
     issue_times = traffic.issue_times(tr, rng_tr, t0_ps=ISSUE_T0_PS)
     first_target = targets[attackers[0]] if attackers else None

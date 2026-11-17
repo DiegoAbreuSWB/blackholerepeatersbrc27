@@ -2,7 +2,7 @@
 # the pilot is used only to size horizon, seeds, window and cost.
 # 2 topologies x 3 profiles x 5 conditions x 2 exposures x 2 seeds = 120 scenarios, 600 requests each.
 spec_version: 1
-campaign: bench_pilot_main
+campaign: bench_pilot_main2
 description: Benchmark pilot, grid 3x4 and BA(12,2), three physics arms, benign controls, two exposure levels.
 topology:
   - {family: grid, n: 12, param: 0}
@@ -24,7 +24,8 @@ traffic:
 attack:
   condition: [none, benign_avail, benign_integ, abort, operation_success]
   n_attackers: 1
-  placement: random
+  placement: relay
+  target_choice: relayed
   target_mode: source
   intensity: 1.0
   benign_prob: matched
