@@ -37,7 +37,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import pandas as pd  # noqa: E402
 
 from qra.framework import attacks, builder, runner, spec  # noqa: E402
-from qra.metrics.provenance import campaign_manifest_path, write_manifest  # noqa: E402
+from qra.metrics.provenance import cache_status, campaign_manifest_path, reuse_allowed, write_manifest  # noqa: E402
 
 RUNS_DIR = "_runs"
 ORPHAN_EXIT_CODE = 3
@@ -78,6 +78,17 @@ def campaign_tasks(campaign: str, ids=None, limit: int | None = None) -> list[tu
     if ids:
         tasks = [t for t in tasks if any(spec.scenario_id(t[0]).startswith(p) for p in ids)]
     return tasks[:limit] if limit is not None else tasks
+
+
+def pending_first(tasks: list[tuple[dict, str]], out: Path) -> list[tuple[dict, str]]:
+    """Tasks without a valid cached result first (then the others, which a shard skips in a fraction of a second),
+    so that a resumed campaign spreads the remaining work over every shard instead of the shard that died."""
+    def done(t) -> bool:
+        resolved, split = t
+        idx = builder.index_path(out, spec.scenario_id(resolved))
+        return reuse_allowed(cache_status(idx, runner.scenario_key_spec(resolved, split)))
+    flags = [done(t) for t in tasks]
+    return [t for t, f in zip(tasks, flags) if not f] + [t for t, f in zip(tasks, flags) if f]
 
 
 def run_shard(tasks: list[tuple[dict, str]], out: Path, shard: int, wall_budget_s: float | None,
@@ -147,6 +158,7 @@ def main() -> int:
                     help="per-scenario budget of simulator events (reproducible censoring); <= 0 disables it")
     ap.add_argument("--no-reuse", action="store_true", help="recompute scenarios whose cache is valid")
     ap.add_argument("--parent-pid", type=int, default=None, help=argparse.SUPPRESS)
+    ap.add_argument("--order-file", default=None, help=argparse.SUPPRESS)
     args = ap.parse_args()
     out = Path(args.out)
     budget = args.wall_budget_s if args.wall_budget_s > 0 else None
@@ -155,6 +167,9 @@ def main() -> int:
     if args.shard is not None:
         if args.parent_pid is not None:
             watch_parent(args.parent_pid)
+        if args.order_file:     # the coordinator's order (pending scenarios first), identical for every shard
+            by_id = {spec.scenario_id(r): (r, s) for r, s in tasks}
+            tasks = [by_id[sid] for sid in json.loads(Path(args.order_file).read_text(encoding="utf-8"))]
         run_shard(tasks[args.shard::args.workers], out, args.shard, budget, not args.no_reuse, events)
         return 0
 
@@ -173,6 +188,15 @@ def main() -> int:
                        "--event-budget", str(args.event_budget), "--parent-pid", str(os.getpid())]
         passthrough += (["--ids", *args.ids] if args.ids else []) + (["--limit", str(args.limit)] if args.limit else [])
         passthrough += ["--no-reuse"] if args.no_reuse else []
+        if not args.no_reuse:
+            ordered = pending_first(tasks, out)
+            order_file = out / RUNS_DIR / f"order_{time.strftime('%Y%m%dT%H%M%S')}.json"
+            order_file.write_text(json.dumps([spec.scenario_id(r) for r, _ in ordered]), encoding="utf-8")
+            passthrough += ["--order-file", str(order_file)]
+            n_pending = sum(1 for _ in ordered) - sum(
+                1 for t in ordered if reuse_allowed(cache_status(builder.index_path(out, spec.scenario_id(t[0])),
+                                                                 runner.scenario_key_spec(t[0], t[1]))))
+            print(f"{n_pending} of {len(tasks)} scenarios pending", flush=True)
         procs = []
         try:
             for k in range(workers):
