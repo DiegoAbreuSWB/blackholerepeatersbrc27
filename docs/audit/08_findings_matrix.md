@@ -114,3 +114,38 @@ Gravar, junto de cada `*.csv.gz`, um `*.json` com `source_hash()`, a config reso
 | Gate 5 original (comparação de níveis) | — | **PASS_WITH_LIMITATIONS** | A6-ST1, ST2 |
 | Gate 6 original (expansões e monitoramento) | — | expansões **NOT_VERIFIED** (proveniência); monitoramento **FAIL** (A7) | — |
 | Gate 7 original (artigo) | — | **NOT_VERIFIED** (não compilado) e exige revisões (`00_executive_verdict.md` § 2) | — |
+
+## 4. Status após o sprint de correções (2026-11-16/17)
+
+As seções 1–3 acima são o registro da auditoria de 2026-11-02 e ficam inalteradas. Esta seção registra o que foi feito depois, com a evidência de cada item. Status novos: **FIXED** (corrigido no código ou nos documentos, com teste ou script), **FIXED (opt-in)** (corrigido por uma opção nova, desligada por padrão para manter os dados legados bit a bit), **SUPERSEDED** (substituído por outra avaliação; o resultado antigo fica com ressalva), **PARTIAL**.
+
+Commits em `main` (git iniciado em 2026-11-16): `00a93da` linha de base; tags `campaign-2026-11-16` (braços do P1) e `campaign-mvp-2026-11-17` (campanha MVP do IDS). Identidade legada: `scripts/audit/repro_subset.py --levels B_crn C` dá 12/12 idênticos depois de todas as mudanças de `src/`.
+
+| ID | status | evidência |
+|---|---|---|
+| P1 | FIXED | repositório git, um commit por mudança, tag por campanha |
+| P2 | FIXED (dados novos) | `src/qra/metrics/provenance.py`: manifesto por arquivo de saída com chave sha256(spec ‖ hash de `src/` ‖ versões) e hash dos dados; manifestos de campanha com carimbo de tempo (commit `7137b31`; `docs/provenance.md`). Os dados legados continuam sem manifesto por arquivo (inventário de hashes em `results/audit/00_baseline_hashes.csv`) |
+| P3 | FIXED | cache por chave de conteúdo: `valid`/`stale`/`corrupt`/`legacy`; legado só com `QRA_ALLOW_LEGACY_CACHE=1` (`tests/test_provenance.py`) |
+| P4 | FIXED | 28 arquivos substituídos, originais preservados (`results/audit/replaced_stale_A_orig/`, commit `0cc7ef4`); só o ponto er0.3 n=96 muda; `claims_mismatch = []` |
+| P5 | FIXED | `scripts/make_paper_tables.py` gera `paper/tables/*.tex`; o artigo usa `\input` (commit `70cdb20`) |
+| F1 | FIXED | commit `32f0ae5`; `tests/test_regressions.py` (falha sem o patch) |
+| F2 | FIXED (opt-in) | perfil `configs/nv_phenom_v2.yaml` com taxas da fonte e convenção documentada (`docs/physical_parameters_v2.md`); o perfil v1 (`realistic.yaml`) fica como histórico, com as métricas de qualidade marcadas assim no relatório e no artigo |
+| F3, F3b | FIXED (opt-in) | `noise_model: rozpedek`: a₀/b₀ por tentativa nas memórias armazenadas do nó que tenta (contagem n_ef), a₁/b₁ por tempo (`tests/test_physics_v2.py`) |
+| F3c | FIXED (opt-in) | `meas_error_model: depolarizing` ⇒ inversão (1 − F_m)/2, conforme o Ap. B |
+| F4 | FIXED (opt-in) | `optical_interfaces_per_node: 1` serializa as tentativas por nó; transferência elétron→¹³C com F_g² nos nós intermediários. Um defeito de reservas sobrepostas, achado na revisão adversarial, foi corrigido antes do commit |
+| F10 | FIXED (v2) | cutoff de 50 ms derivado de F alvo para 2 saltos (análise e varredura em `docs/physical_parameters_v2.md`); v1 inalterado |
+| S3/F6 | FIXED (opt-in) | `readout_noise_mode: channel` aplica o erro de leitura como canal de Pauli médio (usado no v2) |
+| ST1 | FIXED | tabela pareada no subconjunto de C (`pooled_matched_C_subset.csv`, `paper/tables/matched.tex`); braço B-crn com p_swap = 1 (240 cenários): T_p idêntico ao de C (99,80 %), T_s 0,312 [0,230; 0,395]. A diferença B → C em T_p vem de p_swap, não da física |
+| ST2 | FIXED | relatório e artigo afirmam só sinal e tendência com o tamanho; a inversão persiste com a flag correta (grade 9,8, BA1 12,5 p.p. contra 22–33) |
+| E1 | FIXED | `scripts/audit/recompute_A_orig_eligibility.py`: condicional 20,1 [19,4; 20,8] p.p.; não expostas 0,006 [−0,030; 0,042]. Os +0,12 p.p. eram erro de classificação |
+| E2/M4 | PARTIAL | docstring corrigida (NAC exato só em B_crn, B_crn_p1 e C*); RNG de sabotagem separado no A_swap não implementado |
+| M1 | FIXED | commit `24d10c8` (0 de 984 000 registros mudam) |
+| F13 | FIXED | commit `b3b9f75` |
+| M5 | FIXED (IDS) | o log de eventos separa `g0_decided` de `g0_executed`; os rótulos do IDS usam a ação executada |
+| M6/F12 | FIXED (opt-in) | `signalling="causal"`: desfecho conhecido pela origem após o atraso de fibra; teardown propagado por nó (`tests/test_signalling.py`) |
+| L1–L4 | SUPERSEDED | o monitoramento antigo fica com ressalva explícita (relatório §4b, artigo §Monitoring) e não é citado como evidência. A avaliação nova (framework de IDS, campanha MVP) tem início sorteado com prior estacionário (L1), cada par medido uma vez e consumido (L2), detecção e falso alarme medidos nas mesmas janelas dos mesmos cenários de teste, com limiares escolhidos na validação (L3) e nenhuma taxa verdadeira nas vistas; o validador verifica ausência de verdade de campo por nome e por valor (L4) |
+| F5, F7, F8, F9, F11, F14, M3 | OPEN | não tratados neste sprint |
+| V1 | NOT_VERIFIED | sem dados originais |
+| V2 | NOT_VERIFIED | monitoramento e expansões antigos não foram regenerados; o artigo marca as expansões como não reverificadas |
+
+**Gates após o sprint:** A1 → **PASS** para dados novos (legado: PASS_WITH_LIMITATIONS); A4 → perfil `nv_phenom_v2` **PASS_WITH_LIMITATIONS** (fenomenológico, combinação de parâmetros não demonstrada); A6 → **PASS_WITH_LIMITATIONS** (ST1/ST2 resolvidos; poder por ponto continua baixo); A7 → avaliação antiga continua **FAIL**, substituída pela do framework (resultado na campanha MVP, `docs/ids/08_mvp_results.md`).
