@@ -190,3 +190,50 @@ def test_detectors_receive_no_ground_truth():
     obs = _synthetic({"S": [("S", "A", "D")]}, bad=None)
     cols = set(obs.requests.columns) | set(obs.parities.columns) | set(obs.reports.columns)
     assert not any(c.startswith("g0_") or c in ("kind", "condition", "node_uid", "t_on", "is_attacker") for c in cols)
+
+
+def _mixed(seed: int = 5) -> Observations:
+    """Synthetic scenario with every evidence kind: failures, rejections, node reports and parities (random)."""
+    rng = np.random.default_rng(seed)
+    routes = [("S", "A", "B", "D"), ("S", "A", "C", "D"), ("T", "B", "D2"), ("T", "C", "A", "S")]
+    reqs, pars, reps = [], [], []
+    for rid in range(400):
+        route = routes[int(rng.integers(len(routes)))]
+        t = int(rid * 0.5 * PS) + int(rng.integers(PS // 10))
+        outcome = rng.choice(["SUCCESS", "FAIL_SWAP", "TIMEOUT", "REJECTED"], p=[0.6, 0.2, 0.05, 0.15])
+        late = rng.random() < 0.05
+        reqs.append(dict(request_id=rid, src=route[0], dst=route[-1], route=route, t_issue=t, t_issue_avail=t + 10,
+                         outcome=None if late else outcome, t_out=np.nan if late else float(t + int(3 * PS)),
+                         measured=outcome == "SUCCESS"))
+        if outcome != "REJECTED":
+            for v in route[1:-1]:
+                reps.append(dict(request_id=rid, node=v, ok=bool(outcome == "SUCCESS" or rng.random() < 0.5),
+                                 t_avail=t + int(rng.integers(2 * PS)), src=route[0]))
+        if outcome == "SUCCESS" and rng.random() < 0.7:
+            b = ("XX", "YY", "ZZ")[int(rng.integers(3))]
+            pars.append(dict(request_id=rid, basis=b, parity=int(rng.choice([-1, 1])), t_avail=t + int(4 * PS)))
+    obs = _obs(reqs, pars, sorted(reps, key=lambda r: r["t_avail"]))
+    par = obs.parities.sort_values("t_avail", kind="stable").reset_index(drop=True)
+    return dataclasses.replace(obs, parities=par)
+
+
+@pytest.mark.parametrize("window_s", [7, 30])
+def test_vectorised_window_features_match_the_direct_computation(window_s):
+    from qra.benchmark.detectors import window_features, window_features_reference
+    eng = ScenarioEngine(_mixed(), window_ps=window_s * PS, step_ps=2 * PS)
+    fast, ref = window_features(eng), window_features_reference(eng)
+    assert list(fast.columns) == list(ref.columns)
+    for c in ref.columns:
+        assert np.allclose(fast[c].to_numpy(float), ref[c].to_numpy(float), rtol=1e-12, atol=1e-12), c
+
+
+def test_window_features_never_depend_on_future_observations():
+    from qra.benchmark.detectors import window_features
+    full = _mixed(seed=8)
+    cut = int(full.t_end * 0.5)
+    e_full = ScenarioEngine(full, window_ps=20 * PS, step_ps=3 * PS)
+    e_past = ScenarioEngine(dataclasses.replace(full.until(cut), t_end=full.t_end), window_ps=20 * PS, step_ps=3 * PS)
+    a, b = window_features(e_full), window_features(e_past)
+    k = a.t <= cut
+    for c in a.columns:
+        assert np.allclose(a.loc[k, c].to_numpy(float), b.loc[k, c].to_numpy(float)), c

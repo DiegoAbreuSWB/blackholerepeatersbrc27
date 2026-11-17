@@ -81,36 +81,46 @@ class ScenarioEngine:
         pre = t_avail <= lo
         return pre if pre.sum() >= MIN_REFERENCE else t_avail <= t
 
+    def _arrays(self) -> dict:
+        """Numpy copies of the evidence columns used by the GLR scan (pandas column access is slow per instant)."""
+        if getattr(self, "_arr", None) is None:
+            p, o, r = self.par, self.out, self.rep
+            self._arr = {
+                "p_t": p.t_avail.to_numpy(), "p_hops": p.hops.to_numpy(), "p_basis": p.basis.to_numpy(),
+                "p_agree": p.agree.to_numpy(),
+                "o_t": o.t_avail.to_numpy(), "o_hops": o.hops.to_numpy(), "o_y": o.y.to_numpy(),
+                "r_t": r.t_avail.to_numpy(), "r_y": r.y.to_numpy(),
+            }
+        return self._arr
+
     def _glr_at(self, t: int) -> dict:
         res = {}
         lo = t - self.W
+        A = self._arrays()
         # parities
-        p = self.par
-        if len(p):
-            ta = p.t_avail.to_numpy()
+        if len(self.par):
+            ta = A["p_t"]
             win = (ta <= t) & (ta > lo)
             if win.any():
                 ref = self._reference(ta, t, lo)
-                lam0 = inf.parity_baseline(p.hops.to_numpy()[ref], p.basis.to_numpy()[ref], p.agree.to_numpy()[ref],
-                                           p.hops.to_numpy()[win], p.basis.to_numpy()[win])
-                a = np.where(p.agree.to_numpy()[win] == 1, 1.0, -1.0) * lam0
+                lam0 = inf.parity_baseline(A["p_hops"][ref], A["p_basis"][ref], A["p_agree"][ref],
+                                           A["p_hops"][win], A["p_basis"][win])
+                a = np.where(A["p_agree"][win] == 1, 1.0, -1.0) * lam0
                 res["parity"] = inf.glr_parity(a, self.memb["parity"][win])
-        o = self.out
-        if len(o):
-            ta = o.t_avail.to_numpy()
+        if len(self.out):
+            ta = A["o_t"]
             win = (ta <= t) & (ta > lo)
             if win.any():
                 ref = self._reference(ta, t, lo)
-                p0 = inf.rate_baseline(o.hops.to_numpy()[ref], o.y.to_numpy()[ref], o.hops.to_numpy()[win])
-                res["outcome"] = inf.glr_failure(o.y.to_numpy()[win].astype(float), p0, self.memb["outcome"][win])
-        r = self.rep
-        if len(r):
-            ta = r.t_avail.to_numpy()
+                p0 = inf.rate_baseline(A["o_hops"][ref], A["o_y"][ref], A["o_hops"][win])
+                res["outcome"] = inf.glr_failure(A["o_y"][win].astype(float), p0, self.memb["outcome"][win])
+        if len(self.rep):
+            ta = A["r_t"]
             win = (ta <= t) & (ta > lo)
             if win.any():
                 ref = self._reference(ta, t, lo)
-                p0 = inf.rate_baseline(np.zeros(int(ref.sum())), r.y.to_numpy()[ref], np.zeros(int(win.sum())))
-                res["report"] = inf.glr_failure(r.y.to_numpy()[win].astype(float), p0, self.memb["report"][win])
+                p0 = inf.rate_baseline(np.zeros(int(ref.sum())), A["r_y"][ref], np.zeros(int(win.sum())))
+                res["report"] = inf.glr_failure(A["r_y"][win].astype(float), p0, self.memb["report"][win])
         return res
 
     def glr_state(self) -> GLRState:
@@ -221,19 +231,33 @@ class ScenarioEngine:
             return self._route_scores(t_i, d, q0)[0]
         raise ValueError(f"unknown method {method!r}")
 
+    def _windows(self, t_item: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """Index bounds [lo, hi) of the trailing window (t - W, t] of every decision time, for items sorted by
+        availability time (``hi`` is also the number of items available at t)."""
+        return (np.searchsorted(t_item, self.times - self.W, side="right"),
+                np.searchsorted(t_item, self.times, side="right"))
+
     def _route_scores(self, t_i, d, q0):
         """Per-route window z-scores of parity disagreement; score = max over routes; node votes for localization."""
-        routes = self.par.route.to_numpy()
+        code_of: dict = {}
+        codes = np.array([code_of.setdefault(r, len(code_of)) for r in self.par.route.tolist()], dtype=np.int64)
+        names = list(code_of)
+        R = len(names)
+        lo, hi = self._windows(t_i)
+        d = np.asarray(d, dtype=float)
         series = np.zeros(len(self.times))
         votes = []
-        for k, t in enumerate(self.times):
-            m = (t_i <= t) & (t_i > t - self.W)
+        for k in range(len(self.times)):
             zs = {}
-            if m.sum():
-                df = pd.DataFrame({"r": routes[m], "d": d[m], "e": q0[m]})
-                for rt, g in df.groupby("r", sort=False):
-                    e = g.e.to_numpy()
-                    zs[rt] = (g.d.sum() - e.sum()) / np.sqrt(max((e * (1 - e)).sum(), 1e-9))
+            if hi[k] > lo[k]:
+                sl = slice(lo[k], hi[k])
+                c = codes[sl]
+                n = np.bincount(c, minlength=R)
+                sd = np.bincount(c, weights=d[sl], minlength=R)
+                se = np.bincount(c, weights=q0[sl], minlength=R)
+                sv = np.bincount(c, weights=q0[sl] * (1 - q0[sl]), minlength=R)
+                for j in np.flatnonzero(n):
+                    zs[names[j]] = (sd[j] - se[j]) / np.sqrt(max(sv[j], 1e-9))
             series[k] = max(zs.values()) if zs else 0.0
             votes.append(zs)
         return series, votes
@@ -321,8 +345,112 @@ def _z(k, n, p):
     return (k - n * p) / np.sqrt(max(n * p * (1 - p), 1e-9))
 
 
+def _codes(values) -> tuple[np.ndarray, int]:
+    """Integer codes of hashable values (missing values -> -1) and the number of distinct codes."""
+    codes, uniq = pd.factorize(pd.Series(list(values), dtype=object), use_na_sentinel=True)
+    return np.asarray(codes, dtype=np.int64), len(uniq)
+
+
+def _group_max_z(codes: np.ndarray, K: int, y: np.ndarray, base: float) -> tuple[float, int]:
+    """Max over the groups present (code >= 0) of the failure z-score against ``base``; groups with >= 1 failure."""
+    ok = codes >= 0
+    c, yy = codes[ok], y[ok]
+    n = np.bincount(c, minlength=K)
+    s = np.bincount(c, weights=yy, minlength=K)
+    present = n > 0
+    if not present.any():
+        return 0.0, 0
+    z = (s[present] - n[present] * base) / np.sqrt(np.maximum(n[present] * base * (1 - base), 1e-9))
+    return float(z.max()), int((s[present] > 0).sum())
+
+
+FEATURE_COLUMNS = ("n_issued", "reject_frac", "n_out", "fail_frac", "fail_z", "max_src_fail_z", "n_src_fail",
+                   "n_reports", "report_fail_frac", "max_node_fail_z", "max_node_src_fail_z", "n_par",
+                   "disagree_frac", "disagree_z", "max_src_disagree_z", "dis_XX", "dis_YY", "dis_ZZ")
+COUNT_FEATURES = ("n_issued", "n_out", "n_src_fail", "n_reports", "n_par")
+
+
 def window_features(eng: ScenarioEngine) -> pd.DataFrame:
-    """One row per decision instant with every feature of every view (each view later selects its columns)."""
+    """One row per decision instant with every feature of every view (each view later selects its columns).
+
+    Vectorised: every evidence table is sorted by availability time, so the trailing window (t - W, t] is a
+    contiguous slice and the history available at t is a prefix. :func:`window_features_reference` is the direct
+    pandas computation; ``tests/test_bench_inference.py`` checks that both agree."""
+    rq, o, r, p = eng.obs.requests, eng.out, eng.rep, eng.par
+    T = len(eng.times)
+    F = {c: np.zeros(T) for c in FEATURE_COLUMNS}
+    # requests: issued in the window; outcomes known in the window (share REJECTED)
+    lo, hi = eng._windows(np.sort(rq.t_issue_avail.to_numpy(np.int64)))
+    F["n_issued"] = (hi - lo).astype(float)
+    t_out = rq.t_out.to_numpy(float)
+    known = ~np.isnan(t_out)
+    order = np.argsort(t_out[known], kind="stable")
+    t_done = t_out[known][order]
+    rej = (rq.outcome.to_numpy(object)[known][order] == "REJECTED").astype(float)
+    crej = np.concatenate([[0.0], np.cumsum(rej)])
+    lo_d = np.searchsorted(t_done, eng.times - eng.W, side="right")
+    hi_d = np.searchsorted(t_done, eng.times, side="right")
+    nd = hi_d - lo_d
+    F["reject_frac"] = np.where(nd > 0, (crej[hi_d] - crej[lo_d]) / np.maximum(nd, 1), 0.0)
+    # outcomes: failure per source
+    y_o = o.y.to_numpy(float)
+    src_o, K_o = _codes(o.src)
+    lo_o, hi_o = eng._windows(o.t_avail.to_numpy(np.int64))
+    cy = np.concatenate([[0.0], np.cumsum(y_o)])
+    # reports: failure per node and per node x source (a report without a known source joins no node x source group)
+    y_r = r.y.to_numpy(float)
+    node_r, K_n = _codes(r.node)
+    if len(r):
+        ns_r, K_ns = _codes(zip(r.node, r.src))
+        ns_r = np.where(r.src.isna().to_numpy(), -1, ns_r)
+    else:
+        ns_r, K_ns = np.zeros(0, np.int64), 0
+    lo_r, hi_r = eng._windows(r.t_avail.to_numpy(np.int64))
+    cyr = np.concatenate([[0.0], np.cumsum(y_r)])
+    # parities: disagreement per source and per basis
+    d_p = (1 - p.agree.to_numpy(np.int64)).astype(float) if len(p) else np.zeros(0)
+    src_p, K_p = _codes(p.src)
+    basis = p.basis.to_numpy(object) if len(p) else np.zeros(0, object)
+    lo_p, hi_p = eng._windows(p.t_avail.to_numpy(np.int64))
+    cdp = np.concatenate([[0.0], np.cumsum(d_p)])
+    for k in range(T):
+        a, b = lo_o[k], hi_o[k]
+        base_o = (cy[b] + 0.5) / (b + 1)
+        n = b - a
+        F["n_out"][k] = n
+        if n:
+            s = cy[b] - cy[a]
+            F["fail_frac"][k] = s / n
+            F["fail_z"][k] = _z(s, n, base_o)
+            F["max_src_fail_z"][k], F["n_src_fail"][k] = _group_max_z(src_o[a:b], K_o, y_o[a:b], base_o)
+        a, b = lo_r[k], hi_r[k]
+        base_r = (cyr[b] + 0.5) / (b + 1)
+        n = b - a
+        F["n_reports"][k] = n
+        if n:
+            F["report_fail_frac"][k] = (cyr[b] - cyr[a]) / n
+            F["max_node_fail_z"][k] = _group_max_z(node_r[a:b], K_n, y_r[a:b], base_r)[0]
+            F["max_node_src_fail_z"][k] = _group_max_z(ns_r[a:b], K_ns, y_r[a:b], base_r)[0]
+        a, b = lo_p[k], hi_p[k]
+        base_p = (cdp[b] + 0.5) / (b + 1)
+        n = b - a
+        F["n_par"][k] = n
+        if n:
+            s = cdp[b] - cdp[a]
+            F["disagree_frac"][k] = s / n
+            F["disagree_z"][k] = _z(s, n, base_p)
+            F["max_src_disagree_z"][k] = _group_max_z(src_p[a:b], K_p, d_p[a:b], base_p)[0]
+            for bs in ("XX", "YY", "ZZ"):
+                m = basis[a:b] == bs
+                F[f"dis_{bs}"][k] = float(d_p[a:b][m].mean()) if m.any() else 0.0
+    out = pd.DataFrame({"t": eng.times.astype(np.int64), **F})
+    for c in COUNT_FEATURES:
+        out[c] = out[c].astype(np.int64)
+    return out
+
+
+def window_features_reference(eng: ScenarioEngine) -> pd.DataFrame:
+    """Direct (slow) pandas computation of :func:`window_features`; kept as the test oracle."""
     rq, o, r, p = eng.obs.requests, eng.out, eng.rep, eng.par
     rows = []
     for t in eng.times:

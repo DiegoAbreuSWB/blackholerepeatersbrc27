@@ -49,8 +49,20 @@ def scenario_meta(root: Path, sid: str) -> dict:
                 node_uid=tr.node_uid, target_uid=tr.target_uid, t_on=tr.t_on, t_off=tr.t_off,
                 t_first_opportunity=tr.t_first_opportunity, t_first_action=tr.t_first_action, n_actions=tr.n_actions,
                 n_requests_exposed_planned=tr.factors["n_requests_exposed_planned"],
+                other_uid=r1r2_other(root, sid, s["attack"].get("attacker_node")) if s["topology"]["family"] == "r1r2" else None,
                 budgets=sorted(float(b) for b in s["observation"]["g3_budget"]),
                 delay_ps=int(s["observation"]["collection_delay_ps"][0]), loss=float(s["observation"]["loss"][0]))
+
+
+def r1r2_other(root: Path, sid: str, attacker) -> str | None:
+    """Exported uid of the other ambiguity candidate (R1 <-> R2) of an r1r2 scenario (G0 node map; evaluation only)."""
+    from qra.framework.topologies import R1R2_R1, R1R2_R2
+    if attacker is None:
+        return None
+    nm = pd.read_parquet(root / "view=G0" / "table=g0_node_map" / f"scenario={sid}")
+    other = R1R2_R2 if int(attacker) == R1R2_R1 else R1R2_R1
+    row = nm[nm.graph_node.astype(str) == str(other)]
+    return str(row.node_uid.iloc[0]) if len(row) else None
 
 
 def action_times(root: Path, sid: str) -> np.ndarray:
