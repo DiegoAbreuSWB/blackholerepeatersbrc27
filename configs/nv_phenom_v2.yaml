@@ -1,0 +1,33 @@
+# Profile nv_phenom_v2 — PHENOMENOLOGICAL profile inspired by NV-centre nodes (near-term projections).
+# NOT a realistic or demonstrated device: it combines the heralded-state fidelity of Hensen 2015 with cavity,
+# frequency-conversion and SNSPD projections that have never been demonstrated together, and uses Barrett-Kok
+# heralding (what SeQUeNCe implements) instead of the single-click scheme of the source.
+# Recalibrated after the independent audit (docs/audit/04_physics_and_hardware_validity.md, F2-F4, F3b, F3c).
+# Main source: Rozpedek et al., PRA 99, 052330 (2019), Table 1 and App. B (Eqs. 33-37) [R19].
+# Every value, unit, source, class and convention: docs/physical_parameters_v2.md.
+hardware:
+  name: nv_phenom_v2
+  link_length_km: 2.0              # hypothetical metro link
+  attenuation_db_per_km: 0.2       # standard telecom SMF value (assumed, not from R19 Table 1)
+  raw_fidelity: 0.92               # Hensen 2015 heralded NV-NV fidelity (experimental, out of context)
+  memory_efficiency: 0.06762       # p_zpl 0.46 x p_ce 0.49 (R19 Table 1) x conversion 0.3 (R19 Fig. 17; assumed)
+  memory_frequency_hz: 2000000.0
+  t_coherence_s: -1.0              # legacy Pauli idle channel OFF: replaced by noise_model rozpedek
+  memory_cutoff_s: 0.05            # policy chosen by fidelity target (docs/physical_parameters_v2.md, sec. 3)
+  memo_size: 4
+  detector_efficiency: 0.8         # R19 Table 1
+  dark_count_hz: 10.0              # R19 Table 1; neglected analytically by the fast generator
+  time_resolution_ps: 150
+  swap_success_prob: 1.0           # deterministic gate-based BSM on the node
+  gate_fidelity: 0.98              # F_g, two-qubit depolarizing (R19 Table 1)
+  meas_fidelity: 0.95              # F_m, depolarizing parameter of the readout (R19 Table 1)
+  generation_model: fast
+  noise_model: rozpedek            # R19 App. B: dephasing l1 = (1 + e^{-a n})/2, depolarizing l2 = e^{-b n}
+  dephasing_per_attempt: 0.0005    # a0 = 1/2000 per attempt of the node (R19 Table 1)
+  dephasing_rate_hz: 0.3333333333333333    # a1 = 1/3 s^-1 (R19 Table 1)
+  depolarizing_per_attempt: 0.0002 # b0 = 1/5000 per attempt (R19 Table 1)
+  depolarizing_rate_hz: 0.3333333333333333 # b1 = 1/3 s^-1 (R19 Table 1)
+  meas_error_model: depolarizing   # F_m as a depolarizing parameter: flip probability (1 - F_m)/2 = 0.025
+  readout_noise_mode: channel      # readout error as an ensemble Pauli channel on the corrected qubit
+  transfer_fidelity: 0.9604        # F_swap = F_g^2 (electron -> 13C transfer at interior nodes; derived)
+  optical_interfaces_per_node: 1   # one optical interface per node: sequential generation

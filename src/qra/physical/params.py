@@ -35,6 +35,18 @@ class HardwareProfile:
     classical_proc_delay_ps: int = 0
     # generation layer: "photonic" = SeQUeNCe Barrett-Kok; "fast" = calibrated fast-forward BK
     generation_model: str = "photonic"
+    # nv_phenom_v2 extensions (docs/ids/07_implementation_contracts.md, Front A; defaults = legacy behaviour).
+    # Memory noise "rozpedek" = Rozpedek et al., PRA 99, 052330 (2019), App. B: dephasing
+    # lambda1 = (1 + e^{-a n})/2 and depolarizing lambda2 = e^{-b n}, per attempt (a0, b0) and per second (a1, b1)
+    noise_model: str = "legacy"              # "legacy" (Pauli channel with t_coherence_s) | "rozpedek"
+    dephasing_per_attempt: float = 0.0       # a0, applied to the memories stored at a node that attempts
+    dephasing_rate_hz: float = 0.0           # a1 (1/s), every stored memory
+    depolarizing_per_attempt: float = 0.0    # b0
+    depolarizing_rate_hz: float = 0.0        # b1 (1/s)
+    meas_error_model: str = "flip"           # "flip": bit flip 1 - F_m | "depolarizing": flip (1 - F_m)/2
+    readout_noise_mode: str = "trajectory"   # "trajectory": sampled flips | "channel": Pauli channel at the destination
+    transfer_fidelity: float | None = None   # electron -> 13C transfer at intermediate nodes (1-qubit depolarizing)
+    optical_interfaces_per_node: int | None = None  # None = every memory emits; 1 = sequential generation per node
 
     @property
     def eta_half_link(self) -> float:
@@ -52,6 +64,10 @@ class HardwareProfile:
         d = asdict(self)
         d["decoherence_errors"] = list(self.decoherence_errors)
         return d
+
+
+def _is_null(v) -> bool:
+    return v is None or (isinstance(v, str) and v.strip().lower() in ("", "none", "null", "~"))
 
 
 def load_profile(path: str | Path) -> HardwareProfile:
@@ -73,6 +89,10 @@ def load_profile(path: str | Path) -> HardwareProfile:
             hw[k] = int(float(v))
         elif t in ("str", str):
             hw[k] = str(v)
+        elif t == "float | None":
+            hw[k] = None if _is_null(v) else float(v)
+        elif t == "int | None":
+            hw[k] = None if _is_null(v) else int(float(v))
     return HardwareProfile(**hw)
 
 

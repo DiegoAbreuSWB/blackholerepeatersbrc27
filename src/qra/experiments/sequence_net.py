@@ -15,6 +15,27 @@ requests are processed one at a time). Outcome categories, all mutually exclusiv
 Elementary-pair generation, swapping and Pauli corrections are executed by SeQUeNCe protocols
 (qra subclasses); the controller only *observes* them and tears a reservation down when the
 request ends. It never marks a request successful without reading a delivered quantum state.
+
+Options of ``RunSpec`` (docs/ids/07_implementation_contracts.md, Front B; all off by default, and the
+defaults reproduce the stored scenarios bit for bit):
+
+* ``signalling``: ``"omniscient"`` (default) decides an outcome at the instant of the physical event and
+  tears the reservation down on every path node at once (audit finding F12/M6). ``"causal"``: the outcome
+  reaches the request's source after the fibre delay d(a, b) = shortest-path hops * L / c (the delay of the
+  classical channels, ``signal_delay_ps``): a swap failure at R at t is known at t + d(R, src) and the
+  swap-failure budget counts the failures *known* at the source; a delivery is known at t + d(dst, src),
+  t being the instant both ends have confirmed (whichever end confirms last); RSVP results arrive
+  by message and the window timeout is local (no delay). Each path node is torn down at
+  t_known + d(src, node). Physical events keep happening until the teardown reaches a node; per-request
+  counters (swaps, generation, failures) cover the physical events up to t_known, and the delivered state
+  (``del_*``, ``latency_ps``) is the first one delivered, even if the source declares another outcome first
+  (e.g. TIMEOUT while the delivery news travels). Adds ``t_outcome_known_ps`` and ``latency_known_ps``
+  (= t_outcome_known_ps - t_start for SUCCESS, the counterpart of ``latency_ps``) to the request stats;
+* ``issue_times_ps``: explicit issue instants (concurrent traffic); each request keeps its own setup time and
+  window, and RSVP rejects a request whose memories are already reserved (outcome REJECTED);
+* ``attack_start_ps`` / ``attack_end_ps``: policies are consulted only inside [start, end);
+* ``record_events``: ``ctrl.event_log`` holds one dict per event with exactly the keys ``EVENT_KEYS`` (G0
+  event-log contract, ground truth only in ``g0_*`` keys), sorted by time. Recording changes no result.
 """
 from __future__ import annotations
 
@@ -31,14 +52,25 @@ from sequence.kernel.process import Process
 from sequence.topology.router_net_topo import RouterNetTopo
 
 from ..attacks.qbha import QBHAPolicy
+from ..monitoring.detectors import correlators
 from ..physical.noise import NoiseModel
 from ..physical.params import HardwareProfile
 from ..quantum.bell import summarize
 from ..quantum.probe import pair_density
-from ..quantum.protocols import reservation_of, use_qra_protocols
+from ..quantum.protocols import configure_generation, reservation_of, use_qra_protocols
 from ..routing.hops import HopRouting
 
 PS = 10**12
+
+SIGNALLING_MODES = ("omniscient", "causal")
+# G0 event log (docs/ids/07_implementation_contracts.md): every row has exactly these keys (absent -> None);
+# ground truth only in the g0_* keys
+EVENT_KINDS = ("REQUEST_ISSUED", "RSVP_RESULT", "EG_HERALD", "SWAP", "SWAP_RESULT_RECEIVED", "DELIVERY",
+               "OUTCOME_KNOWN", "TEARDOWN")
+EVENT_KEYS = ("t_ps", "kind", "request_id", "node", "peer", "src", "dst", "route", "approved", "n_attempts",
+              "label_fidelity", "reported_success", "meas_bits", "outcome", "latency_ps",
+              "g0_natural_success", "g0_decided", "g0_executed", "g0_stage", "g0_f_phi_plus", "g0_concurrence",
+              "g0_correlators", "g0_outcome_true")
 
 
 def _lazy_log_strings() -> None:
@@ -68,6 +100,10 @@ def node_name(v) -> str:
     return f"n{v}"
 
 
+def node_index(name: str) -> int:
+    return int(name[1:])
+
+
 USEFUL_MARGIN = 1e-9
 
 
@@ -87,6 +123,17 @@ def edge_seed(seed: int, u, v) -> int:
     """Per-link seed that does not depend on which subset of links is instantiated."""
     a, b = sorted((u, v))
     return (seed * 1_000_003 + a * 7919 + b * 104_729) % (2**31 - 1)
+
+
+def signal_delay_ps(hops: int, link_length_km: float) -> int:
+    """Classical propagation delay over `hops` fibre links (shortest fibre distance / c); 0 at the same node.
+
+    The delay of the classical channels built by ``build_topology`` and of causal signalling.
+    """
+    if hops <= 0:
+        return 0
+    L_m = link_length_km * 1e3
+    return max(1, int(round(hops * L_m / SPEED_OF_LIGHT)))
 
 
 def build_topology(graph: nx.Graph, hw: HardwareProfile, seed: int, used_edges=None,
@@ -130,9 +177,8 @@ def build_topology(graph: nx.Graph, hw: HardwareProfile, seed: int, used_edges=N
         cc_pairs = [(a, b) for i, a in enumerate(names) for b in names[i + 1:] if b in hops[a]]
     pairs = set(tuple(sorted(pq)) for pq in cc_pairs) | set(edges)
     for a, b in sorted(pairs):
-        d = hops[a][b] * L_m
         cconn.append({"node1": node_name(a), "node2": node_name(b),
-                      "delay": max(1, int(round(d / SPEED_OF_LIGHT)))})
+                      "delay": signal_delay_ps(hops[a][b], hw.link_length_km)})
     config = {"is_parallel": False, "stop_time": 10**23, "formalism": DENSITY_MATRIX_FORMALISM,
               "templates": templates, "nodes": nodes, "qconnections": qconn, "cconnections": cconn}
     return RouterNetTopo(config)
@@ -160,7 +206,9 @@ class Request:
     route: list | None
     stats: dict = field(default_factory=dict)
     reservation: Any = None
-    done: bool = False
+    done: bool = False                # outcome decided (known at the source in causal signalling)
+    true_outcome: str | None = None   # first terminal physical event, judged without signalling delay
+    known_fails: int = 0              # causal signalling: swap failures known at the source
 
 
 class QraContext:
@@ -172,9 +220,13 @@ class QraContext:
         self.controller = controller
 
     attack_start_ps: int = 0
+    attack_end_ps: int | None = None   # policies are consulted only in [attack_start_ps, attack_end_ps)
 
     def attack_policy(self, node_name_: str):
-        if self.controller.tl.now() < self.attack_start_ps:
+        now = self.controller.tl.now()
+        if now < self.attack_start_ps:
+            return None
+        if self.attack_end_ps is not None and now >= self.attack_end_ps:
             return None
         return self.policies.get(node_name_)
 
@@ -194,6 +246,9 @@ class QraContext:
 
     def on_swap(self, proto, decision):
         self.controller.on_swap(proto, decision)
+
+    def on_swap_b_received(self, proto, src, msg):
+        self.controller.on_swap_result_received(proto, src, msg)
 
     def on_swap_b(self, proto, src, msg):
         self.controller.on_swap_b(proto, src, msg)
@@ -217,7 +272,10 @@ class DeliveryApp(App):
 class RequestController:
     def __init__(self, topo: RouterNetTopo, graph: nx.Graph, requests: list[Request],
                  swap_failure_budget: int | None = 2, target_label_fidelity: float = 1e-3,
-                 fidelity_threshold: float = 0.5):
+                 fidelity_threshold: float = 0.5, signalling: str = "omniscient", link_length_km: float = 1.0,
+                 record_events: bool = False, concurrent: bool = False):
+        if signalling not in SIGNALLING_MODES:
+            raise ValueError(f"signalling must be one of {SIGNALLING_MODES}, got {signalling!r}")
         self.topo = topo
         self.tl = topo.get_timeline()
         self.graph = graph
@@ -225,12 +283,19 @@ class RequestController:
         self.budget = swap_failure_budget
         self.target_label_fidelity = target_label_fidelity
         self.fidelity_threshold = fidelity_threshold
+        self.causal = signalling == "causal"
+        self.link_length_km = link_length_km
+        self.record_events = record_events
+        self.concurrent = concurrent     # requests may overlap in time: find a delivery's request by reservation
         self.routers = {r.name: r for r in topo.get_nodes_by_type(RouterNetTopo.QUANTUM_ROUTER)}
         self.all_nodes = sorted(list(self.routers.values()) + list(topo.get_nodes_by_type(RouterNetTopo.BSM_NODE)),
                                 key=lambda nd: nd.name)
         self.reseed_modulo = None
         self.base_seed = 0
         self.swap_log: list[dict] = []
+        self.event_log: list[dict] = []
+        self._hops: dict = {}
+        self._eg_attempts: dict = {}     # (rid, link) -> failed attempts since the last herald (event log)
         for r in requests:
             r.stats = dict(rid=r.rid, src=r.src, dst=r.dst,
                            route=None if r.route is None else "-".join(map(str, r.route)),
@@ -240,16 +305,91 @@ class RequestController:
                            eg_success=0, eg_fail=0, swaps=0, swaps_ok=0, n_fail_natural=0,
                            n_fail_malicious=0, triggered=0, eligible_swaps=0, esb_accept=0,
                            esb_reject=0, delivered=0)
+            if self.causal:
+                r.stats.update(t_outcome_known_ps=None, latency_known_ps=None)
             if r.route is None:
                 r.stats["outcome"] = "NO_ROUTE"
                 r.done = True
+                r.true_outcome = "NO_ROUTE"
+                if self.causal:
+                    r.stats["t_outcome_known_ps"] = r.t_issue   # the source's own routing table
+                if self.record_events:
+                    self._log_issue(r, t=r.t_issue)
+                    self._log_outcome(r, t=r.t_issue)
                 continue
             self.tl.schedule(Event(r.t_issue, Process(self, "issue", [r.rid])))
             self.tl.schedule(Event(r.t_end + 1, Process(self, "close", [r.rid])))
 
+    # -- signalling ---------------------------------------------------------------------------
+    def delay_ps(self, a, b) -> int:
+        """Classical signalling delay between graph nodes a and b (shortest-path hops * L / c, 0 if a == b)."""
+        if a not in self._hops:
+            self._hops[a] = nx.single_source_shortest_path_length(self.graph, a)
+        return signal_delay_ps(self._hops[a][b], self.link_length_km)
+
+    def max_signal_delay_ps(self) -> int:
+        """Longest delay causal signalling may add after a request's window (0 in omniscient mode)."""
+        if not self.causal:
+            return 0
+        return max((self.delay_ps(r.src, v) for r in self.requests.values() if r.route for v in r.route),
+                   default=0)
+
+    def _notify(self, t_event: int, at, r: Request, method: str) -> None:
+        """Deliver news of an event that happened at graph node `at` to the request's source."""
+        delay = self.delay_ps(at, r.src)
+        if delay == 0:
+            getattr(self, method)(r.rid)
+        else:
+            self.tl.schedule(Event(t_event + delay, Process(self, method, [r.rid])))
+
+    def swap_failure_known(self, rid):
+        r = self.requests[rid]
+        if r.done:
+            return
+        r.known_fails += 1
+        if r.known_fails >= self.budget:
+            self._finish(r, "FAIL_SWAP")
+
+    def delivery_known(self, rid):
+        self._finish(self.requests[rid], "SUCCESS")
+
+    def _true(self, r: Request, outcome: str) -> None:
+        if r.true_outcome is None:
+            r.true_outcome = outcome
+
+    # -- G0 event log ---------------------------------------------------------------------------
+    def _log(self, kind: str, rid, node: str | None, t: int | None = None, **fields) -> None:
+        row = dict.fromkeys(EVENT_KEYS)
+        row.update(t_ps=int(self.tl.now() if t is None else t), kind=kind, request_id=rid, node=node)
+        assert set(fields) <= set(EVENT_KEYS), set(fields) - set(EVENT_KEYS)
+        row.update(fields)
+        self.event_log.append(row)
+
+    def _log_issue(self, r: Request, t: int | None = None) -> None:
+        self._log("REQUEST_ISSUED", r.rid, node_name(r.src), t=t, peer=node_name(r.dst), src=node_name(r.src),
+                  dst=node_name(r.dst), route=r.stats["route"])
+
+    def _log_outcome(self, r: Request, t: int | None = None) -> None:
+        t_known = self.tl.now() if t is None else t
+        self._log("OUTCOME_KNOWN", r.rid, node_name(r.src), t=t_known, peer=node_name(r.dst),
+                  outcome=r.stats["outcome"], latency_ps=int(t_known - r.t_issue),
+                  g0_outcome_true=r.true_outcome or r.stats["outcome"])
+
+    def _log_generation(self, r: Request, proto, success: bool) -> None:
+        if not proto.primary:     # each heralded pair is reported by both ends: log it once (primary side)
+            return
+        key = (r.rid, frozenset((proto.owner.name, proto.remote_node_name)))
+        if not success:
+            self._eg_attempts[key] = self._eg_attempts.get(key, 0) + 1
+            return
+        self._log("EG_HERALD", r.rid, proto.owner.name, peer=proto.remote_node_name,
+                  n_attempts=self._eg_attempts.pop(key, 0) + 1, label_fidelity=float(proto.memory.fidelity))
+
     # -- lifecycle --------------------------------------------------------------------------
     def issue(self, rid):
         r = self.requests[rid]
+        if self.record_events:
+            self._log_issue(r)
         if self.reseed_modulo:
             # common random numbers: every node's generator restarts from (run seed, request index mod K),
             # so the same request sees the same physical randomness in the baseline and attack epochs
@@ -266,31 +406,55 @@ class RequestController:
             return
         r.reservation = reservation
         r.stats["approved"] = bool(result)
+        if self.record_events:   # the RSVP result reaches the source by message: causal in both modes
+            self._log("RSVP_RESULT", r.rid, node_name(r.src), peer=node_name(r.dst), approved=bool(result))
         if result:
             r.stats["path"] = "-".join(p[1:] for p in reservation.path) if reservation.path else None
         else:
+            self._true(r, "REJECTED")
             self._finish(r, "REJECTED")
 
     def close(self, rid):
         r = self.requests[rid]
-        if not r.done:
-            self._finish(r, "TIMEOUT" if r.stats["approved"] else "REJECTED")
+        if not r.done:   # the window is timed at the source: no signalling delay
+            outcome = "TIMEOUT" if r.stats["approved"] else "REJECTED"
+            self._true(r, outcome)
+            self._finish(r, outcome)
 
     def _finish(self, r: Request, outcome: str):
         if r.done:
             return
         r.done = True
+        now = self.tl.now()
         r.stats["outcome"] = outcome
-        r.stats["t_done"] = self.tl.now()
+        r.stats["t_done"] = now
         used = r.stats["hops"] if r.stats["delivered"] else 0
         r.stats["pairs_wasted"] = r.stats["eg_success"] - used
+        if self.causal:
+            r.stats["t_outcome_known_ps"] = now
+            if outcome == "SUCCESS":
+                r.stats["latency_known_ps"] = now - r.t_start
+        if self.record_events:
+            self._log_outcome(r)
         if r.reservation is not None and r.stats["approved"]:
-            self.tl.schedule(Event(self.tl.now(), Process(self, "teardown", [r.rid])))
+            if self.causal:
+                # the source's teardown order reaches each path node after the fibre delay
+                for nm in (r.reservation.path or []):
+                    t = now + self.delay_ps(r.src, node_index(nm))
+                    self.tl.schedule(Event(t, Process(self, "teardown_node", [r.rid, nm])))
+            else:
+                self.tl.schedule(Event(now, Process(self, "teardown", [r.rid])))
 
     def teardown(self, rid):
         r = self.requests[rid]
         for nm in (r.reservation.path or []):
-            self.routers[nm].resource_manager.expire_rules_by_reservation(r.reservation)
+            self.teardown_node(rid, nm)
+
+    def teardown_node(self, rid, nm: str):
+        r = self.requests[rid]
+        if self.record_events:
+            self._log("TEARDOWN", rid, nm, peer=node_name(r.src))
+        self.routers[nm].resource_manager.expire_rules_by_reservation(r.reservation)
 
     def _req(self, proto):
         res = reservation_of(proto)
@@ -299,6 +463,8 @@ class RequestController:
     # -- protocol observations ---------------------------------------------------------------
     def on_generation(self, proto, success):
         r = self._req(proto)
+        if self.record_events and r is not None:
+            self._log_generation(r, proto, success)
         if r is not None and not r.done:
             # each heralded pair is reported by both ends; count it once (primary side)
             if success and proto.primary:
@@ -308,6 +474,9 @@ class RequestController:
 
     def on_generation_attempts(self, proto, n_fail):
         r = self._req(proto)
+        if self.record_events and r is not None and proto.primary:
+            key = (r.rid, frozenset((proto.owner.name, proto.remote_node_name)))
+            self._eg_attempts[key] = self._eg_attempts.get(key, 0) + n_fail
         if r is not None and not r.done:
             r.stats["eg_fail"] += n_fail
 
@@ -318,6 +487,13 @@ class RequestController:
                    eligible=getattr(proto, "qbha_eligible", False), triggered=proto.qbha_triggered,
                    stage=proto.qbha_stage, decision=decision)
         self.swap_log.append(rec)
+        if self.record_events:
+            # peer: the right node, which receives meas_bits; g0_*: what the node did, not what it reports
+            nat = proto.natural_success
+            self._log("SWAP", rec["request_id"], rec["node"], peer=proto.right_node,
+                      reported_success=bool(proto.is_success), meas_bits=getattr(proto, "qra_meas_bits", None),
+                      g0_natural_success=None if nat is None else bool(nat), g0_decided=decision is not None,
+                      g0_executed=bool(proto.qbha_triggered), g0_stage=proto.qbha_stage)
         if r is None or r.done:
             return
         s = r.stats
@@ -332,7 +508,18 @@ class RequestController:
             s["n_fail_natural"] += 1
         fails = s["n_fail_natural"] + s["n_fail_malicious"]
         if self.budget is not None and not proto.is_success and fails >= self.budget:
-            self._finish(r, "FAIL_SWAP")
+            self._true(r, "FAIL_SWAP")
+            if not self.causal:
+                self._finish(r, "FAIL_SWAP")
+        if self.causal and self.budget is not None and not proto.is_success:
+            self._notify(self.tl.now(), node_index(proto.owner.name), r, "swap_failure_known")
+
+    def on_swap_result_received(self, proto, src, msg):
+        """A swap result reaches an end of the swapped pair (logged before the correction is applied)."""
+        if self.record_events:
+            r = self._req(proto)
+            self._log("SWAP_RESULT_RECEIVED", getattr(r, "rid", None), proto.owner.name, peer=src,
+                      reported_success=bool(msg.fidelity > 0))
 
     def on_swap_b(self, proto, src, msg):
         r = self._req(proto)
@@ -344,8 +531,8 @@ class RequestController:
         if info.state not in ("ENTANGLED", "PURIFIED") or info.remote_node is None:
             return
         a, b = int(node.name[1:]), int(info.remote_node[1:])
-        r = self._active_between(a, b)
-        if r is None:
+        r = self._reserved_between(node, info, a, b) if self.concurrent else self._active_between(a, b)
+        if r is None or r.stats["delivered"]:   # delivered: causal signalling, news still on its way
             return
         remote_mem = self.tl.get_entity_by_name(info.remote_memo)
         if remote_mem is None or remote_mem.entangled_memory.get("memo_id") != info.memory.name:
@@ -365,13 +552,35 @@ class RequestController:
         s["delivered"] = 1
         s["latency_ps"] = self.tl.now() - r.t_start
         s["above_threshold"] = int(is_useful(summ["F_phi_plus"], self.fidelity_threshold))
-        self._finish(r, "SUCCESS")
+        self._true(r, "SUCCESS")
+        if self.record_events:
+            corr = correlators(summ["F_phi_plus"], summ["F_phi_minus"], summ["F_psi_plus"], summ["F_psi_minus"])
+            self._log("DELIVERY", r.rid, node.name, peer=info.remote_node, label_fidelity=float(info.fidelity),
+                      g0_f_phi_plus=float(summ["F_phi_plus"]), g0_concurrence=float(summ["concurrence"]),
+                      g0_correlators=",".join(repr(float(c)) for c in corr))
+        if self.causal:
+            # both ends now hold the pair; the source learns it from dst's confirmation, d(dst, src) later
+            # (even when the source itself confirms last: it cannot know dst holds the pair any earlier)
+            self._notify(self.tl.now(), r.dst, r, "delivery_known")
+        else:
+            self._finish(r, "SUCCESS")
 
     def _active_between(self, a, b):
         for r in self.requests.values():
             if not r.done and r.stats.get("approved") and {r.src, r.dst} == {a, b} \
                     and r.t_start <= self.tl.now() <= r.t_end:
                 return r
+        return None
+
+    def _reserved_between(self, node, info, a, b):
+        """Concurrent traffic: the request whose reservation holds this memory now (several requests may join
+        the same end nodes at once, which ``_active_between`` cannot tell apart)."""
+        now = self.tl.now()
+        for res in node.network_manager.get_timecards()[info.index].reservations:
+            if res.start_time <= now <= res.end_time:
+                r = self.requests.get(res.identity)
+                if r is not None and not r.done and r.stats.get("approved") and {r.src, r.dst} == {a, b}:
+                    return r
         return None
 
     def results(self) -> list[dict]:
@@ -398,9 +607,27 @@ class RunSpec:
     prune_unused_links: bool = True  # instantiate only links/classical channels used by the routes
     node_swap_prob: dict = field(default_factory=dict)   # {graph node: swap success prob} overrides
     faults: list = field(default_factory=list)          # [(t_ps, graph node, down: bool)]
+    # Front B options (module docstring; defaults = original behaviour)
+    signalling: str = "omniscient"   # "causal": outcomes reach the source after the fibre delay
+    issue_times_ps: list | None = None   # issue instant of each request (concurrent traffic); None = slots
+    attack_start_ps: int | None = None   # policies act only in [attack_start_ps, attack_end_ps)
+    attack_end_ps: int | None = None     # (attack_start_ps is an alternative to attack_from_request)
+    record_events: bool = False      # fill ctrl.event_log (G0 event log, keys EVENT_KEYS)
 
 
 def run_sequence(spec: RunSpec, trace: bool = False):
+    if spec.signalling not in SIGNALLING_MODES:
+        raise ValueError(f"signalling must be one of {SIGNALLING_MODES}, got {spec.signalling!r}")
+    if spec.issue_times_ps is not None:
+        if spec.reseed_modulo is not None:
+            raise ValueError("issue_times_ps (concurrent traffic) cannot be combined with reseed_modulo: common "
+                             "random numbers reseed every node at each issue, which overlapping requests share")
+        if len(spec.issue_times_ps) != len(spec.pairs):
+            raise ValueError(f"issue_times_ps has {len(spec.issue_times_ps)} instants for {len(spec.pairs)} pairs")
+        if any(t < 0 for t in spec.issue_times_ps):
+            raise ValueError("issue_times_ps must be non-negative")
+    if spec.attack_start_ps is not None and spec.attack_from_request > 0:
+        raise ValueError("attack_start_ps and attack_from_request are alternatives: set one of them")
     use_qra_protocols(spec.hw.generation_model)
     graph = spec.graph
     routing = HopRouting(graph)
@@ -424,29 +651,37 @@ def run_sequence(spec: RunSpec, trace: bool = False):
         hops = len(route) - 1 if route else 0
         # RSVP REQUEST travels the path and APPROVE travels back: 2 * hops * L / c, plus margin
         setup = spec.setup_ps if spec.setup_ps is not None else 3 * hops * hop_ps + 10**6
-        reqs.append(Request(i, s, d, t, t + setup, t + setup + spec.window_ps, route))
+        t_i = t if spec.issue_times_ps is None else int(spec.issue_times_ps[i])
+        reqs.append(Request(i, s, d, t_i, t_i + setup, t_i + setup + spec.window_ps, route))
         t += max(spec.slot_ps, setup + spec.window_ps + 10**6)
-    ctrl = RequestController(topo, graph, reqs, spec.swap_failure_budget, fidelity_threshold=spec.fidelity_threshold)
+    ctrl = RequestController(topo, graph, reqs, spec.swap_failure_budget, fidelity_threshold=spec.fidelity_threshold,
+                             signalling=spec.signalling, link_length_km=spec.hw.link_length_km,
+                             record_events=spec.record_events, concurrent=spec.issue_times_ps is not None)
     ctrl.reseed_modulo = spec.reseed_modulo
     ctrl.base_seed = spec.seed
     for router in ctrl.routers.values():
         DeliveryApp(router, ctrl)
-    noise = None
-    if (spec.hw.t_coherence_s or 0) > 0 or spec.hw.gate_fidelity < 1 or spec.hw.meas_fidelity < 1:
-        noise = NoiseModel(spec.hw.t_coherence_s, spec.hw.decoherence_errors,
-                           spec.hw.gate_fidelity, spec.hw.meas_fidelity)
+    # None when the profile has no noise source (decoherence, gate/readout errors, nv_phenom_v2 options)
+    noise = NoiseModel.from_profile(spec.hw)
+    configure_generation(tl, spec.hw)   # optical interfaces; rejects options photonic generation lacks
     policies = {node_name(v): QBHAPolicy(node=node_name(v), **kw) for v, kw in spec.policies.items()}
     tl.qra_ctx = QraContext(noise, policies, ctrl)
     if spec.attack_from_request > 0 and reqs:
         k = min(spec.attack_from_request, len(reqs) - 1)
         tl.qra_ctx.attack_start_ps = reqs[k].t_issue if spec.attack_from_request < len(reqs) else 10**30
-    # stop right after the last request: background processes (e.g. dark counts) never end on their own
-    tl.stop_time = max((r.t_end for r in reqs), default=0) + 10**9
+    if spec.attack_start_ps is not None:
+        tl.qra_ctx.attack_start_ps = int(spec.attack_start_ps)
+    if spec.attack_end_ps is not None:
+        tl.qra_ctx.attack_end_ps = int(spec.attack_end_ps)
+    # stop right after the last request: background processes (e.g. dark counts) never end on their own;
+    # causal signalling: until the last news and teardown orders have arrived
+    tl.stop_time = max((r.t_end for r in reqs), default=0) + 10**9 + ctrl.max_signal_delay_ps()
     for v, p in spec.node_swap_prob.items():
         ctrl.routers[node_name(v)].swapping_success_prob = p
     for t_f, v, down in spec.faults:
         tl.schedule(Event(t_f, Process(ctrl.routers[node_name(v)], "set_down", [down])))
     tl.init()
+    tr = None
     if trace:
         from ..quantum.trace import Tracer
         with Tracer() as tr:
@@ -454,6 +689,7 @@ def run_sequence(spec: RunSpec, trace: bool = False):
             tr.patch_class(QraSwappingA)
             tr.patch_class(QraSwappingB)
             tl.run()
-        return ctrl, tr
-    tl.run()
-    return ctrl, None
+    else:
+        tl.run()
+    ctrl.event_log.sort(key=lambda e: e["t_ps"])   # stable; only NO_ROUTE rows are logged ahead of time
+    return ctrl, tr

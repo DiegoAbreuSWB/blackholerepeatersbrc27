@@ -6,7 +6,9 @@ numbers as SeQUeNCe's ``BarretKokA`` / ``EntanglementSwappingA_Circuit`` /
 ``EntanglementSwappingB_Circuit`` (verified in tests/test_swapping_physics.py).
 
 Hooks added:
-* lazy memory decoherence and BSM gate/measurement noise (``physical.noise.NoiseModel``);
+* lazy memory decoherence and BSM gate/measurement noise (``physical.noise.NoiseModel``), including the
+  nv_phenom_v2 options: readout error as a flip or a depolarizing channel, sampled per trajectory or applied
+  as a Pauli channel on the corrected destination qubit, and electron -> storage transfer noise;
 * per-request accounting of generation/swapping events (ground truth for metrics);
 * malicious behaviour delegated to ``attacks.qbha`` policies installed on specific nodes.
 """
@@ -42,6 +44,13 @@ def reservation_of(proto):
     return getattr(rule, "reservation", None) if rule is not None else None
 
 
+def is_intermediate(proto) -> bool:
+    """True if the protocol's node is an interior node of its reservation's path (neither end)."""
+    res = reservation_of(proto)
+    path = list(getattr(res, "path", None) or [])
+    return proto.owner.name in path[1:-1]
+
+
 # ---------------------------------------------------------------------------------------------
 # Generation
 # ---------------------------------------------------------------------------------------------
@@ -60,6 +69,8 @@ class QraBarretKokA(BarretKokA):
             # the pair is born at the click: set the memory clock BEFORE super() triggers the resource-manager
             # update, which decoheres the memory (audit finding F1: the previous pair's timestamp was used)
             self.memory._qra_last_update = getattr(self, "_qra_click_time", self.owner.timeline.now())
+            if ctx.noise.transfer_fid is not None and is_intermediate(self):
+                ctx.noise.transfer(self.memory)   # electron -> storage transfer at an interior node
         super()._entanglement_succeed()
         if ctx is not None:
             if ctx.noise is not None:
@@ -89,6 +100,7 @@ class QraSwappingA(EntanglementSwappingA_Circuit):
         self.qbha_triggered = False
         self.qbha_stage = None
         self.natural_success = None
+        self.qra_meas_bits = None      # bits actually sent to the right node ("01"), None if none were sent
         policy = None
         if ctx is not None:
             ctx.pre_swap(self)
@@ -113,6 +125,7 @@ class QraSwappingA(EntanglementSwappingA_Circuit):
         self.natural_success = gen.random() < self.success_probability()
         send_l = send_r = True
         delay_l = delay_r = 0
+        readout_channel = False   # readout_noise_mode='channel': true bits sent, error applied at the destination
         if self.natural_success:
             fidelity = self.updated_fidelity(self.left_memo.fidelity, self.right_memo.fidelity)
             expire_time = min(self.left_memo.get_expire_time(), self.right_memo.get_expire_time())
@@ -134,7 +147,11 @@ class QraSwappingA(EntanglementSwappingA_Circuit):
                 res = qm.run_circuit(self.circuit, [lk, rk], meas_samp)
                 meas_res = [res[lk], res[rk]]
                 if noise is not None and noise.meas_fid < 1:
-                    meas_res = [b ^ int(gen.random() < 1 - noise.meas_fid) for b in meas_res]
+                    if noise.readout_as_channel:
+                        readout_channel = True
+                    else:
+                        q = noise.readout_flip_prob
+                        meas_res = [b ^ int(gen.random() < q) for b in meas_res]
                 ok = True
                 if decision == "control":
                     self.qbha_triggered = True
@@ -160,6 +177,10 @@ class QraSwappingA(EntanglementSwappingA_Circuit):
                                                     remote_node=self.left_memo.entangled_memory["node_id"],
                                                     remote_memo=self.left_memo.entangled_memory["memo_id"],
                                                     expire_time=expire_time, meas_res=meas_res)
+                if readout_channel:
+                    msg_r.qra_readout_channel = True
+                if send_r:
+                    self.qra_meas_bits = "".join(str(int(b)) for b in meas_res)
             else:
                 metrics.record(EventTypes.ES_FAILURE, self.owner.name, left_node=self.left_node,
                                right_node=self.right_node)
@@ -183,14 +204,28 @@ class QraSwappingA(EntanglementSwappingA_Circuit):
 class QraSwappingB(EntanglementSwappingB_Circuit):
     def received_message(self, src, msg):
         ctx = ctx_of(self)
+        if ctx is not None:
+            ctx.on_swap_b_received(self, src, msg)   # before the correction and any delivery it triggers
         if ctx is not None and ctx.noise is not None and msg.fidelity > 0:
             now = self.owner.timeline.now()
             ctx.noise.decohere(self.memory, now)
+        # readout_noise_mode='channel': applied once the SeQUeNCe correction is done (update_resource_manager below)
+        self._qra_readout_channel = (ctx is not None and ctx.noise is not None
+                                     and getattr(msg, "qra_readout_channel", False))
         super().received_message(src, msg)
+        self._qra_readout_channel = False
         if ctx is not None:
             if ctx.noise is not None and self.memory.entangled_memory["node_id"] is not None:
                 ctx.noise.touch(self.memory, self.owner.timeline.now())
             ctx.on_swap_b(self, src, msg)
+
+    def update_resource_manager(self, memory, state):
+        # called by super().received_message right after the Pauli correction and before the resource-manager
+        # update (which may deliver the pair): the readout channel acts on the corrected qubit of an accepted pair
+        if getattr(self, "_qra_readout_channel", False) and state == MemoryInfo.ENTANGLED:
+            self._qra_readout_channel = False
+            ctx_of(self).noise.readout_channel(memory)
+        super().update_resource_manager(memory, state)
 
 
 def use_qra_protocols(generation: str = "photonic") -> None:
@@ -204,6 +239,24 @@ def use_qra_protocols(generation: str = "photonic") -> None:
         EntanglementGenerationA.set_global_type(QRA_BK)
     else:
         raise ValueError(generation)
+
+
+def configure_generation(timeline, hw) -> None:
+    """Attach the generation-layer options of a HardwareProfile to a timeline (read by the fast generator).
+
+    Per-attempt memory noise and a finite number of optical interfaces are modelled only by the fast
+    generator: with photonic generation they raise NotImplementedError instead of being ignored.
+    """
+    k = hw.optical_interfaces_per_node
+    per_attempt = hw.dephasing_per_attempt > 0 or hw.depolarizing_per_attempt > 0
+    if hw.generation_model != "fast" and (per_attempt or k is not None):
+        raise NotImplementedError(
+            "per-attempt memory noise (dephasing_per_attempt / depolarizing_per_attempt) and "
+            "optical_interfaces_per_node are implemented only for generation_model='fast' "
+            f"(got generation_model={hw.generation_model!r})")
+    if k is not None and k < 1:
+        raise ValueError(f"optical_interfaces_per_node must be None or >= 1, got {k}")
+    timeline.qra_optical_interfaces = k
 
 
 def use_sequence_protocols() -> None:

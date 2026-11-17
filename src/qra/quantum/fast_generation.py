@@ -26,6 +26,26 @@ The pair is born at the round-2 click (herald time - L/2c) as the same Werner st
 Differences from photonic BK (documented, validated in tests/test_memory_decoherence.py):
 dark counts are neglected (10 Hz x 150 ps window ~ 1.5e-9 per window) and the memory cutoff timer
 starts at the click instead of at the start of the last attempt.
+
+nv_phenom_v2 options (docs/ids/07_implementation_contracts.md, Front A; all off by default):
+
+* per-attempt memory noise (a0, b0 of ``NoiseModel``): at a herald on link (u, v) after n attempts in
+  [t_ini, t_herald], every other memory already holding a qubit at u or v (birth t_b = its click time)
+  receives n_eff = n (t_herald - max(t_b, t_ini)) / (t_herald - t_ini) attempts of noise. Exact when
+  generation is sequential (t_b <= t_ini); attempts of a sequence that never heralds (teardown) are not
+  charged, which only affects memories that the same teardown discards. n is the number of Barrett-Kok
+  attempts (n_fail + 1): an attempt that reaches round 2 involves a second optical excitation but is
+  charged as one attempt (contract 07: a0/b0 per attempt); nv_phenom_v2 has ~1.05 excitation rounds per
+  attempt (eta = 0.052);
+* transfer noise: the heralded qubit at a node that is an intermediate node of the reservation gets a
+  single-qubit depolarizing channel with lambda = transfer_fidelity (electron -> 13C transfer);
+* ``optical_interfaces_per_node`` = k: a node attempts on at most k links at a time. A link starts when
+  one interface is free at each end (t_ini = max(start, free_u, free_v)) and holds both until its herald.
+  Each interface keeps every live booking (a link is booked behind the previous ones and stays booked
+  until it heralds or is torn down), so it is busy until the last herald among its live bookings. A booking
+  removed before its herald (teardown) no longer occupies the interface; a link that was already waiting
+  for it keeps its planned start (conservative).
+
 """
 from __future__ import annotations
 
@@ -39,7 +59,7 @@ from sequence.utils import metrics
 from sequence.utils.metrics.event_types import EventTypes
 
 from .bell import werner
-from .protocols import ctx_of
+from .protocols import ctx_of, is_intermediate
 
 QRA_FAST_BK = "qra_fast_bk"
 
@@ -72,6 +92,29 @@ def sample_bk(rng: np.random.Generator, eta: float, hop_ps: int, requester: bool
     return elapsed, n_r1, n_r2
 
 
+def _interface_slots(node, k: int) -> list[list]:
+    """Per-node optical interfaces: k slots, each a list of live bookings [t_herald_ps, holder protocol]."""
+    slots = getattr(node, "_qra_interfaces", None)
+    if slots is None or len(slots) != k:
+        slots = node._qra_interfaces = [[] for _ in range(k)]
+    return slots
+
+
+def _slot_free_at(slot) -> int:
+    """Instant the interface becomes free: the last herald among its bookings that can still herald.
+
+    Bookings whose holder was removed (herald done or teardown) are dropped: the interface was released when
+    they stopped. Earlier live bookings are kept, so tearing down a link that waits behind an active one does
+    not free the interface while the active one is still attempting.
+    """
+    slot[:] = [b for b in slot if b[1]._qra_pending()]
+    return max((t for t, _ in slot), default=0)
+
+
+def _earliest_slot(node, k: int) -> list:
+    return min(_interface_slots(node, k), key=_slot_free_at)
+
+
 @EntanglementGenerationA.register(QRA_FAST_BK)
 class QraFastBarretKokA(EntanglementGenerationA):
     def __init__(self, owner, name, middle, other, memory, **kwargs):
@@ -79,6 +122,8 @@ class QraFastBarretKokA(EntanglementGenerationA):
         self.protocol_type = BARRET_KOK
         self.attempts = 0
         self._qra_click_time = None
+        self._qra_t_ini = None       # start of the first attempt (later than start() if interfaces are busy)
+        self._qra_t_herald = None
 
     def update_memory(self):  # not used (no rounds are simulated)
         return True
@@ -101,7 +146,17 @@ class QraFastBarretKokA(EntanglementGenerationA):
         if elapsed < 0:
             return
         self.attempts = n1 + n2 + 1
-        t_herald = self.owner.timeline.now() + elapsed
+        t_ini = self.owner.timeline.now()
+        k = getattr(self.owner.timeline, "qra_optical_interfaces", None)
+        if k is not None:
+            remote = self.owner.timeline.get_entity_by_name(self.remote_node_name)
+            slots = [_earliest_slot(self.owner, k), _earliest_slot(remote, k)]
+            t_ini = max([t_ini] + [_slot_free_at(s) for s in slots])
+        t_herald = t_ini + elapsed
+        if k is not None:
+            for s in slots:
+                s.append([t_herald, self])
+        self._qra_t_ini, self._qra_t_herald = t_ini, t_herald
         t_click = t_herald - hop_ps // 2
         ev = Event(t_herald, Process(self, "_herald", [t_click, n1 + n2]))
         self.owner.timeline.schedule(ev)
@@ -114,6 +169,14 @@ class QraFastBarretKokA(EntanglementGenerationA):
                 return p
         return None
 
+    def _qra_pending(self) -> bool:
+        """True while this (primary) protocol and its peer can still herald: both not yet removed."""
+        if self not in self.owner.protocols:
+            return False
+        node = self.owner.timeline.get_entity_by_name(self.remote_node_name)
+        peers = list(node.protocols) + list(node.resource_manager.pending_protocols)
+        return any(p.name == self.remote_protocol_name for p in peers)
+
     def _herald(self, t_click, n_fail):
         if self not in self.owner.protocols:
             return
@@ -124,11 +187,34 @@ class QraFastBarretKokA(EntanglementGenerationA):
         qm = self.owner.timeline.quantum_manager
         qm.set([self.memory.qstate_key, other.memory.qstate_key], werner(self.memory.raw_fidelity))
         ctx = ctx_of(self)
+        if ctx is not None and ctx.noise is not None:
+            self._herald_noise(ctx.noise, other, n_fail + 1)
         if ctx is not None and hasattr(ctx.controller, "on_generation_attempts"):
             ctx.controller.on_generation_attempts(self, n_fail)
         for p in (self, other):
             p._qra_click_time = t_click
+            p.memory._qra_born = t_click
             p._succeed_at(t_click)
+
+    def _herald_noise(self, noise, other, n_attempts: int) -> None:
+        """Per-attempt noise on the memories already stored at both ends, then transfer noise on the new qubits."""
+        now = self.owner.timeline.now()
+        if noise.per_attempt_on:
+            t_ini = self._qra_t_ini if self._qra_t_ini is not None else now
+            span = now - t_ini
+            fresh = (self.memory, other.memory)
+            for node in (self.owner, other.owner):
+                for info in node.resource_manager.memory_manager:
+                    mem = info.memory
+                    born = getattr(mem, "_qra_born", None)
+                    if mem in fresh or mem.entangled_memory["node_id"] is None or born is None or born >= now:
+                        continue
+                    n_eff = n_attempts if span <= 0 else n_attempts * (now - max(born, t_ini)) / span
+                    noise.attempt_noise(mem, n_eff)
+        if noise.transfer_fid is not None:
+            for p in (self, other):
+                if is_intermediate(p):
+                    noise.transfer(p.memory)
 
     def _succeed_at(self, t_click):
         mem = self.memory
