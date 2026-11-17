@@ -385,3 +385,21 @@ def test_missing_correlators_and_g3_loss():
     oc = out["g1_controller"].query("kind == 'OUTCOME_KNOWN'")
     assert oc["consumed_by_measurement"].all()             # a lost report still consumed its pair
     lost.to_parquet(io.BytesIO())                           # Parquet-serialisable with G1 and G3 rows
+
+
+def test_unfilled_untyped_columns_get_the_canonical_string_schema():
+    """MVP regression: a loss log holding only G1 rows left the G3-only columns (basis, measurer) as all-NaN
+    float64 (Arrow double), which clashed with the string schema of scenarios that also lost G3 samples."""
+    import pyarrow as pa
+
+    from qra.framework import builder, exporter
+    g1_only = [{"view": "G0", "lost_from": "G1", "missing_reason": "telemetry_loss", "kind": "SWAP",
+                "t_event_ps": 5}]
+    with_g3 = g1_only + [{"view": "G0", "lost_from": "G3", "missing_reason": "telemetry_loss", "kind": "MEASUREMENT",
+                          "t_event_ps": 7, "measurer": "endpoints", "basis": "XX", "pair_id": 1, "cost_pairs": 1,
+                          "outcome_parity": 1, "t_measured_ps": 7}]
+    a = builder._arrow(exporter._frame(g1_only, exporter.LOSS_COLUMNS, nullable=True))
+    b = builder._arrow(exporter._frame(with_g3, exporter.LOSS_COLUMNS, nullable=True))
+    for col in ("basis", "measurer"):
+        assert a.schema.field(col).type == b.schema.field(col).type == pa.string()
+    assert builder._types(a.schema) == builder._types(b.schema)

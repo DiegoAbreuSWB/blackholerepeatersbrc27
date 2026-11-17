@@ -92,6 +92,13 @@ def _frame(rows: list[dict], columns: list[str], nullable: bool = False) -> pd.D
     for col, dtype in _DTYPES.items():
         if col in df.columns:
             df[col] = df[col].astype(_NULLABLE.get(dtype, dtype) if nullable else dtype)
+    # A column without a fixed dtype that no row fills (e.g. the G3-only ``basis``/``measurer`` in a loss log
+    # holding only G1 rows) comes out of pandas as all-NaN float64, i.e. Arrow ``double``, and then clashes
+    # with the ``string`` schema of scenarios where it is filled. Make it all-None object (Arrow ``null``),
+    # which the builder writes with its canonical type.
+    for col in df.columns:
+        if col not in _DTYPES and df[col].dtype.kind == "f" and df[col].isna().all():
+            df[col] = pd.Series([None] * len(df), index=df.index, dtype=object)
     return df
 
 
