@@ -1,0 +1,12 @@
+{'level': 'B_crn', 'file': 'grid_n12_s0.csv.gz', 'wall_s': 17.13, 'rows_stored': 200, 'rows_new': 200, 'cols_missing': '', 'cols_extra': '', 'differing_cols': '', 'max_abs_diff': 0.0, 'identical': True}
+{'level': 'B_crn', 'file': 'ba1_n12_s0.csv.gz', 'wall_s': 8.68, 'rows_stored': 200, 'rows_new': 200, 'cols_missing': '', 'cols_extra': '', 'differing_cols': '', 'max_abs_diff': 0.0, 'identical': True}
+{'level': 'B_crn', 'file': 'ba3_n12_s0.csv.gz', 'wall_s': 7.95, 'rows_stored': 200, 'rows_new': 200, 'cols_missing': '', 'cols_extra': '', 'differing_cols': '', 'max_abs_diff': 0.0, 'identical': True}
+{'level': 'B_crn', 'file': 'ba5_n12_s0.csv.gz', 'wall_s': 6.85, 'rows_stored': 200, 'rows_new': 200, 'cols_missing': '', 'cols_extra': '', 'differing_cols': '', 'max_abs_diff': 0.0, 'identical': True}
+{'level': 'B_crn', 'file': 'er0.1_n12_s0.csv.gz', 'wall_s': 6.14, 'rows_stored': 200, 'rows_new': 200, 'cols_missing': '', 'cols_extra': '', 'differing_cols': '', 'max_abs_diff': 0.0, 'identical': True}
+{'level': 'B_crn', 'file': 'er0.3_n12_s0.csv.gz', 'wall_s': 7.48, 'rows_stored': 200, 'rows_new': 200, 'cols_missing': '', 'cols_extra': '', 'differing_cols': '', 'max_abs_diff': 0.0, 'identical': True}
+{'level': 'B_crn', 'file': 'er0.5_n12_s0.csv.gz', 'wall_s': 7.66, 'rows_stored': 200, 'rows_new': 200, 'cols_missing': '', 'cols_extra': '', 'differing_cols': '', 'max_abs_diff': 0.0, 'identical': True}
+{'level': 'B_crn', 'file': 'grid_n24_s1.csv.gz', 'wall_s': 16.52, 'rows_stored': 200, 'rows_new': 200, 'cols_missing': '', 'cols_extra': '', 'differing_cols': '', 'max_abs_diff': 0.0, 'identical': True}
+{'level': 'C', 'file': 'grid_n12_s0.csv.gz', 'wall_s': 23.49, 'rows_stored': 200, 'rows_new': 200, 'cols_missing': '', 'cols_extra': '', 'differing_cols': '', 'max_abs_diff': 0.0, 'identical': True}
+{'level': 'C', 'file': 'ba3_n12_s0.csv.gz', 'wall_s': 4.05, 'rows_stored': 200, 'rows_new': 200, 'cols_missing': '', 'cols_extra': '', 'differing_cols': '', 'max_abs_diff': 0.0, 'identical': True}
+{'level': 'C', 'file': 'er0.3_n12_s0.csv.gz', 'wall_s': 9.29, 'rows_stored': 200, 'rows_new': 200, 'cols_missing': '', 'cols_extra': '', 'differing_cols': '', 'max_abs_diff': 0.0, 'identical': True}
+{'level': 'C', 'file': 'er0.3_n24_s3.csv.gz', 'wall_s': 7.21, 'rows_stored': 200, 'rows_new': 200, 'cols_missing': '', 'cols_extra': '', 'differing_cols': '', 'max_abs_diff': 0.0, 'identical': True}

@@ -119,7 +119,7 @@ Gravar, junto de cada `*.csv.gz`, um `*.json` com `source_hash()`, a config reso
 
 As seções 1–3 acima são o registro da auditoria de 2026-11-02 e ficam inalteradas. Esta seção registra o que foi feito depois, com a evidência de cada item. Status novos: **FIXED** (corrigido no código ou nos documentos, com teste ou script), **FIXED (opt-in)** (corrigido por uma opção nova, desligada por padrão para manter os dados legados bit a bit), **SUPERSEDED** (substituído por outra avaliação; o resultado antigo fica com ressalva), **PARTIAL**.
 
-Commits em `main` (git iniciado em 2026-11-16): `00a93da` linha de base; tags `campaign-2026-11-16` (braços do P1) e `campaign-mvp-2026-11-17` (campanha MVP do IDS). Identidade legada: `scripts/audit/repro_subset.py --levels B_crn C` dá 12/12 idênticos depois de todas as mudanças de `src/`.
+Commits em `main` (git iniciado em 2026-11-16): `00a93da` linha de base; tags `campaign-2026-11-16` (braços do P1) e `campaign-mvp-2026-11-17` (campanha MVP do IDS). Identidade legada: `scripts/audit/repro_subset.py --levels B_crn C` dá 12/12 idênticos depois de todas as mudanças de `src/` (log: `results/audit/repro_subset_after_sprint.log`).
 
 | ID | status | evidência |
 |---|---|---|

@@ -9,7 +9,7 @@ Desenho e métricas: [`experimental_methodology.md`](experimental_methodology.md
 
 ## 1. Resposta à pergunta decisiva
 
-**Sinal:** positivo em todos os níveis. **Magnitude:** ~0.2–0.35 p.p. no agregado e ~30 p.p. nas requisições elegíveis. **Tendência:** decrescente com o tamanho e a densidade da rede. O sinal e a queda com o tamanho **se mantêm** do código original (A-orig) ao modelo textual (A-swap), ao SeQUeNCe ideal (B-crn) e ao SeQUeNCe com o perfil inspirado em NV (C, no subconjunto simulado). A **ordem entre topologias não se mantém**: no A-orig a grade e o BA m=1 são as séries menos afetadas (efeito condicional 9,8 e 12,5 p.p., contra 22–33 nas demais), enquanto nos outros níveis as séries têm efeitos condicionais parecidos (24–39 p.p.). Por isso só o sinal e a tendência com o tamanho são afirmados. O que **não** se mantém são os valores específicos do código original (A-orig) e a aparente aleatoriedade de sinal da Fig. 3 do artigo. Esta última é explicada pelo desenho não pareado, não pela rede.
+**Sinal:** positivo em todos os níveis. **Magnitude:** ~0.2–0.35 p.p. no agregado e ~30 p.p. nas requisições elegíveis. **Tendência:** decrescente com o tamanho e a densidade da rede. O sinal e a queda com o tamanho **se mantêm** do código original (A-orig) ao modelo textual (A-swap), ao SeQUeNCe ideal (B-crn) e ao SeQUeNCe com o perfil inspirado em NV (C, no subconjunto simulado). A **ordem entre topologias não se mantém**: no A-orig a grade e o BA m=1 são as séries menos afetadas (efeito condicional 9,8 e 12,5 p.p., contra 22–33 nas demais), enquanto em A-swap, B-crn e C as séries têm efeitos condicionais parecidos (24–39 p.p.). Por isso só o sinal e a tendência com o tamanho são afirmados. O que **não** se mantém são os valores específicos do código original (A-orig) e a aparente aleatoriedade de sinal da Fig. 3 do artigo. Esta última é explicada pelo desenho não pareado, não pela rede.
 
 Agregado de todos os cenários (média pareada de T_s por cenário, IC 95 %):
 
@@ -17,7 +17,7 @@ Agregado de todos os cenários (média pareada de T_s por cenário, IC 95 %):
 |---|---|---|---|---|---|---|---|---|
 | A-orig (código original) | 11200 | 60.64 | 60.37 | 0.275 [0.236, 0.313] | 2.08 | 9 % | 20.1 [19.4, 20.8]¹ | 0.006 [−0.030, 0.042]¹ |
 | A-swap (0.8 por swap) | 11200 | 88.89 | 88.63 | 0.263 [0.247, 0.279] | 0.87 | 4 % | 29.9 | −0.004 [−0.015, 0.007] |
-| B (SeQUeNCe ideal, fracamente pareado) | 1680 | 87.15 | 86.93 | 0.214 [0.025, 0.404] | 3.97 | **41 %** | 31.0 | −0.068 [−0.257, 0.121] |
+| B (SeQUeNCe ideal, fracamente pareado) | 1680 | 87.15 | 86.93 | 0.214 [0.024, 0.404] | 3.97 | **41 %** | 31.0 | −0.068 [−0.257, 0.121] |
 | **B-crn** (SeQUeNCe ideal, NAC por requisição) | 1680 | 87.17 | 86.90 | **0.277 [0.244, 0.309]** | 0.68 | 0 % | 30.2 | 0 (exato) |
 | **C** (SeQUeNCe físico NV, NAC; subconjunto) | 240 | 99.80 | 99.47 | **0.338 [0.248, 0.427]** | 0.71 | 0 % | 28.5 | 0 (exato) |
 
@@ -48,7 +48,7 @@ Figuras: `replication_levels.png` (A-orig, A-swap, B-crn, C por série e tamanho
 
 ## 2. Divergências e suas causas
 
-1. **Desenho experimental, e não a física, produz sinais erráticos.** Com grafo, atacantes e requisições iguais, mas sequências aleatórias independentes entre os braços (B), 41 % dos cenários têm T_s < 0 e os ICs por ponto têm ±1–3 p.p. Com números aleatórios comuns por requisição (B-crn), são 0 % e ±0.1–0.4 p.p. O artigo subtraiu médias de execuções independentes (grafos, pares e moedas diferentes). Com um efeito verdadeiro de ~0.3 p.p. e ruído de ~4 p.p. por execução, a Fig. 3 é compatível com um efeito pequeno e positivo coberto por ruído. A reprodução do estimador não pareado no A-orig está na §4.
+1. **Desenho experimental, e não a física, produz sinais erráticos.** Com grafo, atacantes e requisições iguais, mas sequências aleatórias independentes entre os braços (B), 41 % dos cenários têm T_s < 0 e os ICs por ponto têm ±1–3 p.p. Com números aleatórios comuns por requisição (B-crn), são 0,2 % (3 de 1680) e ±0.1–0.4 p.p. O artigo subtraiu médias de execuções independentes (grafos, pares e moedas diferentes). Com um efeito verdadeiro de ~0.3 p.p. e ruído de ~4 p.p. por execução, a Fig. 3 é compatível com um efeito pequeno e positivo coberto por ruído. A reprodução do estimador não pareado no A-orig está na §4.
 2. **Semântica do 0.8.** No código original o 0.8 entra três vezes por swap (0.512 por swap honesto). Somado ao esgotamento dos estoques de EPR, isso dá T_p ≈ 60.7 % (vs 88.9 % no A-swap), chegando a 17 % na grade de 96 nós. Com tão pouco sucesso de base, o ataque tem pouco a remover, e T_s cai a ≈ 0 nas grades grandes (figura `replication_levels.png`).
 3. **Requisições não expostas no A-orig.** A versão anterior deste relatório atribuía +0.12 p.p. nas não elegíveis a um acoplamento por estoque compartilhado de EPR. Com a exposição definida pela mecânica do próprio modelo, o efeito nas não expostas é 0.006 p.p. [−0.030, 0.042], ou seja, nulo: os +0.12 p.p. eram erro de classificação (a flag ignorava o atacante como destino e usava outra rota). Não há acoplamento mensurável no A-orig com 100 requisições por execução. Em B-crn e C, com números aleatórios comuns, as não elegíveis são idênticas por construção; em A-swap e B, que não reutilizam a aleatoriedade por requisição, elas **não** são idênticas entre os braços, apenas não mudam em média.
 4. **Esquema aninhado do SeQUeNCe.** Uma falha num swap de nível alto destrói pares produzidos por swaps de nível baixo, que precisam ser refeitos (com nova chance de falha). Por isso T_p no B fica 1.7 p.p. abaixo do A-swap (−4.6 na grade, −4.5 em BA m=1), embora T_s não mude.
@@ -59,6 +59,8 @@ Figuras: `replication_levels.png` (A-orig, A-swap, B-crn, C por série e tamanho
    - "Útil" passou a ser F(Φ⁺) > 0,5 estritamente (com margem numérica de 1e-9; achado M1). Nenhum registro armazenado muda de classe.
 
 ## 3. Custos do ataque (requisições elegíveis, ≈ 1 % do tráfego)
+
+Linhas de B-crn: desenho completo (1680 cenários, 1540 requisições elegíveis); demais linhas: subconjunto pareado de 240 cenários (284 elegíveis). No subconjunto, B-crn vai de 81,7 % para 52,1 % de sucesso e de 2,11 para 3,64 pares desperdiçados.
 
 | nível | braço | sucesso | pares elementares gerados | pares desperdiçados | tentativas BK falhas | swaps | latência (sucessos) |
 |---|---|---|---|---|---|---|---|
@@ -181,7 +183,7 @@ Atribuição: quando os detectores por nó disparam sob abort, a precisão é 1.
 - C: 30 s (n=12), 73 s (24), 184 s (36), 428 s (48). Re-tentativas de pareamento do gerenciador de recursos durante dezenas de ms simulados dominam o custo. Isso limitou C a n ≤ 48 e a 3 séries.
 
 ## 6. Limitações desta reprodução
-- **O poder por ponto é baixo**: o efeito mínimo detectável mediano por ponto é 0,28 p.p. (B-crn) e 0,44 (C), contra efeitos de 0,1–0,6. As conclusões usam o agregado e as séries, não pontos isolados.
+- **O poder por ponto é baixo**: o efeito mínimo detectável mediano por ponto é 0,28 p.p. (B-crn) e 0,44 (C), contra efeitos por ponto tipicamente entre 0,05 e 0,55 (percentis 10–90). As conclusões usam o agregado e as séries, não pontos isolados.
 - C cobre grade, BA m=3 e ER p=0.3 com n ≤ 48 e 20 sementes. As tendências para n > 48 vêm de A e B.
 - Requisições sequenciais (como no original): sem contenção por memória entre requisições.
 - A geração BK no C é a versão rápida calibrada (validada no Gate 3), e o sucesso de swap continua sendo uma moeda do SeQUeNCe (P = 1 no C).

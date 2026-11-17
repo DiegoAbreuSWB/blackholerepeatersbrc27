@@ -174,7 +174,7 @@ def table_cost() -> str:
                         f"{vals['wasted']:.2f} & {bk} & {lat_s}\\\\")
     return "\n".join([
         "\\begin{table}[t]", "\\centering\\small",
-        "\\caption{Per eligible request: cost of the attack (non-eligible requests are identical in both arms).}"
+        "\\caption{Per eligible request: cost of the attack (non-eligible requests are identical in both arms). B-crn rows use the full design (1680 scenarios); the other rows use the matched 240-scenario subset.}"
         "\\label{tab:cost}",
         "\\begin{tabular}{llrrrrr}", "\\toprule",
         "Level & arm & success & pairs generated & pairs wasted & failed BK attempts & latency of successes\\\\",

@@ -36,7 +36,7 @@ Leitura:
 | total | 847 verificações, **0 falhas** | 846 verificações, **21 falhas** (todas `no_ground_truth_values_in_views`, explicadas abaixo) |
 | causalidade temporal; nenhuma coluna `g0_` fora de G0; ações só dentro do episódio; um par medido uma vez | passa (120/120) | passa (120/120) |
 | uids permutados por cenário; atacante não constante; grupos de split inteiros | passa | passa |
-| vazamento por metadados (tempo relativo, topologia, n, carga) | AUC 0,402 (faixa [0,4; 0,6]) | AUC 0,398, abaixo da faixa; o teste de permutação dá p = 1 ⇒ passa |
+| vazamento por metadados (tempo relativo, topologia, n, carga) | AUC 0,402, dentro da faixa [0,4; 0,6] ⇒ passa sem teste de permutação | AUC 0,398, logo abaixo da faixa; o teste de permutação parou após 1 sorteio com aprovação já garantida (p = 1) ⇒ passa |
 | reprodutibilidade por chave (regeneração independente) | 3/3 bit a bit | 2/2 bit a bit |
 
 **As 21 falhas do NV não são vazamento do pipeline.** O validador acusou que, em 21 cenários, a feature `n_reporting_nodes` (número de nós que relataram falha do próprio swap na janela) é igual ao rótulo `active_and_executed`. A causa é física:
@@ -49,18 +49,18 @@ A verificação está correta ao marcar a feature como um proxy perfeito do rót
 
 ## 3. Baselines (`scripts/framework_baselines.py`)
 
-Treino em 72 cenários (12 sementes), limiar na validação (24), teste em 24, com split por semente (grupos de cenários pareados nunca cruzam splits). As features vêm só da visão G1 (controlador): desfechos, latência, relatos de swap. Valores no teste, mediana entre os 8 níveis de observação; atraso e perda mudam pouco.
+Treino em 72 cenários (12 sementes), limiar na validação (24), teste em 24, com split por semente (grupos de cenários pareados nunca cruzam splits). As features vêm só da visão G1 (controlador): desfechos, latência, relatos de swap. Valores no teste, mediana entre os 8 níveis de observação. A AUC quase não varia com atraso e perda; o ponto de operação varia (no braço ideal, a revocação da regressão logística vai de 0,18 a 1,00 conforme o nível de observação).
 
 **Janela de 1 s, rótulo `active_and_executed`:**
 
 | modelo | ideal: prevalência 14,5 % | nv_phenom_v2: prevalência 0,45 % |
 |---|---|---|
 | maioria | AUC 0,50 | AUC 0,50 |
-| limiar na taxa de falha | AUC 0,60; precisão 0,13; revocação 0,78 | AUC 0,74; precisão 0,04; revocação 0,22 |
+| limiar na taxa de falha | AUC 0,60; precisão 0,13; revocação 0,78 | AUC 0,74; precisão 0,03; revocação 0,22 |
 | regressão logística | AUC 0,63; precisão 0,16; revocação 0,94 | AUC 0,82; **precisão 1,00; revocação 0,52** |
 | CUSUM por nó × origem | AUC 0,72; precisão 0,60; revocação 0,35; cenários detectados 58 %; falso alarme por cenário 15 % | AUC 0,71; precisão 0,02; revocação 0,53; cenários detectados 50 %; falso alarme 0 |
 
-**Rótulo `attack_active`** (episódio ativo, com ou sem ação): AUC 0,50–0,65 em todos os modelos e perfis. O CUSUM detecta todos os cenários atacados do braço ideal, mas com 83 % de falso alarme por cenário. Com janela de 100 ms os números são da mesma ordem (`results/framework/*/baselines.md`).
+**Rótulo `attack_active`** (episódio ativo, com ou sem ação): AUC 0,50–0,65 em todos os modelos e perfis. O CUSUM detecta todos os cenários atacados do braço ideal, mas com 83 % de falso alarme por cenário. Com janela de 100 ms (`results/framework/*/baselines.md`) a prevalência cai (ideal 3,3 %, NV 0,06 %), o CUSUM do braço ideal detecta só 17 % dos cenários com ação e a AUC da regressão logística no NV sobe para 0,94–0,98 (o proxy físico do §2 fica mais nítido em janelas curtas).
 
 Leitura:
 - **Ideal:** o ataque se esconde nas falhas naturais. O melhor detector, um CUSUM condicionado a nó × origem como na telemetria do relatório de replicação, acha cerca de metade dos cenários com ação, com 15 % de falso alarme.
@@ -81,7 +81,7 @@ Leitura:
 | critério | estado |
 |---|---|
 | todas as verificações do validador passam | ideal: **sim**. NV: **não** (21 falhas de proxy de rótulo, explicadas pela física; ver §2) |
-| teste de vazamento por metadados ≈ acaso | **sim** nos dois braços (AUC 0,40, com teste de permutação) |
+| teste de vazamento por metadados ≈ acaso | **sim** nos dois braços (AUC 0,40; no NV, logo abaixo da faixa, confirmado pelo teste de permutação) |
 | rápido ≡ fotônico na amostra | **não refeito nesta campanha**. Vale a validação do Gate 3 e da auditoria (A4) para o perfil legado; o perfil v2 rejeita o modo fotônico para as opções exclusivas do gerador rápido |
 | recall máximo teórico por janela publicado | **pendente**. A §1 dá a base (19 % dos cenários atacados sem ação; operation_success invisível em G1) |
 
