@@ -187,3 +187,17 @@ Atribuição: quando os detectores por nó disparam sob abort, a precisão é 1.
 - A geração BK no C é a versão rápida calibrada (validada no Gate 3), e o sucesso de swap continua sendo uma moeda do SeQUeNCe (P = 1 no C).
 - A "elegibilidade" usa a rota de menor número de saltos dos níveis B/C. No A-orig as rotas vêm de `nx.shortest_path` e o atacante também age como 3º nó da tripla (inclusive como destino); por isso o efeito condicional do A-orig é calculado com a exposição do próprio modelo (§1, nota ¹).
 - Os 28 arquivos `A_orig/er0.3_n96_s*`, gerados por uma versão anterior do código, foram substituídos (originais preservados em `results/audit/replaced_stale_A_orig/`); só o ponto er0.3 n=96 mudou.
+
+## 7. Avaliação de detecção sem viés (framework de IDS, campanha MVP)
+
+A avaliação de detecção da §4b foi substituída pela campanha MVP do framework de IDS (`docs/ids/08_mvp_results.md`):
+- 240 cenários com tráfego concorrente, sinalização causal, um episódio de ataque com prior estacionário, uids permutados, visões G1/G2/G3 com atraso e perda, cada par medido uma vez e rótulos só na visão G0;
+- validador com 847 verificações sem falha no braço ideal; vazamento por metadados no acaso; regeneração bit a bit.
+
+Resultados:
+- A **exposição** limita a detecção: mediana de 1–4 ações maliciosas por 1 000 requisições, e 19 % dos cenários atacados sem ação.
+- **Braço ideal (falhas naturais de swap):** o CUSUM por nó × origem acha 58 % dos cenários de teste com ação, com 15 % de falso alarme por cenário.
+- **Braço `nv_phenom_v2` (sem falhas naturais):**
+  - todo relato de falha é abort, e uma regressão logística aponta janelas com precisão 1,0;
+  - a revocação fica em 0,52, porque operation_success não deixa rastro na telemetria do controlador;
+  - o validador marca esse proxy físico como falha de verificação, de propósito.

@@ -1,0 +1,847 @@
+scope,name,passed,detail
+036380e82a17282a,time_causality,True,25 timed tables
+036380e82a17282a,no_ground_truth_in_views,True,
+036380e82a17282a,no_ground_truth_values_in_views,True,
+036380e82a17282a,actions_inside_schedule,True,0/6 executed actions outside the attack schedule
+036380e82a17282a,single_measurement_per_pair,True,194 measurements
+036380e82a17282a,split_columns,True,
+036380e82a17282a,file_integrity,True,
+04ad9e3afec35c24,time_causality,True,25 timed tables
+04ad9e3afec35c24,no_ground_truth_in_views,True,
+04ad9e3afec35c24,no_ground_truth_values_in_views,True,
+04ad9e3afec35c24,actions_inside_schedule,True,no executed action
+04ad9e3afec35c24,single_measurement_per_pair,True,208 measurements
+04ad9e3afec35c24,split_columns,True,
+04ad9e3afec35c24,file_integrity,True,
+065a020b0343d503,time_causality,True,25 timed tables
+065a020b0343d503,no_ground_truth_in_views,True,
+065a020b0343d503,no_ground_truth_values_in_views,True,
+065a020b0343d503,actions_inside_schedule,True,no executed action
+065a020b0343d503,single_measurement_per_pair,True,210 measurements
+065a020b0343d503,split_columns,True,
+065a020b0343d503,file_integrity,True,
+07045b48dbd04fa0,time_causality,True,25 timed tables
+07045b48dbd04fa0,no_ground_truth_in_views,True,
+07045b48dbd04fa0,no_ground_truth_values_in_views,True,
+07045b48dbd04fa0,actions_inside_schedule,True,no executed action
+07045b48dbd04fa0,single_measurement_per_pair,True,196 measurements
+07045b48dbd04fa0,split_columns,True,
+07045b48dbd04fa0,file_integrity,True,
+07632a92d4ed2d50,time_causality,True,25 timed tables
+07632a92d4ed2d50,no_ground_truth_in_views,True,
+07632a92d4ed2d50,no_ground_truth_values_in_views,True,
+07632a92d4ed2d50,actions_inside_schedule,True,0/5 executed actions outside the attack schedule
+07632a92d4ed2d50,single_measurement_per_pair,True,176 measurements
+07632a92d4ed2d50,split_columns,True,
+07632a92d4ed2d50,file_integrity,True,
+09ed04fdad20abf3,time_causality,True,25 timed tables
+09ed04fdad20abf3,no_ground_truth_in_views,True,
+09ed04fdad20abf3,no_ground_truth_values_in_views,False,features_window_100ms__d0_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0_b0: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0_b0: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0_b0.05: n_reporting_nodes = active_and_executed
+09ed04fdad20abf3,actions_inside_schedule,True,0/24 executed actions outside the attack schedule
+09ed04fdad20abf3,single_measurement_per_pair,True,174 measurements
+09ed04fdad20abf3,split_columns,True,
+09ed04fdad20abf3,file_integrity,True,
+0a9de139b4d5b28c,time_causality,True,25 timed tables
+0a9de139b4d5b28c,no_ground_truth_in_views,True,
+0a9de139b4d5b28c,no_ground_truth_values_in_views,False,features_window_100ms__d0_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0_b0.05: n_reporting_nodes = active_and_executed; features_window_100ms__d10000000000_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d10000000000_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_100ms__d10000000000_l0_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d10000000000_l0_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0_b0: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0_b0: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0_b0.05: n_reporting_nodes = active_and_executed
+0a9de139b4d5b28c,actions_inside_schedule,True,0/6 executed actions outside the attack schedule
+0a9de139b4d5b28c,single_measurement_per_pair,True,176 measurements
+0a9de139b4d5b28c,split_columns,True,
+0a9de139b4d5b28c,file_integrity,True,
+0ff457de955b5571,time_causality,True,25 timed tables
+0ff457de955b5571,no_ground_truth_in_views,True,
+0ff457de955b5571,no_ground_truth_values_in_views,True,
+0ff457de955b5571,actions_inside_schedule,True,no executed action
+0ff457de955b5571,single_measurement_per_pair,True,182 measurements
+0ff457de955b5571,split_columns,True,
+0ff457de955b5571,file_integrity,True,
+1317d96805172833,time_causality,True,25 timed tables
+1317d96805172833,no_ground_truth_in_views,True,
+1317d96805172833,no_ground_truth_values_in_views,True,
+1317d96805172833,actions_inside_schedule,True,no executed action
+1317d96805172833,single_measurement_per_pair,True,176 measurements
+1317d96805172833,split_columns,True,
+1317d96805172833,file_integrity,True,
+147669fa3ff25ae8,time_causality,True,25 timed tables
+147669fa3ff25ae8,no_ground_truth_in_views,True,
+147669fa3ff25ae8,no_ground_truth_values_in_views,True,
+147669fa3ff25ae8,actions_inside_schedule,True,0/2 executed actions outside the attack schedule
+147669fa3ff25ae8,single_measurement_per_pair,True,140 measurements
+147669fa3ff25ae8,split_columns,True,
+147669fa3ff25ae8,file_integrity,True,
+18c41a0955917c02,time_causality,True,25 timed tables
+18c41a0955917c02,no_ground_truth_in_views,True,
+18c41a0955917c02,no_ground_truth_values_in_views,True,
+18c41a0955917c02,actions_inside_schedule,True,no executed action
+18c41a0955917c02,single_measurement_per_pair,True,188 measurements
+18c41a0955917c02,split_columns,True,
+18c41a0955917c02,file_integrity,True,
+1c83a6d345b52fe9,time_causality,True,25 timed tables
+1c83a6d345b52fe9,no_ground_truth_in_views,True,
+1c83a6d345b52fe9,no_ground_truth_values_in_views,True,
+1c83a6d345b52fe9,actions_inside_schedule,True,no executed action
+1c83a6d345b52fe9,single_measurement_per_pair,True,188 measurements
+1c83a6d345b52fe9,split_columns,True,
+1c83a6d345b52fe9,file_integrity,True,
+1ebdb777779c094c,time_causality,True,25 timed tables
+1ebdb777779c094c,no_ground_truth_in_views,True,
+1ebdb777779c094c,no_ground_truth_values_in_views,True,
+1ebdb777779c094c,actions_inside_schedule,True,0/1 executed actions outside the attack schedule
+1ebdb777779c094c,single_measurement_per_pair,True,204 measurements
+1ebdb777779c094c,split_columns,True,
+1ebdb777779c094c,file_integrity,True,
+1eca3ce1374bba16,time_causality,True,25 timed tables
+1eca3ce1374bba16,no_ground_truth_in_views,True,
+1eca3ce1374bba16,no_ground_truth_values_in_views,True,
+1eca3ce1374bba16,actions_inside_schedule,True,no executed action
+1eca3ce1374bba16,single_measurement_per_pair,True,156 measurements
+1eca3ce1374bba16,split_columns,True,
+1eca3ce1374bba16,file_integrity,True,
+1f099f9fd6e7156f,time_causality,True,25 timed tables
+1f099f9fd6e7156f,no_ground_truth_in_views,True,
+1f099f9fd6e7156f,no_ground_truth_values_in_views,True,
+1f099f9fd6e7156f,actions_inside_schedule,True,no executed action
+1f099f9fd6e7156f,single_measurement_per_pair,True,170 measurements
+1f099f9fd6e7156f,split_columns,True,
+1f099f9fd6e7156f,file_integrity,True,
+2033be4953603dec,time_causality,True,25 timed tables
+2033be4953603dec,no_ground_truth_in_views,True,
+2033be4953603dec,no_ground_truth_values_in_views,True,
+2033be4953603dec,actions_inside_schedule,True,no executed action
+2033be4953603dec,single_measurement_per_pair,True,222 measurements
+2033be4953603dec,split_columns,True,
+2033be4953603dec,file_integrity,True,
+239ddd0afce90c23,time_causality,True,25 timed tables
+239ddd0afce90c23,no_ground_truth_in_views,True,
+239ddd0afce90c23,no_ground_truth_values_in_views,True,
+239ddd0afce90c23,actions_inside_schedule,True,no executed action
+239ddd0afce90c23,single_measurement_per_pair,True,184 measurements
+239ddd0afce90c23,split_columns,True,
+239ddd0afce90c23,file_integrity,True,
+27b1693209fcb8b8,time_causality,True,25 timed tables
+27b1693209fcb8b8,no_ground_truth_in_views,True,
+27b1693209fcb8b8,no_ground_truth_values_in_views,True,
+27b1693209fcb8b8,actions_inside_schedule,True,no executed action
+27b1693209fcb8b8,single_measurement_per_pair,True,182 measurements
+27b1693209fcb8b8,split_columns,True,
+27b1693209fcb8b8,file_integrity,True,
+2af977b46323d4a7,time_causality,True,25 timed tables
+2af977b46323d4a7,no_ground_truth_in_views,True,
+2af977b46323d4a7,no_ground_truth_values_in_views,True,
+2af977b46323d4a7,actions_inside_schedule,True,no executed action
+2af977b46323d4a7,single_measurement_per_pair,True,150 measurements
+2af977b46323d4a7,split_columns,True,
+2af977b46323d4a7,file_integrity,True,
+2c2be14c32f5bb1b,time_causality,True,25 timed tables
+2c2be14c32f5bb1b,no_ground_truth_in_views,True,
+2c2be14c32f5bb1b,no_ground_truth_values_in_views,False,features_window_100ms__d0_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0_b0: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0_b0: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0_b0.05: n_reporting_nodes = active_and_executed
+2c2be14c32f5bb1b,actions_inside_schedule,True,0/36 executed actions outside the attack schedule
+2c2be14c32f5bb1b,single_measurement_per_pair,True,180 measurements
+2c2be14c32f5bb1b,split_columns,True,
+2c2be14c32f5bb1b,file_integrity,True,
+2d4d5bd83b32f5d6,time_causality,True,25 timed tables
+2d4d5bd83b32f5d6,no_ground_truth_in_views,True,
+2d4d5bd83b32f5d6,no_ground_truth_values_in_views,True,
+2d4d5bd83b32f5d6,actions_inside_schedule,True,0/3 executed actions outside the attack schedule
+2d4d5bd83b32f5d6,single_measurement_per_pair,True,174 measurements
+2d4d5bd83b32f5d6,split_columns,True,
+2d4d5bd83b32f5d6,file_integrity,True,
+2d5fa66396c5c12a,time_causality,True,25 timed tables
+2d5fa66396c5c12a,no_ground_truth_in_views,True,
+2d5fa66396c5c12a,no_ground_truth_values_in_views,True,
+2d5fa66396c5c12a,actions_inside_schedule,True,no executed action
+2d5fa66396c5c12a,single_measurement_per_pair,True,156 measurements
+2d5fa66396c5c12a,split_columns,True,
+2d5fa66396c5c12a,file_integrity,True,
+2e12944b2da7d56f,time_causality,True,25 timed tables
+2e12944b2da7d56f,no_ground_truth_in_views,True,
+2e12944b2da7d56f,no_ground_truth_values_in_views,True,
+2e12944b2da7d56f,actions_inside_schedule,True,0/2 executed actions outside the attack schedule
+2e12944b2da7d56f,single_measurement_per_pair,True,168 measurements
+2e12944b2da7d56f,split_columns,True,
+2e12944b2da7d56f,file_integrity,True,
+2f37d20bffce2be8,time_causality,True,25 timed tables
+2f37d20bffce2be8,no_ground_truth_in_views,True,
+2f37d20bffce2be8,no_ground_truth_values_in_views,True,
+2f37d20bffce2be8,actions_inside_schedule,True,no executed action
+2f37d20bffce2be8,single_measurement_per_pair,True,184 measurements
+2f37d20bffce2be8,split_columns,True,
+2f37d20bffce2be8,file_integrity,True,
+2fe412f234ad4272,time_causality,True,25 timed tables
+2fe412f234ad4272,no_ground_truth_in_views,True,
+2fe412f234ad4272,no_ground_truth_values_in_views,True,
+2fe412f234ad4272,actions_inside_schedule,True,no executed action
+2fe412f234ad4272,single_measurement_per_pair,True,208 measurements
+2fe412f234ad4272,split_columns,True,
+2fe412f234ad4272,file_integrity,True,
+340e3588469707ec,time_causality,True,25 timed tables
+340e3588469707ec,no_ground_truth_in_views,True,
+340e3588469707ec,no_ground_truth_values_in_views,True,
+340e3588469707ec,actions_inside_schedule,True,0/3 executed actions outside the attack schedule
+340e3588469707ec,single_measurement_per_pair,True,198 measurements
+340e3588469707ec,split_columns,True,
+340e3588469707ec,file_integrity,True,
+3536a88aeafad39d,time_causality,True,25 timed tables
+3536a88aeafad39d,no_ground_truth_in_views,True,
+3536a88aeafad39d,no_ground_truth_values_in_views,False,features_window_100ms__d0_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0_b0: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0_b0: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0_b0.05: n_reporting_nodes = active_and_executed
+3536a88aeafad39d,actions_inside_schedule,True,0/4 executed actions outside the attack schedule
+3536a88aeafad39d,single_measurement_per_pair,True,216 measurements
+3536a88aeafad39d,split_columns,True,
+3536a88aeafad39d,file_integrity,True,
+3749e6acac319e36,time_causality,True,25 timed tables
+3749e6acac319e36,no_ground_truth_in_views,True,
+3749e6acac319e36,no_ground_truth_values_in_views,False,features_window_100ms__d0_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0_b0: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0_b0: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0_b0.05: n_reporting_nodes = active_and_executed
+3749e6acac319e36,actions_inside_schedule,True,0/12 executed actions outside the attack schedule
+3749e6acac319e36,single_measurement_per_pair,True,156 measurements
+3749e6acac319e36,split_columns,True,
+3749e6acac319e36,file_integrity,True,
+3a0069fd1606d7a8,time_causality,True,25 timed tables
+3a0069fd1606d7a8,no_ground_truth_in_views,True,
+3a0069fd1606d7a8,no_ground_truth_values_in_views,True,
+3a0069fd1606d7a8,actions_inside_schedule,True,0/6 executed actions outside the attack schedule
+3a0069fd1606d7a8,single_measurement_per_pair,True,180 measurements
+3a0069fd1606d7a8,split_columns,True,
+3a0069fd1606d7a8,file_integrity,True,
+3a7c4229a00f01dc,time_causality,True,25 timed tables
+3a7c4229a00f01dc,no_ground_truth_in_views,True,
+3a7c4229a00f01dc,no_ground_truth_values_in_views,True,
+3a7c4229a00f01dc,actions_inside_schedule,True,no executed action
+3a7c4229a00f01dc,single_measurement_per_pair,True,176 measurements
+3a7c4229a00f01dc,split_columns,True,
+3a7c4229a00f01dc,file_integrity,True,
+3ca8ed32fd6281f1,time_causality,True,25 timed tables
+3ca8ed32fd6281f1,no_ground_truth_in_views,True,
+3ca8ed32fd6281f1,no_ground_truth_values_in_views,True,
+3ca8ed32fd6281f1,actions_inside_schedule,True,0/1 executed actions outside the attack schedule
+3ca8ed32fd6281f1,single_measurement_per_pair,True,190 measurements
+3ca8ed32fd6281f1,split_columns,True,
+3ca8ed32fd6281f1,file_integrity,True,
+41c9a8b9961fb761,time_causality,True,25 timed tables
+41c9a8b9961fb761,no_ground_truth_in_views,True,
+41c9a8b9961fb761,no_ground_truth_values_in_views,True,
+41c9a8b9961fb761,actions_inside_schedule,True,0/18 executed actions outside the attack schedule
+41c9a8b9961fb761,single_measurement_per_pair,True,156 measurements
+41c9a8b9961fb761,split_columns,True,
+41c9a8b9961fb761,file_integrity,True,
+4a2fb7e7cc070e36,time_causality,True,25 timed tables
+4a2fb7e7cc070e36,no_ground_truth_in_views,True,
+4a2fb7e7cc070e36,no_ground_truth_values_in_views,True,
+4a2fb7e7cc070e36,actions_inside_schedule,True,0/11 executed actions outside the attack schedule
+4a2fb7e7cc070e36,single_measurement_per_pair,True,188 measurements
+4a2fb7e7cc070e36,split_columns,True,
+4a2fb7e7cc070e36,file_integrity,True,
+4b4529e27a6e4117,time_causality,True,25 timed tables
+4b4529e27a6e4117,no_ground_truth_in_views,True,
+4b4529e27a6e4117,no_ground_truth_values_in_views,False,features_window_100ms__d0_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0_b0.05: n_reporting_nodes = active_and_executed; features_window_100ms__d10000000000_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d10000000000_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_100ms__d10000000000_l0_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d10000000000_l0_b0.05: n_reporting_nodes = active_and_executed
+4b4529e27a6e4117,actions_inside_schedule,True,0/4 executed actions outside the attack schedule
+4b4529e27a6e4117,single_measurement_per_pair,True,184 measurements
+4b4529e27a6e4117,split_columns,True,
+4b4529e27a6e4117,file_integrity,True,
+4b7da5f85f93a15f,time_causality,True,25 timed tables
+4b7da5f85f93a15f,no_ground_truth_in_views,True,
+4b7da5f85f93a15f,no_ground_truth_values_in_views,True,
+4b7da5f85f93a15f,actions_inside_schedule,True,no executed action
+4b7da5f85f93a15f,single_measurement_per_pair,True,198 measurements
+4b7da5f85f93a15f,split_columns,True,
+4b7da5f85f93a15f,file_integrity,True,
+4e8f2ebbff0cc461,time_causality,True,25 timed tables
+4e8f2ebbff0cc461,no_ground_truth_in_views,True,
+4e8f2ebbff0cc461,no_ground_truth_values_in_views,True,
+4e8f2ebbff0cc461,actions_inside_schedule,True,no executed action
+4e8f2ebbff0cc461,single_measurement_per_pair,True,172 measurements
+4e8f2ebbff0cc461,split_columns,True,
+4e8f2ebbff0cc461,file_integrity,True,
+509e45e6be8848b9,time_causality,True,25 timed tables
+509e45e6be8848b9,no_ground_truth_in_views,True,
+509e45e6be8848b9,no_ground_truth_values_in_views,True,
+509e45e6be8848b9,actions_inside_schedule,True,no executed action
+509e45e6be8848b9,single_measurement_per_pair,True,168 measurements
+509e45e6be8848b9,split_columns,True,
+509e45e6be8848b9,file_integrity,True,
+51691734aae68cc2,time_causality,True,25 timed tables
+51691734aae68cc2,no_ground_truth_in_views,True,
+51691734aae68cc2,no_ground_truth_values_in_views,True,
+51691734aae68cc2,actions_inside_schedule,True,no executed action
+51691734aae68cc2,single_measurement_per_pair,True,208 measurements
+51691734aae68cc2,split_columns,True,
+51691734aae68cc2,file_integrity,True,
+53c86b6c3706e51c,time_causality,True,25 timed tables
+53c86b6c3706e51c,no_ground_truth_in_views,True,
+53c86b6c3706e51c,no_ground_truth_values_in_views,True,
+53c86b6c3706e51c,actions_inside_schedule,True,no executed action
+53c86b6c3706e51c,single_measurement_per_pair,True,148 measurements
+53c86b6c3706e51c,split_columns,True,
+53c86b6c3706e51c,file_integrity,True,
+5833ec3aa38dd349,time_causality,True,25 timed tables
+5833ec3aa38dd349,no_ground_truth_in_views,True,
+5833ec3aa38dd349,no_ground_truth_values_in_views,True,
+5833ec3aa38dd349,actions_inside_schedule,True,0/2 executed actions outside the attack schedule
+5833ec3aa38dd349,single_measurement_per_pair,True,164 measurements
+5833ec3aa38dd349,split_columns,True,
+5833ec3aa38dd349,file_integrity,True,
+5850a5ea90aaab0a,time_causality,True,25 timed tables
+5850a5ea90aaab0a,no_ground_truth_in_views,True,
+5850a5ea90aaab0a,no_ground_truth_values_in_views,False,features_window_100ms__d0_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0_b0: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0_b0: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0_b0.05: n_reporting_nodes = active_and_executed
+5850a5ea90aaab0a,actions_inside_schedule,True,0/12 executed actions outside the attack schedule
+5850a5ea90aaab0a,single_measurement_per_pair,True,180 measurements
+5850a5ea90aaab0a,split_columns,True,
+5850a5ea90aaab0a,file_integrity,True,
+59424c85362b7a6f,time_causality,True,25 timed tables
+59424c85362b7a6f,no_ground_truth_in_views,True,
+59424c85362b7a6f,no_ground_truth_values_in_views,True,
+59424c85362b7a6f,actions_inside_schedule,True,0/2 executed actions outside the attack schedule
+59424c85362b7a6f,single_measurement_per_pair,True,124 measurements
+59424c85362b7a6f,split_columns,True,
+59424c85362b7a6f,file_integrity,True,
+5d34f999389334e0,time_causality,True,25 timed tables
+5d34f999389334e0,no_ground_truth_in_views,True,
+5d34f999389334e0,no_ground_truth_values_in_views,True,
+5d34f999389334e0,actions_inside_schedule,True,0/1 executed actions outside the attack schedule
+5d34f999389334e0,single_measurement_per_pair,True,146 measurements
+5d34f999389334e0,split_columns,True,
+5d34f999389334e0,file_integrity,True,
+630eaae974220adb,time_causality,True,25 timed tables
+630eaae974220adb,no_ground_truth_in_views,True,
+630eaae974220adb,no_ground_truth_values_in_views,True,
+630eaae974220adb,actions_inside_schedule,True,no executed action
+630eaae974220adb,single_measurement_per_pair,True,188 measurements
+630eaae974220adb,split_columns,True,
+630eaae974220adb,file_integrity,True,
+63f94618c83588ce,time_causality,True,25 timed tables
+63f94618c83588ce,no_ground_truth_in_views,True,
+63f94618c83588ce,no_ground_truth_values_in_views,True,
+63f94618c83588ce,actions_inside_schedule,True,0/1 executed actions outside the attack schedule
+63f94618c83588ce,single_measurement_per_pair,True,144 measurements
+63f94618c83588ce,split_columns,True,
+63f94618c83588ce,file_integrity,True,
+6582a5be99c3840c,time_causality,True,25 timed tables
+6582a5be99c3840c,no_ground_truth_in_views,True,
+6582a5be99c3840c,no_ground_truth_values_in_views,True,
+6582a5be99c3840c,actions_inside_schedule,True,no executed action
+6582a5be99c3840c,single_measurement_per_pair,True,168 measurements
+6582a5be99c3840c,split_columns,True,
+6582a5be99c3840c,file_integrity,True,
+6651af359bd86bd8,time_causality,True,25 timed tables
+6651af359bd86bd8,no_ground_truth_in_views,True,
+6651af359bd86bd8,no_ground_truth_values_in_views,True,
+6651af359bd86bd8,actions_inside_schedule,True,no executed action
+6651af359bd86bd8,single_measurement_per_pair,True,138 measurements
+6651af359bd86bd8,split_columns,True,
+6651af359bd86bd8,file_integrity,True,
+67883ab724f5c381,time_causality,True,25 timed tables
+67883ab724f5c381,no_ground_truth_in_views,True,
+67883ab724f5c381,no_ground_truth_values_in_views,True,
+67883ab724f5c381,actions_inside_schedule,True,0/1 executed actions outside the attack schedule
+67883ab724f5c381,single_measurement_per_pair,True,194 measurements
+67883ab724f5c381,split_columns,True,
+67883ab724f5c381,file_integrity,True,
+6c5958c55e05db09,time_causality,True,25 timed tables
+6c5958c55e05db09,no_ground_truth_in_views,True,
+6c5958c55e05db09,no_ground_truth_values_in_views,False,features_window_100ms__d0_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0_b0.05: n_reporting_nodes = active_and_executed; features_window_100ms__d10000000000_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d10000000000_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_100ms__d10000000000_l0_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d10000000000_l0_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0_b0: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0_b0: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0_b0.05: n_reporting_nodes = active_and_executed
+6c5958c55e05db09,actions_inside_schedule,True,0/6 executed actions outside the attack schedule
+6c5958c55e05db09,single_measurement_per_pair,True,164 measurements
+6c5958c55e05db09,split_columns,True,
+6c5958c55e05db09,file_integrity,True,
+6d3e031b0dc54ef0,time_causality,True,25 timed tables
+6d3e031b0dc54ef0,no_ground_truth_in_views,True,
+6d3e031b0dc54ef0,no_ground_truth_values_in_views,True,
+6d3e031b0dc54ef0,actions_inside_schedule,True,no executed action
+6d3e031b0dc54ef0,single_measurement_per_pair,True,164 measurements
+6d3e031b0dc54ef0,split_columns,True,
+6d3e031b0dc54ef0,file_integrity,True,
+70d7e89d2aeac70a,time_causality,True,25 timed tables
+70d7e89d2aeac70a,no_ground_truth_in_views,True,
+70d7e89d2aeac70a,no_ground_truth_values_in_views,True,
+70d7e89d2aeac70a,actions_inside_schedule,True,no executed action
+70d7e89d2aeac70a,single_measurement_per_pair,True,188 measurements
+70d7e89d2aeac70a,split_columns,True,
+70d7e89d2aeac70a,file_integrity,True,
+753fb97845667efd,time_causality,True,25 timed tables
+753fb97845667efd,no_ground_truth_in_views,True,
+753fb97845667efd,no_ground_truth_values_in_views,True,
+753fb97845667efd,actions_inside_schedule,True,0/2 executed actions outside the attack schedule
+753fb97845667efd,single_measurement_per_pair,True,164 measurements
+753fb97845667efd,split_columns,True,
+753fb97845667efd,file_integrity,True,
+75746477e245e206,time_causality,True,25 timed tables
+75746477e245e206,no_ground_truth_in_views,True,
+75746477e245e206,no_ground_truth_values_in_views,True,
+75746477e245e206,actions_inside_schedule,True,0/9 executed actions outside the attack schedule
+75746477e245e206,single_measurement_per_pair,True,144 measurements
+75746477e245e206,split_columns,True,
+75746477e245e206,file_integrity,True,
+7686a8fc8f5d5a24,time_causality,True,25 timed tables
+7686a8fc8f5d5a24,no_ground_truth_in_views,True,
+7686a8fc8f5d5a24,no_ground_truth_values_in_views,True,
+7686a8fc8f5d5a24,actions_inside_schedule,True,no executed action
+7686a8fc8f5d5a24,single_measurement_per_pair,True,218 measurements
+7686a8fc8f5d5a24,split_columns,True,
+7686a8fc8f5d5a24,file_integrity,True,
+7ad231c67cf88ab5,time_causality,True,25 timed tables
+7ad231c67cf88ab5,no_ground_truth_in_views,True,
+7ad231c67cf88ab5,no_ground_truth_values_in_views,True,
+7ad231c67cf88ab5,actions_inside_schedule,True,no executed action
+7ad231c67cf88ab5,single_measurement_per_pair,True,184 measurements
+7ad231c67cf88ab5,split_columns,True,
+7ad231c67cf88ab5,file_integrity,True,
+7c409ae010377b03,time_causality,True,25 timed tables
+7c409ae010377b03,no_ground_truth_in_views,True,
+7c409ae010377b03,no_ground_truth_values_in_views,True,
+7c409ae010377b03,actions_inside_schedule,True,no executed action
+7c409ae010377b03,single_measurement_per_pair,True,144 measurements
+7c409ae010377b03,split_columns,True,
+7c409ae010377b03,file_integrity,True,
+7dc1cfbcb8d7a2c4,time_causality,True,25 timed tables
+7dc1cfbcb8d7a2c4,no_ground_truth_in_views,True,
+7dc1cfbcb8d7a2c4,no_ground_truth_values_in_views,True,
+7dc1cfbcb8d7a2c4,actions_inside_schedule,True,no executed action
+7dc1cfbcb8d7a2c4,single_measurement_per_pair,True,186 measurements
+7dc1cfbcb8d7a2c4,split_columns,True,
+7dc1cfbcb8d7a2c4,file_integrity,True,
+7e04238edeb6b02c,time_causality,True,25 timed tables
+7e04238edeb6b02c,no_ground_truth_in_views,True,
+7e04238edeb6b02c,no_ground_truth_values_in_views,True,
+7e04238edeb6b02c,actions_inside_schedule,True,0/2 executed actions outside the attack schedule
+7e04238edeb6b02c,single_measurement_per_pair,True,200 measurements
+7e04238edeb6b02c,split_columns,True,
+7e04238edeb6b02c,file_integrity,True,
+7e5502ac1a89fd44,time_causality,True,25 timed tables
+7e5502ac1a89fd44,no_ground_truth_in_views,True,
+7e5502ac1a89fd44,no_ground_truth_values_in_views,True,
+7e5502ac1a89fd44,actions_inside_schedule,True,no executed action
+7e5502ac1a89fd44,single_measurement_per_pair,True,172 measurements
+7e5502ac1a89fd44,split_columns,True,
+7e5502ac1a89fd44,file_integrity,True,
+801cd32993492764,time_causality,True,25 timed tables
+801cd32993492764,no_ground_truth_in_views,True,
+801cd32993492764,no_ground_truth_values_in_views,True,
+801cd32993492764,actions_inside_schedule,True,0/2 executed actions outside the attack schedule
+801cd32993492764,single_measurement_per_pair,True,136 measurements
+801cd32993492764,split_columns,True,
+801cd32993492764,file_integrity,True,
+80d5972de2b4a05b,time_causality,True,25 timed tables
+80d5972de2b4a05b,no_ground_truth_in_views,True,
+80d5972de2b4a05b,no_ground_truth_values_in_views,False,features_window_100ms__d0_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0_b0: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0_b0: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0_b0.05: n_reporting_nodes = active_and_executed
+80d5972de2b4a05b,actions_inside_schedule,True,0/18 executed actions outside the attack schedule
+80d5972de2b4a05b,single_measurement_per_pair,True,120 measurements
+80d5972de2b4a05b,split_columns,True,
+80d5972de2b4a05b,file_integrity,True,
+8a96125752baad25,time_causality,True,25 timed tables
+8a96125752baad25,no_ground_truth_in_views,True,
+8a96125752baad25,no_ground_truth_values_in_views,True,
+8a96125752baad25,actions_inside_schedule,True,no executed action
+8a96125752baad25,single_measurement_per_pair,True,190 measurements
+8a96125752baad25,split_columns,True,
+8a96125752baad25,file_integrity,True,
+8b8c7af3be301856,time_causality,True,25 timed tables
+8b8c7af3be301856,no_ground_truth_in_views,True,
+8b8c7af3be301856,no_ground_truth_values_in_views,True,
+8b8c7af3be301856,actions_inside_schedule,True,0/1 executed actions outside the attack schedule
+8b8c7af3be301856,single_measurement_per_pair,True,156 measurements
+8b8c7af3be301856,split_columns,True,
+8b8c7af3be301856,file_integrity,True,
+8b9feb4373f7c2e0,time_causality,True,25 timed tables
+8b9feb4373f7c2e0,no_ground_truth_in_views,True,
+8b9feb4373f7c2e0,no_ground_truth_values_in_views,True,
+8b9feb4373f7c2e0,actions_inside_schedule,True,no executed action
+8b9feb4373f7c2e0,single_measurement_per_pair,True,220 measurements
+8b9feb4373f7c2e0,split_columns,True,
+8b9feb4373f7c2e0,file_integrity,True,
+8c75cf64e4bed978,time_causality,True,25 timed tables
+8c75cf64e4bed978,no_ground_truth_in_views,True,
+8c75cf64e4bed978,no_ground_truth_values_in_views,True,
+8c75cf64e4bed978,actions_inside_schedule,True,no executed action
+8c75cf64e4bed978,single_measurement_per_pair,True,156 measurements
+8c75cf64e4bed978,split_columns,True,
+8c75cf64e4bed978,file_integrity,True,
+912f103eef92d973,time_causality,True,25 timed tables
+912f103eef92d973,no_ground_truth_in_views,True,
+912f103eef92d973,no_ground_truth_values_in_views,True,
+912f103eef92d973,actions_inside_schedule,True,no executed action
+912f103eef92d973,single_measurement_per_pair,True,170 measurements
+912f103eef92d973,split_columns,True,
+912f103eef92d973,file_integrity,True,
+9888399cb03c3d77,time_causality,True,25 timed tables
+9888399cb03c3d77,no_ground_truth_in_views,True,
+9888399cb03c3d77,no_ground_truth_values_in_views,False,features_window_100ms__d0_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0_b0: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0_b0: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0_b0.05: n_reporting_nodes = active_and_executed
+9888399cb03c3d77,actions_inside_schedule,True,0/16 executed actions outside the attack schedule
+9888399cb03c3d77,single_measurement_per_pair,True,196 measurements
+9888399cb03c3d77,split_columns,True,
+9888399cb03c3d77,file_integrity,True,
+9c1b105d33f49ca7,time_causality,True,25 timed tables
+9c1b105d33f49ca7,no_ground_truth_in_views,True,
+9c1b105d33f49ca7,no_ground_truth_values_in_views,True,
+9c1b105d33f49ca7,actions_inside_schedule,True,no executed action
+9c1b105d33f49ca7,single_measurement_per_pair,True,160 measurements
+9c1b105d33f49ca7,split_columns,True,
+9c1b105d33f49ca7,file_integrity,True,
+9ca165a18c1a1b9a,time_causality,True,25 timed tables
+9ca165a18c1a1b9a,no_ground_truth_in_views,True,
+9ca165a18c1a1b9a,no_ground_truth_values_in_views,True,
+9ca165a18c1a1b9a,actions_inside_schedule,True,0/3 executed actions outside the attack schedule
+9ca165a18c1a1b9a,single_measurement_per_pair,True,192 measurements
+9ca165a18c1a1b9a,split_columns,True,
+9ca165a18c1a1b9a,file_integrity,True,
+9ca4e5c7bf145e8d,time_causality,True,25 timed tables
+9ca4e5c7bf145e8d,no_ground_truth_in_views,True,
+9ca4e5c7bf145e8d,no_ground_truth_values_in_views,True,
+9ca4e5c7bf145e8d,actions_inside_schedule,True,0/15 executed actions outside the attack schedule
+9ca4e5c7bf145e8d,single_measurement_per_pair,True,116 measurements
+9ca4e5c7bf145e8d,split_columns,True,
+9ca4e5c7bf145e8d,file_integrity,True,
+a2f60e63b616738d,time_causality,True,25 timed tables
+a2f60e63b616738d,no_ground_truth_in_views,True,
+a2f60e63b616738d,no_ground_truth_values_in_views,False,features_window_100ms__d0_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0_b0.05: n_reporting_nodes = active_and_executed; features_window_100ms__d10000000000_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d10000000000_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_100ms__d10000000000_l0_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d10000000000_l0_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0_b0: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0_b0: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0_b0.05: n_reporting_nodes = active_and_executed
+a2f60e63b616738d,actions_inside_schedule,True,0/4 executed actions outside the attack schedule
+a2f60e63b616738d,single_measurement_per_pair,True,222 measurements
+a2f60e63b616738d,split_columns,True,
+a2f60e63b616738d,file_integrity,True,
+a3fc4b7e08c3c87f,time_causality,True,25 timed tables
+a3fc4b7e08c3c87f,no_ground_truth_in_views,True,
+a3fc4b7e08c3c87f,no_ground_truth_values_in_views,True,
+a3fc4b7e08c3c87f,actions_inside_schedule,True,no executed action
+a3fc4b7e08c3c87f,single_measurement_per_pair,True,138 measurements
+a3fc4b7e08c3c87f,split_columns,True,
+a3fc4b7e08c3c87f,file_integrity,True,
+a4a8efc3844fdf15,time_causality,True,25 timed tables
+a4a8efc3844fdf15,no_ground_truth_in_views,True,
+a4a8efc3844fdf15,no_ground_truth_values_in_views,True,
+a4a8efc3844fdf15,actions_inside_schedule,True,0/3 executed actions outside the attack schedule
+a4a8efc3844fdf15,single_measurement_per_pair,True,146 measurements
+a4a8efc3844fdf15,split_columns,True,
+a4a8efc3844fdf15,file_integrity,True,
+a6b186c66b1ef72c,time_causality,True,25 timed tables
+a6b186c66b1ef72c,no_ground_truth_in_views,True,
+a6b186c66b1ef72c,no_ground_truth_values_in_views,True,
+a6b186c66b1ef72c,actions_inside_schedule,True,no executed action
+a6b186c66b1ef72c,single_measurement_per_pair,True,160 measurements
+a6b186c66b1ef72c,split_columns,True,
+a6b186c66b1ef72c,file_integrity,True,
+a6da21658a7f8537,time_causality,True,25 timed tables
+a6da21658a7f8537,no_ground_truth_in_views,True,
+a6da21658a7f8537,no_ground_truth_values_in_views,True,
+a6da21658a7f8537,actions_inside_schedule,True,0/1 executed actions outside the attack schedule
+a6da21658a7f8537,single_measurement_per_pair,True,172 measurements
+a6da21658a7f8537,split_columns,True,
+a6da21658a7f8537,file_integrity,True,
+a9e9c85c49d504c9,time_causality,True,25 timed tables
+a9e9c85c49d504c9,no_ground_truth_in_views,True,
+a9e9c85c49d504c9,no_ground_truth_values_in_views,False,features_window_100ms__d0_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0_b0: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0_b0: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0_b0.05: n_reporting_nodes = active_and_executed
+a9e9c85c49d504c9,actions_inside_schedule,True,0/29 executed actions outside the attack schedule
+a9e9c85c49d504c9,single_measurement_per_pair,True,202 measurements
+a9e9c85c49d504c9,split_columns,True,
+a9e9c85c49d504c9,file_integrity,True,
+abc918a8d6fff479,time_causality,True,25 timed tables
+abc918a8d6fff479,no_ground_truth_in_views,True,
+abc918a8d6fff479,no_ground_truth_values_in_views,True,
+abc918a8d6fff479,actions_inside_schedule,True,0/6 executed actions outside the attack schedule
+abc918a8d6fff479,single_measurement_per_pair,True,188 measurements
+abc918a8d6fff479,split_columns,True,
+abc918a8d6fff479,file_integrity,True,
+ac2a605670df48f8,time_causality,True,25 timed tables
+ac2a605670df48f8,no_ground_truth_in_views,True,
+ac2a605670df48f8,no_ground_truth_values_in_views,True,
+ac2a605670df48f8,actions_inside_schedule,True,0/8 executed actions outside the attack schedule
+ac2a605670df48f8,single_measurement_per_pair,True,194 measurements
+ac2a605670df48f8,split_columns,True,
+ac2a605670df48f8,file_integrity,True,
+aca547527f403c50,time_causality,True,25 timed tables
+aca547527f403c50,no_ground_truth_in_views,True,
+aca547527f403c50,no_ground_truth_values_in_views,True,
+aca547527f403c50,actions_inside_schedule,True,no executed action
+aca547527f403c50,single_measurement_per_pair,True,158 measurements
+aca547527f403c50,split_columns,True,
+aca547527f403c50,file_integrity,True,
+ad72e5b7a10fec10,time_causality,True,25 timed tables
+ad72e5b7a10fec10,no_ground_truth_in_views,True,
+ad72e5b7a10fec10,no_ground_truth_values_in_views,False,features_window_100ms__d0_l0.01_b0: n_failure_reports = n_decided; features_window_100ms__d0_l0.01_b0: n_reporting_nodes = n_decided; features_window_100ms__d0_l0.01_b0: failure_reports_max_per_node = n_decided; features_window_100ms__d0_l0.01_b0: n_failure_reports = n_executed; features_window_100ms__d0_l0.01_b0: n_reporting_nodes = n_executed; features_window_100ms__d0_l0.01_b0: failure_reports_max_per_node = n_executed; features_window_100ms__d0_l0.01_b0: n_failure_reports = active_and_executed; features_window_100ms__d0_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0.01_b0: failure_reports_max_per_node = active_and_executed; features_window_100ms__d0_l0.01_b0.05: n_failure_reports = n_decided; features_window_100ms__d0_l0.01_b0.05: n_reporting_nodes = n_decided; features_window_100ms__d0_l0.01_b0.05: failure_reports_max_per_node = n_decided; features_window_100ms__d0_l0.01_b0.05: n_failure_reports = n_executed; features_window_100ms__d0_l0.01_b0.05: n_reporting_nodes = n_executed; features_window_100ms__d0_l0.01_b0.05: failure_reports_max_per_node = n_executed; features_window_100ms__d0_l0.01_b0.05: n_failure_reports = active_and_executed; features_window_100ms__d0_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0.01_b0.05: failure_reports_max_per_node = active_and_executed; features_window_100ms__d0_l0_b0: n_failure_reports = n_decided; features_window_100ms__d0_l0_b0: n_reporting_nodes = n_decided
+ad72e5b7a10fec10,actions_inside_schedule,True,0/6 executed actions outside the attack schedule
+ad72e5b7a10fec10,single_measurement_per_pair,True,184 measurements
+ad72e5b7a10fec10,split_columns,True,
+ad72e5b7a10fec10,file_integrity,True,
+aebf644e57a99b5d,time_causality,True,25 timed tables
+aebf644e57a99b5d,no_ground_truth_in_views,True,
+aebf644e57a99b5d,no_ground_truth_values_in_views,True,
+aebf644e57a99b5d,actions_inside_schedule,True,no executed action
+aebf644e57a99b5d,single_measurement_per_pair,True,196 measurements
+aebf644e57a99b5d,split_columns,True,
+aebf644e57a99b5d,file_integrity,True,
+afc9719079bc19fa,time_causality,True,25 timed tables
+afc9719079bc19fa,no_ground_truth_in_views,True,
+afc9719079bc19fa,no_ground_truth_values_in_views,True,
+afc9719079bc19fa,actions_inside_schedule,True,no executed action
+afc9719079bc19fa,single_measurement_per_pair,True,132 measurements
+afc9719079bc19fa,split_columns,True,
+afc9719079bc19fa,file_integrity,True,
+b06823eb493a83e4,time_causality,True,25 timed tables
+b06823eb493a83e4,no_ground_truth_in_views,True,
+b06823eb493a83e4,no_ground_truth_values_in_views,False,features_window_100ms__d0_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0_b0: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0_b0: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0_b0.05: n_reporting_nodes = active_and_executed
+b06823eb493a83e4,actions_inside_schedule,True,0/22 executed actions outside the attack schedule
+b06823eb493a83e4,single_measurement_per_pair,True,188 measurements
+b06823eb493a83e4,split_columns,True,
+b06823eb493a83e4,file_integrity,True,
+b0bfe8d837e42bf2,time_causality,True,25 timed tables
+b0bfe8d837e42bf2,no_ground_truth_in_views,True,
+b0bfe8d837e42bf2,no_ground_truth_values_in_views,False,features_window_100ms__d0_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0_b0: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0_b0: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0_b0.05: n_reporting_nodes = active_and_executed
+b0bfe8d837e42bf2,actions_inside_schedule,True,0/18 executed actions outside the attack schedule
+b0bfe8d837e42bf2,single_measurement_per_pair,True,164 measurements
+b0bfe8d837e42bf2,split_columns,True,
+b0bfe8d837e42bf2,file_integrity,True,
+b1b3768dce1dc26b,time_causality,True,25 timed tables
+b1b3768dce1dc26b,no_ground_truth_in_views,True,
+b1b3768dce1dc26b,no_ground_truth_values_in_views,True,
+b1b3768dce1dc26b,actions_inside_schedule,True,no executed action
+b1b3768dce1dc26b,single_measurement_per_pair,True,192 measurements
+b1b3768dce1dc26b,split_columns,True,
+b1b3768dce1dc26b,file_integrity,True,
+b1ec1d75b0325f65,time_causality,True,25 timed tables
+b1ec1d75b0325f65,no_ground_truth_in_views,True,
+b1ec1d75b0325f65,no_ground_truth_values_in_views,True,
+b1ec1d75b0325f65,actions_inside_schedule,True,no executed action
+b1ec1d75b0325f65,single_measurement_per_pair,True,138 measurements
+b1ec1d75b0325f65,split_columns,True,
+b1ec1d75b0325f65,file_integrity,True,
+b2c664c2c33737cc,time_causality,True,25 timed tables
+b2c664c2c33737cc,no_ground_truth_in_views,True,
+b2c664c2c33737cc,no_ground_truth_values_in_views,True,
+b2c664c2c33737cc,actions_inside_schedule,True,0/5 executed actions outside the attack schedule
+b2c664c2c33737cc,single_measurement_per_pair,True,164 measurements
+b2c664c2c33737cc,split_columns,True,
+b2c664c2c33737cc,file_integrity,True,
+b3e23e4f274bb5cc,time_causality,True,25 timed tables
+b3e23e4f274bb5cc,no_ground_truth_in_views,True,
+b3e23e4f274bb5cc,no_ground_truth_values_in_views,True,
+b3e23e4f274bb5cc,actions_inside_schedule,True,no executed action
+b3e23e4f274bb5cc,single_measurement_per_pair,True,132 measurements
+b3e23e4f274bb5cc,split_columns,True,
+b3e23e4f274bb5cc,file_integrity,True,
+b509c9da916d9534,time_causality,True,25 timed tables
+b509c9da916d9534,no_ground_truth_in_views,True,
+b509c9da916d9534,no_ground_truth_values_in_views,True,
+b509c9da916d9534,actions_inside_schedule,True,0/1 executed actions outside the attack schedule
+b509c9da916d9534,single_measurement_per_pair,True,152 measurements
+b509c9da916d9534,split_columns,True,
+b509c9da916d9534,file_integrity,True,
+b5c8c9f6995d5aa3,time_causality,True,25 timed tables
+b5c8c9f6995d5aa3,no_ground_truth_in_views,True,
+b5c8c9f6995d5aa3,no_ground_truth_values_in_views,True,
+b5c8c9f6995d5aa3,actions_inside_schedule,True,0/4 executed actions outside the attack schedule
+b5c8c9f6995d5aa3,single_measurement_per_pair,True,152 measurements
+b5c8c9f6995d5aa3,split_columns,True,
+b5c8c9f6995d5aa3,file_integrity,True,
+b7077e1b81a1e5e3,time_causality,True,25 timed tables
+b7077e1b81a1e5e3,no_ground_truth_in_views,True,
+b7077e1b81a1e5e3,no_ground_truth_values_in_views,True,
+b7077e1b81a1e5e3,actions_inside_schedule,True,0/1 executed actions outside the attack schedule
+b7077e1b81a1e5e3,single_measurement_per_pair,True,180 measurements
+b7077e1b81a1e5e3,split_columns,True,
+b7077e1b81a1e5e3,file_integrity,True,
+b7f5c7d2328fa960,time_causality,True,25 timed tables
+b7f5c7d2328fa960,no_ground_truth_in_views,True,
+b7f5c7d2328fa960,no_ground_truth_values_in_views,True,
+b7f5c7d2328fa960,actions_inside_schedule,True,0/2 executed actions outside the attack schedule
+b7f5c7d2328fa960,single_measurement_per_pair,True,192 measurements
+b7f5c7d2328fa960,split_columns,True,
+b7f5c7d2328fa960,file_integrity,True,
+b928e1c473f324e5,time_causality,True,25 timed tables
+b928e1c473f324e5,no_ground_truth_in_views,True,
+b928e1c473f324e5,no_ground_truth_values_in_views,True,
+b928e1c473f324e5,actions_inside_schedule,True,0/3 executed actions outside the attack schedule
+b928e1c473f324e5,single_measurement_per_pair,True,184 measurements
+b928e1c473f324e5,split_columns,True,
+b928e1c473f324e5,file_integrity,True,
+bb7dbb19f5ecf314,time_causality,True,25 timed tables
+bb7dbb19f5ecf314,no_ground_truth_in_views,True,
+bb7dbb19f5ecf314,no_ground_truth_values_in_views,True,
+bb7dbb19f5ecf314,actions_inside_schedule,True,no executed action
+bb7dbb19f5ecf314,single_measurement_per_pair,True,204 measurements
+bb7dbb19f5ecf314,split_columns,True,
+bb7dbb19f5ecf314,file_integrity,True,
+bda02eade2ad5ae1,time_causality,True,25 timed tables
+bda02eade2ad5ae1,no_ground_truth_in_views,True,
+bda02eade2ad5ae1,no_ground_truth_values_in_views,True,
+bda02eade2ad5ae1,actions_inside_schedule,True,0/1 executed actions outside the attack schedule
+bda02eade2ad5ae1,single_measurement_per_pair,True,200 measurements
+bda02eade2ad5ae1,split_columns,True,
+bda02eade2ad5ae1,file_integrity,True,
+c499e0748264970c,time_causality,True,25 timed tables
+c499e0748264970c,no_ground_truth_in_views,True,
+c499e0748264970c,no_ground_truth_values_in_views,True,
+c499e0748264970c,actions_inside_schedule,True,no executed action
+c499e0748264970c,single_measurement_per_pair,True,198 measurements
+c499e0748264970c,split_columns,True,
+c499e0748264970c,file_integrity,True,
+c6195a9b5c209bce,time_causality,True,25 timed tables
+c6195a9b5c209bce,no_ground_truth_in_views,True,
+c6195a9b5c209bce,no_ground_truth_values_in_views,True,
+c6195a9b5c209bce,actions_inside_schedule,True,no executed action
+c6195a9b5c209bce,single_measurement_per_pair,True,194 measurements
+c6195a9b5c209bce,split_columns,True,
+c6195a9b5c209bce,file_integrity,True,
+cb58c7887f598745,time_causality,True,25 timed tables
+cb58c7887f598745,no_ground_truth_in_views,True,
+cb58c7887f598745,no_ground_truth_values_in_views,True,
+cb58c7887f598745,actions_inside_schedule,True,0/1 executed actions outside the attack schedule
+cb58c7887f598745,single_measurement_per_pair,True,154 measurements
+cb58c7887f598745,split_columns,True,
+cb58c7887f598745,file_integrity,True,
+cef6d34ce93a77a2,time_causality,True,25 timed tables
+cef6d34ce93a77a2,no_ground_truth_in_views,True,
+cef6d34ce93a77a2,no_ground_truth_values_in_views,False,features_window_100ms__d0_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0_b0: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0_b0: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0_b0.05: n_reporting_nodes = active_and_executed
+cef6d34ce93a77a2,actions_inside_schedule,True,0/18 executed actions outside the attack schedule
+cef6d34ce93a77a2,single_measurement_per_pair,True,180 measurements
+cef6d34ce93a77a2,split_columns,True,
+cef6d34ce93a77a2,file_integrity,True,
+d0151b3cc144053f,time_causality,True,25 timed tables
+d0151b3cc144053f,no_ground_truth_in_views,True,
+d0151b3cc144053f,no_ground_truth_values_in_views,True,
+d0151b3cc144053f,actions_inside_schedule,True,0/16 executed actions outside the attack schedule
+d0151b3cc144053f,single_measurement_per_pair,True,176 measurements
+d0151b3cc144053f,split_columns,True,
+d0151b3cc144053f,file_integrity,True,
+d0c8f79548788e6f,time_causality,True,25 timed tables
+d0c8f79548788e6f,no_ground_truth_in_views,True,
+d0c8f79548788e6f,no_ground_truth_values_in_views,True,
+d0c8f79548788e6f,actions_inside_schedule,True,0/24 executed actions outside the attack schedule
+d0c8f79548788e6f,single_measurement_per_pair,True,194 measurements
+d0c8f79548788e6f,split_columns,True,
+d0c8f79548788e6f,file_integrity,True,
+d2c1cf035dce0718,time_causality,True,25 timed tables
+d2c1cf035dce0718,no_ground_truth_in_views,True,
+d2c1cf035dce0718,no_ground_truth_values_in_views,True,
+d2c1cf035dce0718,actions_inside_schedule,True,0/2 executed actions outside the attack schedule
+d2c1cf035dce0718,single_measurement_per_pair,True,200 measurements
+d2c1cf035dce0718,split_columns,True,
+d2c1cf035dce0718,file_integrity,True,
+d3dadb4756cd3a36,time_causality,True,25 timed tables
+d3dadb4756cd3a36,no_ground_truth_in_views,True,
+d3dadb4756cd3a36,no_ground_truth_values_in_views,True,
+d3dadb4756cd3a36,actions_inside_schedule,True,0/2 executed actions outside the attack schedule
+d3dadb4756cd3a36,single_measurement_per_pair,True,168 measurements
+d3dadb4756cd3a36,split_columns,True,
+d3dadb4756cd3a36,file_integrity,True,
+d57098317b847b57,time_causality,True,25 timed tables
+d57098317b847b57,no_ground_truth_in_views,True,
+d57098317b847b57,no_ground_truth_values_in_views,True,
+d57098317b847b57,actions_inside_schedule,True,0/9 executed actions outside the attack schedule
+d57098317b847b57,single_measurement_per_pair,True,146 measurements
+d57098317b847b57,split_columns,True,
+d57098317b847b57,file_integrity,True,
+d8c9e731a05d30de,time_causality,True,25 timed tables
+d8c9e731a05d30de,no_ground_truth_in_views,True,
+d8c9e731a05d30de,no_ground_truth_values_in_views,True,
+d8c9e731a05d30de,actions_inside_schedule,True,no executed action
+d8c9e731a05d30de,single_measurement_per_pair,True,200 measurements
+d8c9e731a05d30de,split_columns,True,
+d8c9e731a05d30de,file_integrity,True,
+d92d6d1839a32387,time_causality,True,25 timed tables
+d92d6d1839a32387,no_ground_truth_in_views,True,
+d92d6d1839a32387,no_ground_truth_values_in_views,True,
+d92d6d1839a32387,actions_inside_schedule,True,0/2 executed actions outside the attack schedule
+d92d6d1839a32387,single_measurement_per_pair,True,204 measurements
+d92d6d1839a32387,split_columns,True,
+d92d6d1839a32387,file_integrity,True,
+e1456bf407f79e18,time_causality,True,25 timed tables
+e1456bf407f79e18,no_ground_truth_in_views,True,
+e1456bf407f79e18,no_ground_truth_values_in_views,True,
+e1456bf407f79e18,actions_inside_schedule,True,0/1 executed actions outside the attack schedule
+e1456bf407f79e18,single_measurement_per_pair,True,144 measurements
+e1456bf407f79e18,split_columns,True,
+e1456bf407f79e18,file_integrity,True,
+e1bc2d78bb0f1ce9,time_causality,True,25 timed tables
+e1bc2d78bb0f1ce9,no_ground_truth_in_views,True,
+e1bc2d78bb0f1ce9,no_ground_truth_values_in_views,True,
+e1bc2d78bb0f1ce9,actions_inside_schedule,True,no executed action
+e1bc2d78bb0f1ce9,single_measurement_per_pair,True,188 measurements
+e1bc2d78bb0f1ce9,split_columns,True,
+e1bc2d78bb0f1ce9,file_integrity,True,
+e1f8f275250ff061,time_causality,True,25 timed tables
+e1f8f275250ff061,no_ground_truth_in_views,True,
+e1f8f275250ff061,no_ground_truth_values_in_views,True,
+e1f8f275250ff061,actions_inside_schedule,True,0/2 executed actions outside the attack schedule
+e1f8f275250ff061,single_measurement_per_pair,True,168 measurements
+e1f8f275250ff061,split_columns,True,
+e1f8f275250ff061,file_integrity,True,
+e59a0ed70b14a14b,time_causality,True,25 timed tables
+e59a0ed70b14a14b,no_ground_truth_in_views,True,
+e59a0ed70b14a14b,no_ground_truth_values_in_views,True,
+e59a0ed70b14a14b,actions_inside_schedule,True,no executed action
+e59a0ed70b14a14b,single_measurement_per_pair,True,212 measurements
+e59a0ed70b14a14b,split_columns,True,
+e59a0ed70b14a14b,file_integrity,True,
+e7d73108e225c0cc,time_causality,True,25 timed tables
+e7d73108e225c0cc,no_ground_truth_in_views,True,
+e7d73108e225c0cc,no_ground_truth_values_in_views,True,
+e7d73108e225c0cc,actions_inside_schedule,True,no executed action
+e7d73108e225c0cc,single_measurement_per_pair,True,124 measurements
+e7d73108e225c0cc,split_columns,True,
+e7d73108e225c0cc,file_integrity,True,
+ead6f216161521f7,time_causality,True,25 timed tables
+ead6f216161521f7,no_ground_truth_in_views,True,
+ead6f216161521f7,no_ground_truth_values_in_views,False,features_window_100ms__d0_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0_b0: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0_b0: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0_b0.05: n_reporting_nodes = active_and_executed
+ead6f216161521f7,actions_inside_schedule,True,0/10 executed actions outside the attack schedule
+ead6f216161521f7,single_measurement_per_pair,True,164 measurements
+ead6f216161521f7,split_columns,True,
+ead6f216161521f7,file_integrity,True,
+ebbc84023c4172b3,time_causality,True,25 timed tables
+ebbc84023c4172b3,no_ground_truth_in_views,True,
+ebbc84023c4172b3,no_ground_truth_values_in_views,True,
+ebbc84023c4172b3,actions_inside_schedule,True,0/2 executed actions outside the attack schedule
+ebbc84023c4172b3,single_measurement_per_pair,True,144 measurements
+ebbc84023c4172b3,split_columns,True,
+ebbc84023c4172b3,file_integrity,True,
+ec9f2bf4c2405247,time_causality,True,25 timed tables
+ec9f2bf4c2405247,no_ground_truth_in_views,True,
+ec9f2bf4c2405247,no_ground_truth_values_in_views,True,
+ec9f2bf4c2405247,actions_inside_schedule,True,no executed action
+ec9f2bf4c2405247,single_measurement_per_pair,True,170 measurements
+ec9f2bf4c2405247,split_columns,True,
+ec9f2bf4c2405247,file_integrity,True,
+f149c546a38acfa8,time_causality,True,25 timed tables
+f149c546a38acfa8,no_ground_truth_in_views,True,
+f149c546a38acfa8,no_ground_truth_values_in_views,True,
+f149c546a38acfa8,actions_inside_schedule,True,0/9 executed actions outside the attack schedule
+f149c546a38acfa8,single_measurement_per_pair,True,166 measurements
+f149c546a38acfa8,split_columns,True,
+f149c546a38acfa8,file_integrity,True,
+f210ab24c70757d8,time_causality,True,25 timed tables
+f210ab24c70757d8,no_ground_truth_in_views,True,
+f210ab24c70757d8,no_ground_truth_values_in_views,False,features_window_100ms__d0_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0_b0.05: n_reporting_nodes = active_and_executed; features_window_100ms__d10000000000_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d10000000000_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_100ms__d10000000000_l0_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d10000000000_l0_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0_b0: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0_b0: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0_b0.05: n_reporting_nodes = active_and_executed
+f210ab24c70757d8,actions_inside_schedule,True,0/8 executed actions outside the attack schedule
+f210ab24c70757d8,single_measurement_per_pair,True,110 measurements
+f210ab24c70757d8,split_columns,True,
+f210ab24c70757d8,file_integrity,True,
+f7fbc26444a0bcec,time_causality,True,25 timed tables
+f7fbc26444a0bcec,no_ground_truth_in_views,True,
+f7fbc26444a0bcec,no_ground_truth_values_in_views,False,features_window_100ms__d0_l0.01_b0: n_failure_reports = n_decided; features_window_100ms__d0_l0.01_b0: n_reporting_nodes = n_decided; features_window_100ms__d0_l0.01_b0: failure_reports_max_per_node = n_decided; features_window_100ms__d0_l0.01_b0: n_failure_reports = n_executed; features_window_100ms__d0_l0.01_b0: n_reporting_nodes = n_executed; features_window_100ms__d0_l0.01_b0: failure_reports_max_per_node = n_executed; features_window_100ms__d0_l0.01_b0: n_failure_reports = active_and_executed; features_window_100ms__d0_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0.01_b0: failure_reports_max_per_node = active_and_executed; features_window_100ms__d0_l0.01_b0.05: n_failure_reports = n_decided; features_window_100ms__d0_l0.01_b0.05: n_reporting_nodes = n_decided; features_window_100ms__d0_l0.01_b0.05: failure_reports_max_per_node = n_decided; features_window_100ms__d0_l0.01_b0.05: n_failure_reports = n_executed; features_window_100ms__d0_l0.01_b0.05: n_reporting_nodes = n_executed; features_window_100ms__d0_l0.01_b0.05: failure_reports_max_per_node = n_executed; features_window_100ms__d0_l0.01_b0.05: n_failure_reports = active_and_executed; features_window_100ms__d0_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0.01_b0.05: failure_reports_max_per_node = active_and_executed; features_window_100ms__d0_l0_b0: n_failure_reports = n_decided; features_window_100ms__d0_l0_b0: n_reporting_nodes = n_decided
+f7fbc26444a0bcec,actions_inside_schedule,True,0/12 executed actions outside the attack schedule
+f7fbc26444a0bcec,single_measurement_per_pair,True,172 measurements
+f7fbc26444a0bcec,split_columns,True,
+f7fbc26444a0bcec,file_integrity,True,
+f803a189c66c7d92,time_causality,True,25 timed tables
+f803a189c66c7d92,no_ground_truth_in_views,True,
+f803a189c66c7d92,no_ground_truth_values_in_views,False,features_window_100ms__d0_l0_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0_b0: n_reporting_nodes = active_and_executed; features_window_1s__d0_l0_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0_b0: n_reporting_nodes = active_and_executed; features_window_1s__d10000000000_l0_b0.05: n_reporting_nodes = active_and_executed
+f803a189c66c7d92,actions_inside_schedule,True,0/36 executed actions outside the attack schedule
+f803a189c66c7d92,single_measurement_per_pair,True,146 measurements
+f803a189c66c7d92,split_columns,True,
+f803a189c66c7d92,file_integrity,True,
+fe70ec7fe52437f3,time_causality,True,25 timed tables
+fe70ec7fe52437f3,no_ground_truth_in_views,True,
+fe70ec7fe52437f3,no_ground_truth_values_in_views,False,features_window_100ms__d0_l0.01_b0: n_failure_reports = n_decided; features_window_100ms__d0_l0.01_b0: n_reporting_nodes = n_decided; features_window_100ms__d0_l0.01_b0: failure_reports_max_per_node = n_decided; features_window_100ms__d0_l0.01_b0: n_failure_reports = n_executed; features_window_100ms__d0_l0.01_b0: n_reporting_nodes = n_executed; features_window_100ms__d0_l0.01_b0: failure_reports_max_per_node = n_executed; features_window_100ms__d0_l0.01_b0: n_failure_reports = active_and_executed; features_window_100ms__d0_l0.01_b0: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0.01_b0: failure_reports_max_per_node = active_and_executed; features_window_100ms__d0_l0.01_b0.05: n_failure_reports = n_decided; features_window_100ms__d0_l0.01_b0.05: n_reporting_nodes = n_decided; features_window_100ms__d0_l0.01_b0.05: failure_reports_max_per_node = n_decided; features_window_100ms__d0_l0.01_b0.05: n_failure_reports = n_executed; features_window_100ms__d0_l0.01_b0.05: n_reporting_nodes = n_executed; features_window_100ms__d0_l0.01_b0.05: failure_reports_max_per_node = n_executed; features_window_100ms__d0_l0.01_b0.05: n_failure_reports = active_and_executed; features_window_100ms__d0_l0.01_b0.05: n_reporting_nodes = active_and_executed; features_window_100ms__d0_l0.01_b0.05: failure_reports_max_per_node = active_and_executed; features_window_100ms__d0_l0_b0: n_failure_reports = n_decided; features_window_100ms__d0_l0_b0: n_reporting_nodes = n_decided
+fe70ec7fe52437f3,actions_inside_schedule,True,0/6 executed actions outside the attack schedule
+fe70ec7fe52437f3,single_measurement_per_pair,True,186 measurements
+fe70ec7fe52437f3,split_columns,True,
+fe70ec7fe52437f3,file_integrity,True,
+febccabc828940de,time_causality,True,25 timed tables
+febccabc828940de,no_ground_truth_in_views,True,
+febccabc828940de,no_ground_truth_values_in_views,True,
+febccabc828940de,actions_inside_schedule,True,no executed action
+febccabc828940de,single_measurement_per_pair,True,172 measurements
+febccabc828940de,split_columns,True,
+febccabc828940de,file_integrity,True,
+036380e82a17282a,reproducible,True,036380e82a17282a: 50 files identical
+04ad9e3afec35c24,reproducible,True,04ad9e3afec35c24: 50 files identical
+campaign,attacker_uid_not_constant,True,"48 attacked scenarios; most frequent attacker uid u00 in 7 (chance p=0.083, corrected p-value 1)"
+campaign,node_uid_permuted,True,0/12 shared nodes keep one uid across 120 scenarios; most sticky node 0: uid u01 in 20/120 (corrected p-value 0.32)
+campaign,split_groups_whole,True,0/20 split groups span several splits
+campaign,metadata_leakage,True,"cross-validated AUC 0.398 (folds 0.183-0.535) on ['relative_time', 'topology_family', 'n_nodes', 'load_per_s'] (band [0.4, 0.6], n=1204618, 5 folds by split_group; permutation null over 1 draws (stopped: pass certain): 90% [0.381, 0.381], p=1, alpha 0.01)"

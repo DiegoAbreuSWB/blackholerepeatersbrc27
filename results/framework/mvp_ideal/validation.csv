@@ -1,0 +1,848 @@
+scope,name,passed,detail
+02acc83f3000babf,time_causality,True,25 timed tables
+02acc83f3000babf,no_ground_truth_in_views,True,
+02acc83f3000babf,no_ground_truth_values_in_views,True,
+02acc83f3000babf,actions_inside_schedule,True,no executed action
+02acc83f3000babf,single_measurement_per_pair,True,246 measurements
+02acc83f3000babf,split_columns,True,
+02acc83f3000babf,file_integrity,True,
+03652fe7294f057b,time_causality,True,25 timed tables
+03652fe7294f057b,no_ground_truth_in_views,True,
+03652fe7294f057b,no_ground_truth_values_in_views,True,
+03652fe7294f057b,actions_inside_schedule,True,no executed action
+03652fe7294f057b,single_measurement_per_pair,True,122 measurements
+03652fe7294f057b,split_columns,True,
+03652fe7294f057b,file_integrity,True,
+066149ec2611d1ed,time_causality,True,25 timed tables
+066149ec2611d1ed,no_ground_truth_in_views,True,
+066149ec2611d1ed,no_ground_truth_values_in_views,True,
+066149ec2611d1ed,actions_inside_schedule,True,no executed action
+066149ec2611d1ed,single_measurement_per_pair,True,170 measurements
+066149ec2611d1ed,split_columns,True,
+066149ec2611d1ed,file_integrity,True,
+0a2126c987e1c79d,time_causality,True,25 timed tables
+0a2126c987e1c79d,no_ground_truth_in_views,True,
+0a2126c987e1c79d,no_ground_truth_values_in_views,True,
+0a2126c987e1c79d,actions_inside_schedule,True,no executed action
+0a2126c987e1c79d,single_measurement_per_pair,True,176 measurements
+0a2126c987e1c79d,split_columns,True,
+0a2126c987e1c79d,file_integrity,True,
+0a5ad6ba35c3a291,time_causality,True,25 timed tables
+0a5ad6ba35c3a291,no_ground_truth_in_views,True,
+0a5ad6ba35c3a291,no_ground_truth_values_in_views,True,
+0a5ad6ba35c3a291,actions_inside_schedule,True,0/19 executed actions outside the attack schedule
+0a5ad6ba35c3a291,single_measurement_per_pair,True,156 measurements
+0a5ad6ba35c3a291,split_columns,True,
+0a5ad6ba35c3a291,file_integrity,True,
+0b92a8afa4a7823b,time_causality,True,25 timed tables
+0b92a8afa4a7823b,no_ground_truth_in_views,True,
+0b92a8afa4a7823b,no_ground_truth_values_in_views,True,
+0b92a8afa4a7823b,actions_inside_schedule,True,0/1 executed actions outside the attack schedule
+0b92a8afa4a7823b,single_measurement_per_pair,True,176 measurements
+0b92a8afa4a7823b,split_columns,True,
+0b92a8afa4a7823b,file_integrity,True,
+0f34e3f52132ba06,time_causality,True,25 timed tables
+0f34e3f52132ba06,no_ground_truth_in_views,True,
+0f34e3f52132ba06,no_ground_truth_values_in_views,True,
+0f34e3f52132ba06,actions_inside_schedule,True,no executed action
+0f34e3f52132ba06,single_measurement_per_pair,True,154 measurements
+0f34e3f52132ba06,split_columns,True,
+0f34e3f52132ba06,file_integrity,True,
+10245789051e0c12,time_causality,True,25 timed tables
+10245789051e0c12,no_ground_truth_in_views,True,
+10245789051e0c12,no_ground_truth_values_in_views,True,
+10245789051e0c12,actions_inside_schedule,True,0/2 executed actions outside the attack schedule
+10245789051e0c12,single_measurement_per_pair,True,128 measurements
+10245789051e0c12,split_columns,True,
+10245789051e0c12,file_integrity,True,
+1ae0bd265d7a5e86,time_causality,True,25 timed tables
+1ae0bd265d7a5e86,no_ground_truth_in_views,True,
+1ae0bd265d7a5e86,no_ground_truth_values_in_views,True,
+1ae0bd265d7a5e86,actions_inside_schedule,True,no executed action
+1ae0bd265d7a5e86,single_measurement_per_pair,True,184 measurements
+1ae0bd265d7a5e86,split_columns,True,
+1ae0bd265d7a5e86,file_integrity,True,
+2056c4b420b52701,time_causality,True,25 timed tables
+2056c4b420b52701,no_ground_truth_in_views,True,
+2056c4b420b52701,no_ground_truth_values_in_views,True,
+2056c4b420b52701,actions_inside_schedule,True,no executed action
+2056c4b420b52701,single_measurement_per_pair,True,188 measurements
+2056c4b420b52701,split_columns,True,
+2056c4b420b52701,file_integrity,True,
+20e3bf1fb7b1356a,time_causality,True,25 timed tables
+20e3bf1fb7b1356a,no_ground_truth_in_views,True,
+20e3bf1fb7b1356a,no_ground_truth_values_in_views,True,
+20e3bf1fb7b1356a,actions_inside_schedule,True,no executed action
+20e3bf1fb7b1356a,single_measurement_per_pair,True,140 measurements
+20e3bf1fb7b1356a,split_columns,True,
+20e3bf1fb7b1356a,file_integrity,True,
+237f9e4dc8a7bce5,time_causality,True,25 timed tables
+237f9e4dc8a7bce5,no_ground_truth_in_views,True,
+237f9e4dc8a7bce5,no_ground_truth_values_in_views,True,
+237f9e4dc8a7bce5,actions_inside_schedule,True,no executed action
+237f9e4dc8a7bce5,single_measurement_per_pair,True,116 measurements
+237f9e4dc8a7bce5,split_columns,True,
+237f9e4dc8a7bce5,file_integrity,True,
+2706b4711ab32881,time_causality,True,25 timed tables
+2706b4711ab32881,no_ground_truth_in_views,True,
+2706b4711ab32881,no_ground_truth_values_in_views,True,
+2706b4711ab32881,actions_inside_schedule,True,0/2 executed actions outside the attack schedule
+2706b4711ab32881,single_measurement_per_pair,True,166 measurements
+2706b4711ab32881,split_columns,True,
+2706b4711ab32881,file_integrity,True,
+2cf7b24a9f229e02,time_causality,True,25 timed tables
+2cf7b24a9f229e02,no_ground_truth_in_views,True,
+2cf7b24a9f229e02,no_ground_truth_values_in_views,True,
+2cf7b24a9f229e02,actions_inside_schedule,True,0/14 executed actions outside the attack schedule
+2cf7b24a9f229e02,single_measurement_per_pair,True,140 measurements
+2cf7b24a9f229e02,split_columns,True,
+2cf7b24a9f229e02,file_integrity,True,
+2e8e08d666565af1,time_causality,True,25 timed tables
+2e8e08d666565af1,no_ground_truth_in_views,True,
+2e8e08d666565af1,no_ground_truth_values_in_views,True,
+2e8e08d666565af1,actions_inside_schedule,True,no executed action
+2e8e08d666565af1,single_measurement_per_pair,True,174 measurements
+2e8e08d666565af1,split_columns,True,
+2e8e08d666565af1,file_integrity,True,
+34ae395f27ab54d4,time_causality,True,25 timed tables
+34ae395f27ab54d4,no_ground_truth_in_views,True,
+34ae395f27ab54d4,no_ground_truth_values_in_views,True,
+34ae395f27ab54d4,actions_inside_schedule,True,0/1 executed actions outside the attack schedule
+34ae395f27ab54d4,single_measurement_per_pair,True,192 measurements
+34ae395f27ab54d4,split_columns,True,
+34ae395f27ab54d4,file_integrity,True,
+34f1d99d0e405659,time_causality,True,25 timed tables
+34f1d99d0e405659,no_ground_truth_in_views,True,
+34f1d99d0e405659,no_ground_truth_values_in_views,True,
+34f1d99d0e405659,actions_inside_schedule,True,0/1 executed actions outside the attack schedule
+34f1d99d0e405659,single_measurement_per_pair,True,182 measurements
+34f1d99d0e405659,split_columns,True,
+34f1d99d0e405659,file_integrity,True,
+370facfaa8109e4e,time_causality,True,25 timed tables
+370facfaa8109e4e,no_ground_truth_in_views,True,
+370facfaa8109e4e,no_ground_truth_values_in_views,True,
+370facfaa8109e4e,actions_inside_schedule,True,0/15 executed actions outside the attack schedule
+370facfaa8109e4e,single_measurement_per_pair,True,180 measurements
+370facfaa8109e4e,split_columns,True,
+370facfaa8109e4e,file_integrity,True,
+382b10d9ece7e829,time_causality,True,25 timed tables
+382b10d9ece7e829,no_ground_truth_in_views,True,
+382b10d9ece7e829,no_ground_truth_values_in_views,True,
+382b10d9ece7e829,actions_inside_schedule,True,0/19 executed actions outside the attack schedule
+382b10d9ece7e829,single_measurement_per_pair,True,170 measurements
+382b10d9ece7e829,split_columns,True,
+382b10d9ece7e829,file_integrity,True,
+40cb6383712abf69,time_causality,True,25 timed tables
+40cb6383712abf69,no_ground_truth_in_views,True,
+40cb6383712abf69,no_ground_truth_values_in_views,True,
+40cb6383712abf69,actions_inside_schedule,True,no executed action
+40cb6383712abf69,single_measurement_per_pair,True,144 measurements
+40cb6383712abf69,split_columns,True,
+40cb6383712abf69,file_integrity,True,
+43212b5e8d5ddd96,time_causality,True,25 timed tables
+43212b5e8d5ddd96,no_ground_truth_in_views,True,
+43212b5e8d5ddd96,no_ground_truth_values_in_views,True,
+43212b5e8d5ddd96,actions_inside_schedule,True,no executed action
+43212b5e8d5ddd96,single_measurement_per_pair,True,126 measurements
+43212b5e8d5ddd96,split_columns,True,
+43212b5e8d5ddd96,file_integrity,True,
+448323bbe2145457,time_causality,True,25 timed tables
+448323bbe2145457,no_ground_truth_in_views,True,
+448323bbe2145457,no_ground_truth_values_in_views,True,
+448323bbe2145457,actions_inside_schedule,True,0/1 executed actions outside the attack schedule
+448323bbe2145457,single_measurement_per_pair,True,164 measurements
+448323bbe2145457,split_columns,True,
+448323bbe2145457,file_integrity,True,
+4747e315f5da08ae,time_causality,True,25 timed tables
+4747e315f5da08ae,no_ground_truth_in_views,True,
+4747e315f5da08ae,no_ground_truth_values_in_views,True,
+4747e315f5da08ae,actions_inside_schedule,True,0/5 executed actions outside the attack schedule
+4747e315f5da08ae,single_measurement_per_pair,True,166 measurements
+4747e315f5da08ae,split_columns,True,
+4747e315f5da08ae,file_integrity,True,
+47aacde4952de506,time_causality,True,25 timed tables
+47aacde4952de506,no_ground_truth_in_views,True,
+47aacde4952de506,no_ground_truth_values_in_views,True,
+47aacde4952de506,actions_inside_schedule,True,0/3 executed actions outside the attack schedule
+47aacde4952de506,single_measurement_per_pair,True,148 measurements
+47aacde4952de506,split_columns,True,
+47aacde4952de506,file_integrity,True,
+4b8bd4035c373668,time_causality,True,25 timed tables
+4b8bd4035c373668,no_ground_truth_in_views,True,
+4b8bd4035c373668,no_ground_truth_values_in_views,True,
+4b8bd4035c373668,actions_inside_schedule,True,0/9 executed actions outside the attack schedule
+4b8bd4035c373668,single_measurement_per_pair,True,164 measurements
+4b8bd4035c373668,split_columns,True,
+4b8bd4035c373668,file_integrity,True,
+4c7bdd249b2675b7,time_causality,True,25 timed tables
+4c7bdd249b2675b7,no_ground_truth_in_views,True,
+4c7bdd249b2675b7,no_ground_truth_values_in_views,True,
+4c7bdd249b2675b7,actions_inside_schedule,True,no executed action
+4c7bdd249b2675b7,single_measurement_per_pair,True,176 measurements
+4c7bdd249b2675b7,split_columns,True,
+4c7bdd249b2675b7,file_integrity,True,
+4e0896e1f571e716,time_causality,True,25 timed tables
+4e0896e1f571e716,no_ground_truth_in_views,True,
+4e0896e1f571e716,no_ground_truth_values_in_views,True,
+4e0896e1f571e716,actions_inside_schedule,True,no executed action
+4e0896e1f571e716,single_measurement_per_pair,True,166 measurements
+4e0896e1f571e716,split_columns,True,
+4e0896e1f571e716,file_integrity,True,
+5183d8adeda640d6,time_causality,True,25 timed tables
+5183d8adeda640d6,no_ground_truth_in_views,True,
+5183d8adeda640d6,no_ground_truth_values_in_views,True,
+5183d8adeda640d6,actions_inside_schedule,True,0/12 executed actions outside the attack schedule
+5183d8adeda640d6,single_measurement_per_pair,True,140 measurements
+5183d8adeda640d6,split_columns,True,
+5183d8adeda640d6,file_integrity,True,
+52e4e81b7cb91ff7,time_causality,True,25 timed tables
+52e4e81b7cb91ff7,no_ground_truth_in_views,True,
+52e4e81b7cb91ff7,no_ground_truth_values_in_views,True,
+52e4e81b7cb91ff7,actions_inside_schedule,True,0/2 executed actions outside the attack schedule
+52e4e81b7cb91ff7,single_measurement_per_pair,True,176 measurements
+52e4e81b7cb91ff7,split_columns,True,
+52e4e81b7cb91ff7,file_integrity,True,
+5358f746c69624bf,time_causality,True,25 timed tables
+5358f746c69624bf,no_ground_truth_in_views,True,
+5358f746c69624bf,no_ground_truth_values_in_views,True,
+5358f746c69624bf,actions_inside_schedule,True,0/2 executed actions outside the attack schedule
+5358f746c69624bf,single_measurement_per_pair,True,164 measurements
+5358f746c69624bf,split_columns,True,
+5358f746c69624bf,file_integrity,True,
+54991d1fc7d608b7,time_causality,True,25 timed tables
+54991d1fc7d608b7,no_ground_truth_in_views,True,
+54991d1fc7d608b7,no_ground_truth_values_in_views,True,
+54991d1fc7d608b7,actions_inside_schedule,True,no executed action
+54991d1fc7d608b7,single_measurement_per_pair,True,172 measurements
+54991d1fc7d608b7,split_columns,True,
+54991d1fc7d608b7,file_integrity,True,
+54e4ae44621ccd14,time_causality,True,25 timed tables
+54e4ae44621ccd14,no_ground_truth_in_views,True,
+54e4ae44621ccd14,no_ground_truth_values_in_views,True,
+54e4ae44621ccd14,actions_inside_schedule,True,no executed action
+54e4ae44621ccd14,single_measurement_per_pair,True,164 measurements
+54e4ae44621ccd14,split_columns,True,
+54e4ae44621ccd14,file_integrity,True,
+5617938b6699c41e,time_causality,True,25 timed tables
+5617938b6699c41e,no_ground_truth_in_views,True,
+5617938b6699c41e,no_ground_truth_values_in_views,True,
+5617938b6699c41e,actions_inside_schedule,True,0/2 executed actions outside the attack schedule
+5617938b6699c41e,single_measurement_per_pair,True,128 measurements
+5617938b6699c41e,split_columns,True,
+5617938b6699c41e,file_integrity,True,
+57bb0fe80d06bd1b,time_causality,True,25 timed tables
+57bb0fe80d06bd1b,no_ground_truth_in_views,True,
+57bb0fe80d06bd1b,no_ground_truth_values_in_views,True,
+57bb0fe80d06bd1b,actions_inside_schedule,True,no executed action
+57bb0fe80d06bd1b,single_measurement_per_pair,True,166 measurements
+57bb0fe80d06bd1b,split_columns,True,
+57bb0fe80d06bd1b,file_integrity,True,
+592ea4580cd6c6cd,time_causality,True,25 timed tables
+592ea4580cd6c6cd,no_ground_truth_in_views,True,
+592ea4580cd6c6cd,no_ground_truth_values_in_views,True,
+592ea4580cd6c6cd,actions_inside_schedule,True,0/1 executed actions outside the attack schedule
+592ea4580cd6c6cd,single_measurement_per_pair,True,188 measurements
+592ea4580cd6c6cd,split_columns,True,
+592ea4580cd6c6cd,file_integrity,True,
+59cc16c89c816276,time_causality,True,25 timed tables
+59cc16c89c816276,no_ground_truth_in_views,True,
+59cc16c89c816276,no_ground_truth_values_in_views,True,
+59cc16c89c816276,actions_inside_schedule,True,no executed action
+59cc16c89c816276,single_measurement_per_pair,True,174 measurements
+59cc16c89c816276,split_columns,True,
+59cc16c89c816276,file_integrity,True,
+5b777bb68621f53c,time_causality,True,25 timed tables
+5b777bb68621f53c,no_ground_truth_in_views,True,
+5b777bb68621f53c,no_ground_truth_values_in_views,True,
+5b777bb68621f53c,actions_inside_schedule,True,0/2 executed actions outside the attack schedule
+5b777bb68621f53c,single_measurement_per_pair,True,142 measurements
+5b777bb68621f53c,split_columns,True,
+5b777bb68621f53c,file_integrity,True,
+5b8d0aea00fa3dd3,time_causality,True,25 timed tables
+5b8d0aea00fa3dd3,no_ground_truth_in_views,True,
+5b8d0aea00fa3dd3,no_ground_truth_values_in_views,True,
+5b8d0aea00fa3dd3,actions_inside_schedule,True,no executed action
+5b8d0aea00fa3dd3,single_measurement_per_pair,True,158 measurements
+5b8d0aea00fa3dd3,split_columns,True,
+5b8d0aea00fa3dd3,file_integrity,True,
+6330aed1a807bd35,time_causality,True,25 timed tables
+6330aed1a807bd35,no_ground_truth_in_views,True,
+6330aed1a807bd35,no_ground_truth_values_in_views,True,
+6330aed1a807bd35,actions_inside_schedule,True,0/14 executed actions outside the attack schedule
+6330aed1a807bd35,single_measurement_per_pair,True,176 measurements
+6330aed1a807bd35,split_columns,True,
+6330aed1a807bd35,file_integrity,True,
+65c9199f1e073cd0,time_causality,True,25 timed tables
+65c9199f1e073cd0,no_ground_truth_in_views,True,
+65c9199f1e073cd0,no_ground_truth_values_in_views,True,
+65c9199f1e073cd0,actions_inside_schedule,True,no executed action
+65c9199f1e073cd0,single_measurement_per_pair,True,100 measurements
+65c9199f1e073cd0,split_columns,True,
+65c9199f1e073cd0,file_integrity,True,
+6720db8ecd42d19d,time_causality,True,25 timed tables
+6720db8ecd42d19d,no_ground_truth_in_views,True,
+6720db8ecd42d19d,no_ground_truth_values_in_views,True,
+6720db8ecd42d19d,actions_inside_schedule,True,no executed action
+6720db8ecd42d19d,single_measurement_per_pair,True,160 measurements
+6720db8ecd42d19d,split_columns,True,
+6720db8ecd42d19d,file_integrity,True,
+672a8e95bab24516,time_causality,True,25 timed tables
+672a8e95bab24516,no_ground_truth_in_views,True,
+672a8e95bab24516,no_ground_truth_values_in_views,True,
+672a8e95bab24516,actions_inside_schedule,True,no executed action
+672a8e95bab24516,single_measurement_per_pair,True,186 measurements
+672a8e95bab24516,split_columns,True,
+672a8e95bab24516,file_integrity,True,
+688cae14c4ce4f9c,time_causality,True,25 timed tables
+688cae14c4ce4f9c,no_ground_truth_in_views,True,
+688cae14c4ce4f9c,no_ground_truth_values_in_views,True,
+688cae14c4ce4f9c,actions_inside_schedule,True,no executed action
+688cae14c4ce4f9c,single_measurement_per_pair,True,188 measurements
+688cae14c4ce4f9c,split_columns,True,
+688cae14c4ce4f9c,file_integrity,True,
+69ed970a99b79997,time_causality,True,25 timed tables
+69ed970a99b79997,no_ground_truth_in_views,True,
+69ed970a99b79997,no_ground_truth_values_in_views,True,
+69ed970a99b79997,actions_inside_schedule,True,0/2 executed actions outside the attack schedule
+69ed970a99b79997,single_measurement_per_pair,True,152 measurements
+69ed970a99b79997,split_columns,True,
+69ed970a99b79997,file_integrity,True,
+6de9b8768b89f906,time_causality,True,25 timed tables
+6de9b8768b89f906,no_ground_truth_in_views,True,
+6de9b8768b89f906,no_ground_truth_values_in_views,True,
+6de9b8768b89f906,actions_inside_schedule,True,0/3 executed actions outside the attack schedule
+6de9b8768b89f906,single_measurement_per_pair,True,130 measurements
+6de9b8768b89f906,split_columns,True,
+6de9b8768b89f906,file_integrity,True,
+7143a859c71f3a74,time_causality,True,25 timed tables
+7143a859c71f3a74,no_ground_truth_in_views,True,
+7143a859c71f3a74,no_ground_truth_values_in_views,True,
+7143a859c71f3a74,actions_inside_schedule,True,0/25 executed actions outside the attack schedule
+7143a859c71f3a74,single_measurement_per_pair,True,160 measurements
+7143a859c71f3a74,split_columns,True,
+7143a859c71f3a74,file_integrity,True,
+717f63615b655bc4,time_causality,True,25 timed tables
+717f63615b655bc4,no_ground_truth_in_views,True,
+717f63615b655bc4,no_ground_truth_values_in_views,True,
+717f63615b655bc4,actions_inside_schedule,True,0/4 executed actions outside the attack schedule
+717f63615b655bc4,single_measurement_per_pair,True,164 measurements
+717f63615b655bc4,split_columns,True,
+717f63615b655bc4,file_integrity,True,
+728d9da8fa705c5e,time_causality,True,25 timed tables
+728d9da8fa705c5e,no_ground_truth_in_views,True,
+728d9da8fa705c5e,no_ground_truth_values_in_views,True,
+728d9da8fa705c5e,actions_inside_schedule,True,no executed action
+728d9da8fa705c5e,single_measurement_per_pair,True,152 measurements
+728d9da8fa705c5e,split_columns,True,
+728d9da8fa705c5e,file_integrity,True,
+734e7aeb54fde46a,time_causality,True,25 timed tables
+734e7aeb54fde46a,no_ground_truth_in_views,True,
+734e7aeb54fde46a,no_ground_truth_values_in_views,True,
+734e7aeb54fde46a,actions_inside_schedule,True,no executed action
+734e7aeb54fde46a,single_measurement_per_pair,True,154 measurements
+734e7aeb54fde46a,split_columns,True,
+734e7aeb54fde46a,file_integrity,True,
+74ef3e9c6f78e24f,time_causality,True,25 timed tables
+74ef3e9c6f78e24f,no_ground_truth_in_views,True,
+74ef3e9c6f78e24f,no_ground_truth_values_in_views,True,
+74ef3e9c6f78e24f,actions_inside_schedule,True,0/1 executed actions outside the attack schedule
+74ef3e9c6f78e24f,single_measurement_per_pair,True,188 measurements
+74ef3e9c6f78e24f,split_columns,True,
+74ef3e9c6f78e24f,file_integrity,True,
+7593d4a851894f39,time_causality,True,25 timed tables
+7593d4a851894f39,no_ground_truth_in_views,True,
+7593d4a851894f39,no_ground_truth_values_in_views,True,
+7593d4a851894f39,actions_inside_schedule,True,0/7 executed actions outside the attack schedule
+7593d4a851894f39,single_measurement_per_pair,True,144 measurements
+7593d4a851894f39,split_columns,True,
+7593d4a851894f39,file_integrity,True,
+75b4664774998cc0,time_causality,True,25 timed tables
+75b4664774998cc0,no_ground_truth_in_views,True,
+75b4664774998cc0,no_ground_truth_values_in_views,True,
+75b4664774998cc0,actions_inside_schedule,True,no executed action
+75b4664774998cc0,single_measurement_per_pair,True,148 measurements
+75b4664774998cc0,split_columns,True,
+75b4664774998cc0,file_integrity,True,
+772548c2d6512191,time_causality,True,25 timed tables
+772548c2d6512191,no_ground_truth_in_views,True,
+772548c2d6512191,no_ground_truth_values_in_views,True,
+772548c2d6512191,actions_inside_schedule,True,0/1 executed actions outside the attack schedule
+772548c2d6512191,single_measurement_per_pair,True,186 measurements
+772548c2d6512191,split_columns,True,
+772548c2d6512191,file_integrity,True,
+788a59de27e218c6,time_causality,True,25 timed tables
+788a59de27e218c6,no_ground_truth_in_views,True,
+788a59de27e218c6,no_ground_truth_values_in_views,True,
+788a59de27e218c6,actions_inside_schedule,True,no executed action
+788a59de27e218c6,single_measurement_per_pair,True,140 measurements
+788a59de27e218c6,split_columns,True,
+788a59de27e218c6,file_integrity,True,
+788a5ab43a40667d,time_causality,True,25 timed tables
+788a5ab43a40667d,no_ground_truth_in_views,True,
+788a5ab43a40667d,no_ground_truth_values_in_views,True,
+788a5ab43a40667d,actions_inside_schedule,True,no executed action
+788a5ab43a40667d,single_measurement_per_pair,True,186 measurements
+788a5ab43a40667d,split_columns,True,
+788a5ab43a40667d,file_integrity,True,
+7b622c8d0b9fac33,time_causality,True,25 timed tables
+7b622c8d0b9fac33,no_ground_truth_in_views,True,
+7b622c8d0b9fac33,no_ground_truth_values_in_views,True,
+7b622c8d0b9fac33,actions_inside_schedule,True,no executed action
+7b622c8d0b9fac33,single_measurement_per_pair,True,172 measurements
+7b622c8d0b9fac33,split_columns,True,
+7b622c8d0b9fac33,file_integrity,True,
+7c07f678b70a52b3,time_causality,True,25 timed tables
+7c07f678b70a52b3,no_ground_truth_in_views,True,
+7c07f678b70a52b3,no_ground_truth_values_in_views,True,
+7c07f678b70a52b3,actions_inside_schedule,True,0/4 executed actions outside the attack schedule
+7c07f678b70a52b3,single_measurement_per_pair,True,124 measurements
+7c07f678b70a52b3,split_columns,True,
+7c07f678b70a52b3,file_integrity,True,
+7d2bf65d18edb504,time_causality,True,25 timed tables
+7d2bf65d18edb504,no_ground_truth_in_views,True,
+7d2bf65d18edb504,no_ground_truth_values_in_views,True,
+7d2bf65d18edb504,actions_inside_schedule,True,0/1 executed actions outside the attack schedule
+7d2bf65d18edb504,single_measurement_per_pair,True,150 measurements
+7d2bf65d18edb504,split_columns,True,
+7d2bf65d18edb504,file_integrity,True,
+7d2c5930174f0380,time_causality,True,25 timed tables
+7d2c5930174f0380,no_ground_truth_in_views,True,
+7d2c5930174f0380,no_ground_truth_values_in_views,True,
+7d2c5930174f0380,actions_inside_schedule,True,no executed action
+7d2c5930174f0380,single_measurement_per_pair,True,150 measurements
+7d2c5930174f0380,split_columns,True,
+7d2c5930174f0380,file_integrity,True,
+7f593da2985747ad,time_causality,True,25 timed tables
+7f593da2985747ad,no_ground_truth_in_views,True,
+7f593da2985747ad,no_ground_truth_values_in_views,True,
+7f593da2985747ad,actions_inside_schedule,True,0/4 executed actions outside the attack schedule
+7f593da2985747ad,single_measurement_per_pair,True,128 measurements
+7f593da2985747ad,split_columns,True,
+7f593da2985747ad,file_integrity,True,
+81d31f28a5685843,time_causality,True,25 timed tables
+81d31f28a5685843,no_ground_truth_in_views,True,
+81d31f28a5685843,no_ground_truth_values_in_views,True,
+81d31f28a5685843,actions_inside_schedule,True,0/1 executed actions outside the attack schedule
+81d31f28a5685843,single_measurement_per_pair,True,212 measurements
+81d31f28a5685843,split_columns,True,
+81d31f28a5685843,file_integrity,True,
+832ca550e4366b7f,time_causality,True,25 timed tables
+832ca550e4366b7f,no_ground_truth_in_views,True,
+832ca550e4366b7f,no_ground_truth_values_in_views,True,
+832ca550e4366b7f,actions_inside_schedule,True,0/2 executed actions outside the attack schedule
+832ca550e4366b7f,single_measurement_per_pair,True,160 measurements
+832ca550e4366b7f,split_columns,True,
+832ca550e4366b7f,file_integrity,True,
+84e4d1b10875915f,time_causality,True,25 timed tables
+84e4d1b10875915f,no_ground_truth_in_views,True,
+84e4d1b10875915f,no_ground_truth_values_in_views,True,
+84e4d1b10875915f,actions_inside_schedule,True,0/1 executed actions outside the attack schedule
+84e4d1b10875915f,single_measurement_per_pair,True,170 measurements
+84e4d1b10875915f,split_columns,True,
+84e4d1b10875915f,file_integrity,True,
+85d8558e128a66f6,time_causality,True,25 timed tables
+85d8558e128a66f6,no_ground_truth_in_views,True,
+85d8558e128a66f6,no_ground_truth_values_in_views,True,
+85d8558e128a66f6,actions_inside_schedule,True,0/4 executed actions outside the attack schedule
+85d8558e128a66f6,single_measurement_per_pair,True,144 measurements
+85d8558e128a66f6,split_columns,True,
+85d8558e128a66f6,file_integrity,True,
+8988441a53038384,time_causality,True,25 timed tables
+8988441a53038384,no_ground_truth_in_views,True,
+8988441a53038384,no_ground_truth_values_in_views,True,
+8988441a53038384,actions_inside_schedule,True,0/3 executed actions outside the attack schedule
+8988441a53038384,single_measurement_per_pair,True,148 measurements
+8988441a53038384,split_columns,True,
+8988441a53038384,file_integrity,True,
+8ac58358ce4802d4,time_causality,True,25 timed tables
+8ac58358ce4802d4,no_ground_truth_in_views,True,
+8ac58358ce4802d4,no_ground_truth_values_in_views,True,
+8ac58358ce4802d4,actions_inside_schedule,True,no executed action
+8ac58358ce4802d4,single_measurement_per_pair,True,232 measurements
+8ac58358ce4802d4,split_columns,True,
+8ac58358ce4802d4,file_integrity,True,
+8bda277b88c40e4e,time_causality,True,25 timed tables
+8bda277b88c40e4e,no_ground_truth_in_views,True,
+8bda277b88c40e4e,no_ground_truth_values_in_views,True,
+8bda277b88c40e4e,actions_inside_schedule,True,0/25 executed actions outside the attack schedule
+8bda277b88c40e4e,single_measurement_per_pair,True,184 measurements
+8bda277b88c40e4e,split_columns,True,
+8bda277b88c40e4e,file_integrity,True,
+8cf4e0d2319f32af,time_causality,True,25 timed tables
+8cf4e0d2319f32af,no_ground_truth_in_views,True,
+8cf4e0d2319f32af,no_ground_truth_values_in_views,True,
+8cf4e0d2319f32af,actions_inside_schedule,True,0/2 executed actions outside the attack schedule
+8cf4e0d2319f32af,single_measurement_per_pair,True,148 measurements
+8cf4e0d2319f32af,split_columns,True,
+8cf4e0d2319f32af,file_integrity,True,
+8d12b248ece41c09,time_causality,True,25 timed tables
+8d12b248ece41c09,no_ground_truth_in_views,True,
+8d12b248ece41c09,no_ground_truth_values_in_views,True,
+8d12b248ece41c09,actions_inside_schedule,True,no executed action
+8d12b248ece41c09,single_measurement_per_pair,True,144 measurements
+8d12b248ece41c09,split_columns,True,
+8d12b248ece41c09,file_integrity,True,
+8d6d92011fe5fd85,time_causality,True,25 timed tables
+8d6d92011fe5fd85,no_ground_truth_in_views,True,
+8d6d92011fe5fd85,no_ground_truth_values_in_views,True,
+8d6d92011fe5fd85,actions_inside_schedule,True,no executed action
+8d6d92011fe5fd85,single_measurement_per_pair,True,160 measurements
+8d6d92011fe5fd85,split_columns,True,
+8d6d92011fe5fd85,file_integrity,True,
+8e0d92083ac0611d,time_causality,True,25 timed tables
+8e0d92083ac0611d,no_ground_truth_in_views,True,
+8e0d92083ac0611d,no_ground_truth_values_in_views,True,
+8e0d92083ac0611d,actions_inside_schedule,True,no executed action
+8e0d92083ac0611d,single_measurement_per_pair,True,140 measurements
+8e0d92083ac0611d,split_columns,True,
+8e0d92083ac0611d,file_integrity,True,
+8e5fa279d7a94f9d,time_causality,True,25 timed tables
+8e5fa279d7a94f9d,no_ground_truth_in_views,True,
+8e5fa279d7a94f9d,no_ground_truth_values_in_views,True,
+8e5fa279d7a94f9d,actions_inside_schedule,True,no executed action
+8e5fa279d7a94f9d,single_measurement_per_pair,True,196 measurements
+8e5fa279d7a94f9d,split_columns,True,
+8e5fa279d7a94f9d,file_integrity,True,
+905416e876d9b3af,time_causality,True,25 timed tables
+905416e876d9b3af,no_ground_truth_in_views,True,
+905416e876d9b3af,no_ground_truth_values_in_views,True,
+905416e876d9b3af,actions_inside_schedule,True,no executed action
+905416e876d9b3af,single_measurement_per_pair,True,188 measurements
+905416e876d9b3af,split_columns,True,
+905416e876d9b3af,file_integrity,True,
+914ad35ed4a1cd82,time_causality,True,25 timed tables
+914ad35ed4a1cd82,no_ground_truth_in_views,True,
+914ad35ed4a1cd82,no_ground_truth_values_in_views,True,
+914ad35ed4a1cd82,actions_inside_schedule,True,0/13 executed actions outside the attack schedule
+914ad35ed4a1cd82,single_measurement_per_pair,True,128 measurements
+914ad35ed4a1cd82,split_columns,True,
+914ad35ed4a1cd82,file_integrity,True,
+91bfb4f16c585eb3,time_causality,True,25 timed tables
+91bfb4f16c585eb3,no_ground_truth_in_views,True,
+91bfb4f16c585eb3,no_ground_truth_values_in_views,True,
+91bfb4f16c585eb3,actions_inside_schedule,True,0/28 executed actions outside the attack schedule
+91bfb4f16c585eb3,single_measurement_per_pair,True,162 measurements
+91bfb4f16c585eb3,split_columns,True,
+91bfb4f16c585eb3,file_integrity,True,
+92528cb692924d0d,time_causality,True,25 timed tables
+92528cb692924d0d,no_ground_truth_in_views,True,
+92528cb692924d0d,no_ground_truth_values_in_views,True,
+92528cb692924d0d,actions_inside_schedule,True,0/3 executed actions outside the attack schedule
+92528cb692924d0d,single_measurement_per_pair,True,174 measurements
+92528cb692924d0d,split_columns,True,
+92528cb692924d0d,file_integrity,True,
+92d5f2dce64713af,time_causality,True,25 timed tables
+92d5f2dce64713af,no_ground_truth_in_views,True,
+92d5f2dce64713af,no_ground_truth_values_in_views,True,
+92d5f2dce64713af,actions_inside_schedule,True,0/3 executed actions outside the attack schedule
+92d5f2dce64713af,single_measurement_per_pair,True,132 measurements
+92d5f2dce64713af,split_columns,True,
+92d5f2dce64713af,file_integrity,True,
+940de65aff1f69b2,time_causality,True,25 timed tables
+940de65aff1f69b2,no_ground_truth_in_views,True,
+940de65aff1f69b2,no_ground_truth_values_in_views,True,
+940de65aff1f69b2,actions_inside_schedule,True,no executed action
+940de65aff1f69b2,single_measurement_per_pair,True,168 measurements
+940de65aff1f69b2,split_columns,True,
+940de65aff1f69b2,file_integrity,True,
+94201caf754e6294,time_causality,True,25 timed tables
+94201caf754e6294,no_ground_truth_in_views,True,
+94201caf754e6294,no_ground_truth_values_in_views,True,
+94201caf754e6294,actions_inside_schedule,True,0/9 executed actions outside the attack schedule
+94201caf754e6294,single_measurement_per_pair,True,192 measurements
+94201caf754e6294,split_columns,True,
+94201caf754e6294,file_integrity,True,
+961a408740ada4f2,time_causality,True,25 timed tables
+961a408740ada4f2,no_ground_truth_in_views,True,
+961a408740ada4f2,no_ground_truth_values_in_views,True,
+961a408740ada4f2,actions_inside_schedule,True,0/9 executed actions outside the attack schedule
+961a408740ada4f2,single_measurement_per_pair,True,158 measurements
+961a408740ada4f2,split_columns,True,
+961a408740ada4f2,file_integrity,True,
+993aac81e082704d,time_causality,True,25 timed tables
+993aac81e082704d,no_ground_truth_in_views,True,
+993aac81e082704d,no_ground_truth_values_in_views,True,
+993aac81e082704d,actions_inside_schedule,True,no executed action
+993aac81e082704d,single_measurement_per_pair,True,160 measurements
+993aac81e082704d,split_columns,True,
+993aac81e082704d,file_integrity,True,
+9d721359a265e6f9,time_causality,True,25 timed tables
+9d721359a265e6f9,no_ground_truth_in_views,True,
+9d721359a265e6f9,no_ground_truth_values_in_views,True,
+9d721359a265e6f9,actions_inside_schedule,True,no executed action
+9d721359a265e6f9,single_measurement_per_pair,True,156 measurements
+9d721359a265e6f9,split_columns,True,
+9d721359a265e6f9,file_integrity,True,
+9f63ad01ef4de52d,time_causality,True,25 timed tables
+9f63ad01ef4de52d,no_ground_truth_in_views,True,
+9f63ad01ef4de52d,no_ground_truth_values_in_views,True,
+9f63ad01ef4de52d,actions_inside_schedule,True,no executed action
+9f63ad01ef4de52d,single_measurement_per_pair,True,140 measurements
+9f63ad01ef4de52d,split_columns,True,
+9f63ad01ef4de52d,file_integrity,True,
+a434ba810bca4ecc,time_causality,True,25 timed tables
+a434ba810bca4ecc,no_ground_truth_in_views,True,
+a434ba810bca4ecc,no_ground_truth_values_in_views,True,
+a434ba810bca4ecc,actions_inside_schedule,True,0/5 executed actions outside the attack schedule
+a434ba810bca4ecc,single_measurement_per_pair,True,196 measurements
+a434ba810bca4ecc,split_columns,True,
+a434ba810bca4ecc,file_integrity,True,
+aaf2be4ff71e35ac,time_causality,True,25 timed tables
+aaf2be4ff71e35ac,no_ground_truth_in_views,True,
+aaf2be4ff71e35ac,no_ground_truth_values_in_views,True,
+aaf2be4ff71e35ac,actions_inside_schedule,True,0/4 executed actions outside the attack schedule
+aaf2be4ff71e35ac,single_measurement_per_pair,True,176 measurements
+aaf2be4ff71e35ac,split_columns,True,
+aaf2be4ff71e35ac,file_integrity,True,
+ab45d3ca3564a8fb,time_causality,True,25 timed tables
+ab45d3ca3564a8fb,no_ground_truth_in_views,True,
+ab45d3ca3564a8fb,no_ground_truth_values_in_views,True,
+ab45d3ca3564a8fb,actions_inside_schedule,True,0/6 executed actions outside the attack schedule
+ab45d3ca3564a8fb,single_measurement_per_pair,True,152 measurements
+ab45d3ca3564a8fb,split_columns,True,
+ab45d3ca3564a8fb,file_integrity,True,
+ae0b360463b78942,time_causality,True,25 timed tables
+ae0b360463b78942,no_ground_truth_in_views,True,
+ae0b360463b78942,no_ground_truth_values_in_views,True,
+ae0b360463b78942,actions_inside_schedule,True,0/1 executed actions outside the attack schedule
+ae0b360463b78942,single_measurement_per_pair,True,168 measurements
+ae0b360463b78942,split_columns,True,
+ae0b360463b78942,file_integrity,True,
+ae16b20d9396216c,time_causality,True,25 timed tables
+ae16b20d9396216c,no_ground_truth_in_views,True,
+ae16b20d9396216c,no_ground_truth_values_in_views,True,
+ae16b20d9396216c,actions_inside_schedule,True,0/15 executed actions outside the attack schedule
+ae16b20d9396216c,single_measurement_per_pair,True,130 measurements
+ae16b20d9396216c,split_columns,True,
+ae16b20d9396216c,file_integrity,True,
+b35bf38859c8e33c,time_causality,True,25 timed tables
+b35bf38859c8e33c,no_ground_truth_in_views,True,
+b35bf38859c8e33c,no_ground_truth_values_in_views,True,
+b35bf38859c8e33c,actions_inside_schedule,True,no executed action
+b35bf38859c8e33c,single_measurement_per_pair,True,136 measurements
+b35bf38859c8e33c,split_columns,True,
+b35bf38859c8e33c,file_integrity,True,
+b70c1e97a235f2f0,time_causality,True,25 timed tables
+b70c1e97a235f2f0,no_ground_truth_in_views,True,
+b70c1e97a235f2f0,no_ground_truth_values_in_views,True,
+b70c1e97a235f2f0,actions_inside_schedule,True,no executed action
+b70c1e97a235f2f0,single_measurement_per_pair,True,146 measurements
+b70c1e97a235f2f0,split_columns,True,
+b70c1e97a235f2f0,file_integrity,True,
+b9659ccb1f43e5d9,time_causality,True,25 timed tables
+b9659ccb1f43e5d9,no_ground_truth_in_views,True,
+b9659ccb1f43e5d9,no_ground_truth_values_in_views,True,
+b9659ccb1f43e5d9,actions_inside_schedule,True,no executed action
+b9659ccb1f43e5d9,single_measurement_per_pair,True,168 measurements
+b9659ccb1f43e5d9,split_columns,True,
+b9659ccb1f43e5d9,file_integrity,True,
+b9a5cceab92f2e66,time_causality,True,25 timed tables
+b9a5cceab92f2e66,no_ground_truth_in_views,True,
+b9a5cceab92f2e66,no_ground_truth_values_in_views,True,
+b9a5cceab92f2e66,actions_inside_schedule,True,no executed action
+b9a5cceab92f2e66,single_measurement_per_pair,True,152 measurements
+b9a5cceab92f2e66,split_columns,True,
+b9a5cceab92f2e66,file_integrity,True,
+bbbb5592c67a8d50,time_causality,True,25 timed tables
+bbbb5592c67a8d50,no_ground_truth_in_views,True,
+bbbb5592c67a8d50,no_ground_truth_values_in_views,True,
+bbbb5592c67a8d50,actions_inside_schedule,True,0/1 executed actions outside the attack schedule
+bbbb5592c67a8d50,single_measurement_per_pair,True,160 measurements
+bbbb5592c67a8d50,split_columns,True,
+bbbb5592c67a8d50,file_integrity,True,
+bc523fc2e6815ee7,time_causality,True,25 timed tables
+bc523fc2e6815ee7,no_ground_truth_in_views,True,
+bc523fc2e6815ee7,no_ground_truth_values_in_views,True,
+bc523fc2e6815ee7,actions_inside_schedule,True,0/1 executed actions outside the attack schedule
+bc523fc2e6815ee7,single_measurement_per_pair,True,220 measurements
+bc523fc2e6815ee7,split_columns,True,
+bc523fc2e6815ee7,file_integrity,True,
+bd21341f99431bda,time_causality,True,25 timed tables
+bd21341f99431bda,no_ground_truth_in_views,True,
+bd21341f99431bda,no_ground_truth_values_in_views,True,
+bd21341f99431bda,actions_inside_schedule,True,no executed action
+bd21341f99431bda,single_measurement_per_pair,True,180 measurements
+bd21341f99431bda,split_columns,True,
+bd21341f99431bda,file_integrity,True,
+c10a4cba8507c145,time_causality,True,25 timed tables
+c10a4cba8507c145,no_ground_truth_in_views,True,
+c10a4cba8507c145,no_ground_truth_values_in_views,True,
+c10a4cba8507c145,actions_inside_schedule,True,no executed action
+c10a4cba8507c145,single_measurement_per_pair,True,180 measurements
+c10a4cba8507c145,split_columns,True,
+c10a4cba8507c145,file_integrity,True,
+c253cdd343f5dbb7,time_causality,True,25 timed tables
+c253cdd343f5dbb7,no_ground_truth_in_views,True,
+c253cdd343f5dbb7,no_ground_truth_values_in_views,True,
+c253cdd343f5dbb7,actions_inside_schedule,True,0/6 executed actions outside the attack schedule
+c253cdd343f5dbb7,single_measurement_per_pair,True,172 measurements
+c253cdd343f5dbb7,split_columns,True,
+c253cdd343f5dbb7,file_integrity,True,
+c7873599fd820d01,time_causality,True,25 timed tables
+c7873599fd820d01,no_ground_truth_in_views,True,
+c7873599fd820d01,no_ground_truth_values_in_views,True,
+c7873599fd820d01,actions_inside_schedule,True,0/6 executed actions outside the attack schedule
+c7873599fd820d01,single_measurement_per_pair,True,180 measurements
+c7873599fd820d01,split_columns,True,
+c7873599fd820d01,file_integrity,True,
+cc67f482859b9d19,time_causality,True,25 timed tables
+cc67f482859b9d19,no_ground_truth_in_views,True,
+cc67f482859b9d19,no_ground_truth_values_in_views,True,
+cc67f482859b9d19,actions_inside_schedule,True,no executed action
+cc67f482859b9d19,single_measurement_per_pair,True,168 measurements
+cc67f482859b9d19,split_columns,True,
+cc67f482859b9d19,file_integrity,True,
+d368b31a245704e6,time_causality,True,25 timed tables
+d368b31a245704e6,no_ground_truth_in_views,True,
+d368b31a245704e6,no_ground_truth_values_in_views,True,
+d368b31a245704e6,actions_inside_schedule,True,0/2 executed actions outside the attack schedule
+d368b31a245704e6,single_measurement_per_pair,True,200 measurements
+d368b31a245704e6,split_columns,True,
+d368b31a245704e6,file_integrity,True,
+d633c9ddae5f0ce1,time_causality,True,25 timed tables
+d633c9ddae5f0ce1,no_ground_truth_in_views,True,
+d633c9ddae5f0ce1,no_ground_truth_values_in_views,True,
+d633c9ddae5f0ce1,actions_inside_schedule,True,no executed action
+d633c9ddae5f0ce1,single_measurement_per_pair,True,180 measurements
+d633c9ddae5f0ce1,split_columns,True,
+d633c9ddae5f0ce1,file_integrity,True,
+d6b46b267fb4976c,time_causality,True,25 timed tables
+d6b46b267fb4976c,no_ground_truth_in_views,True,
+d6b46b267fb4976c,no_ground_truth_values_in_views,True,
+d6b46b267fb4976c,actions_inside_schedule,True,no executed action
+d6b46b267fb4976c,single_measurement_per_pair,True,136 measurements
+d6b46b267fb4976c,split_columns,True,
+d6b46b267fb4976c,file_integrity,True,
+d99ef50d13043739,time_causality,True,25 timed tables
+d99ef50d13043739,no_ground_truth_in_views,True,
+d99ef50d13043739,no_ground_truth_values_in_views,True,
+d99ef50d13043739,actions_inside_schedule,True,0/11 executed actions outside the attack schedule
+d99ef50d13043739,single_measurement_per_pair,True,192 measurements
+d99ef50d13043739,split_columns,True,
+d99ef50d13043739,file_integrity,True,
+dd6e10af8383d469,time_causality,True,25 timed tables
+dd6e10af8383d469,no_ground_truth_in_views,True,
+dd6e10af8383d469,no_ground_truth_values_in_views,True,
+dd6e10af8383d469,actions_inside_schedule,True,no executed action
+dd6e10af8383d469,single_measurement_per_pair,True,200 measurements
+dd6e10af8383d469,split_columns,True,
+dd6e10af8383d469,file_integrity,True,
+dd7ce94c91514e40,time_causality,True,25 timed tables
+dd7ce94c91514e40,no_ground_truth_in_views,True,
+dd7ce94c91514e40,no_ground_truth_values_in_views,True,
+dd7ce94c91514e40,actions_inside_schedule,True,0/9 executed actions outside the attack schedule
+dd7ce94c91514e40,single_measurement_per_pair,True,124 measurements
+dd7ce94c91514e40,split_columns,True,
+dd7ce94c91514e40,file_integrity,True,
+df1996d993875160,time_causality,True,25 timed tables
+df1996d993875160,no_ground_truth_in_views,True,
+df1996d993875160,no_ground_truth_values_in_views,True,
+df1996d993875160,actions_inside_schedule,True,0/1 executed actions outside the attack schedule
+df1996d993875160,single_measurement_per_pair,True,154 measurements
+df1996d993875160,split_columns,True,
+df1996d993875160,file_integrity,True,
+df8ab092c208a388,time_causality,True,25 timed tables
+df8ab092c208a388,no_ground_truth_in_views,True,
+df8ab092c208a388,no_ground_truth_values_in_views,True,
+df8ab092c208a388,actions_inside_schedule,True,no executed action
+df8ab092c208a388,single_measurement_per_pair,True,168 measurements
+df8ab092c208a388,split_columns,True,
+df8ab092c208a388,file_integrity,True,
+dfc03e8acbe2cf50,time_causality,True,25 timed tables
+dfc03e8acbe2cf50,no_ground_truth_in_views,True,
+dfc03e8acbe2cf50,no_ground_truth_values_in_views,True,
+dfc03e8acbe2cf50,actions_inside_schedule,True,no executed action
+dfc03e8acbe2cf50,single_measurement_per_pair,True,160 measurements
+dfc03e8acbe2cf50,split_columns,True,
+dfc03e8acbe2cf50,file_integrity,True,
+e254df331034d1a8,time_causality,True,25 timed tables
+e254df331034d1a8,no_ground_truth_in_views,True,
+e254df331034d1a8,no_ground_truth_values_in_views,True,
+e254df331034d1a8,actions_inside_schedule,True,0/8 executed actions outside the attack schedule
+e254df331034d1a8,single_measurement_per_pair,True,182 measurements
+e254df331034d1a8,split_columns,True,
+e254df331034d1a8,file_integrity,True,
+e3b88ed3db2767a3,time_causality,True,25 timed tables
+e3b88ed3db2767a3,no_ground_truth_in_views,True,
+e3b88ed3db2767a3,no_ground_truth_values_in_views,True,
+e3b88ed3db2767a3,actions_inside_schedule,True,no executed action
+e3b88ed3db2767a3,single_measurement_per_pair,True,166 measurements
+e3b88ed3db2767a3,split_columns,True,
+e3b88ed3db2767a3,file_integrity,True,
+e8ebf584c547131e,time_causality,True,25 timed tables
+e8ebf584c547131e,no_ground_truth_in_views,True,
+e8ebf584c547131e,no_ground_truth_values_in_views,True,
+e8ebf584c547131e,actions_inside_schedule,True,no executed action
+e8ebf584c547131e,single_measurement_per_pair,True,170 measurements
+e8ebf584c547131e,split_columns,True,
+e8ebf584c547131e,file_integrity,True,
+e920f45f89109b62,time_causality,True,25 timed tables
+e920f45f89109b62,no_ground_truth_in_views,True,
+e920f45f89109b62,no_ground_truth_values_in_views,True,
+e920f45f89109b62,actions_inside_schedule,True,0/17 executed actions outside the attack schedule
+e920f45f89109b62,single_measurement_per_pair,True,148 measurements
+e920f45f89109b62,split_columns,True,
+e920f45f89109b62,file_integrity,True,
+e92bd48261bc4836,time_causality,True,25 timed tables
+e92bd48261bc4836,no_ground_truth_in_views,True,
+e92bd48261bc4836,no_ground_truth_values_in_views,True,
+e92bd48261bc4836,actions_inside_schedule,True,0/1 executed actions outside the attack schedule
+e92bd48261bc4836,single_measurement_per_pair,True,192 measurements
+e92bd48261bc4836,split_columns,True,
+e92bd48261bc4836,file_integrity,True,
+ef8b4ee79d9119b7,time_causality,True,25 timed tables
+ef8b4ee79d9119b7,no_ground_truth_in_views,True,
+ef8b4ee79d9119b7,no_ground_truth_values_in_views,True,
+ef8b4ee79d9119b7,actions_inside_schedule,True,0/1 executed actions outside the attack schedule
+ef8b4ee79d9119b7,single_measurement_per_pair,True,184 measurements
+ef8b4ee79d9119b7,split_columns,True,
+ef8b4ee79d9119b7,file_integrity,True,
+f29dfc12116edd6b,time_causality,True,25 timed tables
+f29dfc12116edd6b,no_ground_truth_in_views,True,
+f29dfc12116edd6b,no_ground_truth_values_in_views,True,
+f29dfc12116edd6b,actions_inside_schedule,True,0/3 executed actions outside the attack schedule
+f29dfc12116edd6b,single_measurement_per_pair,True,116 measurements
+f29dfc12116edd6b,split_columns,True,
+f29dfc12116edd6b,file_integrity,True,
+f5a5ba1d48db5993,time_causality,True,25 timed tables
+f5a5ba1d48db5993,no_ground_truth_in_views,True,
+f5a5ba1d48db5993,no_ground_truth_values_in_views,True,
+f5a5ba1d48db5993,actions_inside_schedule,True,0/1 executed actions outside the attack schedule
+f5a5ba1d48db5993,single_measurement_per_pair,True,152 measurements
+f5a5ba1d48db5993,split_columns,True,
+f5a5ba1d48db5993,file_integrity,True,
+f687382561e813f8,time_causality,True,25 timed tables
+f687382561e813f8,no_ground_truth_in_views,True,
+f687382561e813f8,no_ground_truth_values_in_views,True,
+f687382561e813f8,actions_inside_schedule,True,0/4 executed actions outside the attack schedule
+f687382561e813f8,single_measurement_per_pair,True,146 measurements
+f687382561e813f8,split_columns,True,
+f687382561e813f8,file_integrity,True,
+f9efc3ae84470fd8,time_causality,True,25 timed tables
+f9efc3ae84470fd8,no_ground_truth_in_views,True,
+f9efc3ae84470fd8,no_ground_truth_values_in_views,True,
+f9efc3ae84470fd8,actions_inside_schedule,True,0/19 executed actions outside the attack schedule
+f9efc3ae84470fd8,single_measurement_per_pair,True,144 measurements
+f9efc3ae84470fd8,split_columns,True,
+f9efc3ae84470fd8,file_integrity,True,
+fc62581e063e2a9e,time_causality,True,25 timed tables
+fc62581e063e2a9e,no_ground_truth_in_views,True,
+fc62581e063e2a9e,no_ground_truth_values_in_views,True,
+fc62581e063e2a9e,actions_inside_schedule,True,no executed action
+fc62581e063e2a9e,single_measurement_per_pair,True,188 measurements
+fc62581e063e2a9e,split_columns,True,
+fc62581e063e2a9e,file_integrity,True,
+fd0025ff25f8f0af,time_causality,True,25 timed tables
+fd0025ff25f8f0af,no_ground_truth_in_views,True,
+fd0025ff25f8f0af,no_ground_truth_values_in_views,True,
+fd0025ff25f8f0af,actions_inside_schedule,True,no executed action
+fd0025ff25f8f0af,single_measurement_per_pair,True,104 measurements
+fd0025ff25f8f0af,split_columns,True,
+fd0025ff25f8f0af,file_integrity,True,
+1ae0bd265d7a5e86,reproducible,True,1ae0bd265d7a5e86: 50 files identical
+92528cb692924d0d,reproducible,True,92528cb692924d0d: 50 files identical
+ab45d3ca3564a8fb,reproducible,True,ab45d3ca3564a8fb: 50 files identical
+campaign,attacker_uid_not_constant,True,"48 attacked scenarios; most frequent attacker uid u10 in 7 (chance p=0.083, corrected p-value 1)"
+campaign,node_uid_permuted,True,0/12 shared nodes keep one uid across 120 scenarios; most sticky node 0: uid u10 in 18/120 (corrected p-value 1)
+campaign,split_groups_whole,True,0/20 split groups span several splits
+campaign,metadata_leakage,True,"cross-validated AUC 0.402 (folds 0.180-0.531) on ['relative_time', 'topology_family', 'n_nodes', 'load_per_s'] (band [0.4, 0.6], n=11994, 5 folds by split_group)"

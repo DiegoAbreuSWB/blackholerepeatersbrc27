@@ -1,0 +1,19 @@
+                                 count  sum
+name                                       
+actions_inside_schedule            120  120
+attacker_uid_not_constant            1    1
+file_integrity                     120  120
+metadata_leakage                     1    1
+no_ground_truth_in_views           120  120
+no_ground_truth_values_in_views    120   99
+node_uid_permuted                    1    1
+reproducible                         2    2
+single_measurement_per_pair        120  120
+split_columns                      120  120
+split_groups_whole                   1    1
+time_causality                     120  120
+campaign attacker_uid_not_constant: PASS 48 attacked scenarios; most frequent attacker uid u00 in 7 (chance p=0.083, corrected p-value 1)
+campaign node_uid_permuted: PASS 0/12 shared nodes keep one uid across 120 scenarios; most sticky node 0: uid u01 in 20/120 (corrected p-value 0.32)
+campaign split_groups_whole: PASS 0/20 split groups span several splits
+campaign metadata_leakage: PASS cross-validated AUC 0.398 (folds 0.183-0.535) on ['relative_time', 'topology_family', 'n_nodes', 'load_per_s'] (band [0.4, 0.6], n=1204618, 5 folds by split_group; permutation null over 1 draws (stopped: pass certain): 90% [0.381, 0.381], p=1, alpha 0.01)
+846 checks, 21 failed; report in results\framework\mvp_nv

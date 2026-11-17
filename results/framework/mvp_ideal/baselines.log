@@ -1,0 +1,66 @@
+                  obs_id               label               model split  n_windows  prevalence      auc       f1
+             d0_l0.01_b0       attack_active            majority  test       2412    0.154229 0.500000 0.267241
+             d0_l0.01_b0       attack_active      threshold_rate  test       2412    0.154229 0.538689 0.267241
+             d0_l0.01_b0       attack_active logistic_regression  test       2412    0.154229 0.512765 0.259752
+             d0_l0.01_b0       attack_active  cusum_per_node_src  test       2412    0.154229 0.652811 0.278355
+             d0_l0.01_b0 active_and_executed            majority  test       2412    0.032753 0.500000 0.063428
+             d0_l0.01_b0 active_and_executed      threshold_rate  test       2412    0.032753 0.627787 0.094488
+             d0_l0.01_b0 active_and_executed logistic_regression  test       2412    0.032753 0.690416 0.127298
+             d0_l0.01_b0 active_and_executed  cusum_per_node_src  test       2412    0.032753 0.703508 0.209790
+          d0_l0.01_b0.05       attack_active            majority  test       2412    0.154229 0.500000 0.267241
+          d0_l0.01_b0.05       attack_active      threshold_rate  test       2412    0.154229 0.538689 0.267241
+          d0_l0.01_b0.05       attack_active logistic_regression  test       2412    0.154229 0.512765 0.259752
+          d0_l0.01_b0.05       attack_active  cusum_per_node_src  test       2412    0.154229 0.652811 0.278355
+          d0_l0.01_b0.05 active_and_executed            majority  test       2412    0.032753 0.500000 0.063428
+          d0_l0.01_b0.05 active_and_executed      threshold_rate  test       2412    0.032753 0.627787 0.094488
+          d0_l0.01_b0.05 active_and_executed logistic_regression  test       2412    0.032753 0.690416 0.127298
+          d0_l0.01_b0.05 active_and_executed  cusum_per_node_src  test       2412    0.032753 0.703508 0.209790
+                d0_l0_b0       attack_active            majority  test       2412    0.154229 0.500000 0.267241
+                d0_l0_b0       attack_active      threshold_rate  test       2412    0.154229 0.538764 0.264432
+                d0_l0_b0       attack_active logistic_regression  test       2412    0.154229 0.502706 0.253717
+                d0_l0_b0       attack_active  cusum_per_node_src  test       2412    0.154229 0.655564 0.267241
+                d0_l0_b0 active_and_executed            majority  test       2412    0.032753 0.500000 0.063428
+                d0_l0_b0 active_and_executed      threshold_rate  test       2412    0.032753 0.631398 0.100699
+                d0_l0_b0 active_and_executed logistic_regression  test       2412    0.032753 0.688018 0.119681
+                d0_l0_b0 active_and_executed  cusum_per_node_src  test       2412    0.032753 0.701764 0.209790
+             d0_l0_b0.05       attack_active            majority  test       2412    0.154229 0.500000 0.267241
+             d0_l0_b0.05       attack_active      threshold_rate  test       2412    0.154229 0.538764 0.264432
+             d0_l0_b0.05       attack_active logistic_regression  test       2412    0.154229 0.502706 0.253717
+             d0_l0_b0.05       attack_active  cusum_per_node_src  test       2412    0.154229 0.655564 0.267241
+             d0_l0_b0.05 active_and_executed            majority  test       2412    0.032753 0.500000 0.063428
+             d0_l0_b0.05 active_and_executed      threshold_rate  test       2412    0.032753 0.631398 0.100699
+             d0_l0_b0.05 active_and_executed logistic_regression  test       2412    0.032753 0.688018 0.119681
+             d0_l0_b0.05 active_and_executed  cusum_per_node_src  test       2412    0.032753 0.701764 0.209790
+   d10000000000_l0.01_b0       attack_active            majority  test       2412    0.154229 0.500000 0.267241
+   d10000000000_l0.01_b0       attack_active      threshold_rate  test       2412    0.154229 0.552800 0.267241
+   d10000000000_l0.01_b0       attack_active logistic_regression  test       2412    0.154229 0.518739 0.267319
+   d10000000000_l0.01_b0       attack_active  cusum_per_node_src  test       2412    0.154229 0.653826 0.278798
+   d10000000000_l0.01_b0 active_and_executed            majority  test       2412    0.032753 0.500000 0.063428
+   d10000000000_l0.01_b0 active_and_executed      threshold_rate  test       2412    0.032753 0.629895 0.101449
+   d10000000000_l0.01_b0 active_and_executed logistic_regression  test       2412    0.032753 0.692434 0.126930
+   d10000000000_l0.01_b0 active_and_executed  cusum_per_node_src  test       2412    0.032753 0.711427 0.209790
+d10000000000_l0.01_b0.05       attack_active            majority  test       2412    0.154229 0.500000 0.267241
+d10000000000_l0.01_b0.05       attack_active      threshold_rate  test       2412    0.154229 0.552800 0.267241
+d10000000000_l0.01_b0.05       attack_active logistic_regression  test       2412    0.154229 0.518739 0.267319
+d10000000000_l0.01_b0.05       attack_active  cusum_per_node_src  test       2412    0.154229 0.653826 0.278798
+d10000000000_l0.01_b0.05 active_and_executed            majority  test       2412    0.032753 0.500000 0.063428
+d10000000000_l0.01_b0.05 active_and_executed      threshold_rate  test       2412    0.032753 0.629895 0.101449
+d10000000000_l0.01_b0.05 active_and_executed logistic_regression  test       2412    0.032753 0.692434 0.126930
+d10000000000_l0.01_b0.05 active_and_executed  cusum_per_node_src  test       2412    0.032753 0.711427 0.209790
+      d10000000000_l0_b0       attack_active            majority  test       2412    0.154229 0.500000 0.267241
+      d10000000000_l0_b0       attack_active      threshold_rate  test       2412    0.154229 0.552220 0.267241
+      d10000000000_l0_b0       attack_active logistic_regression  test       2412    0.154229 0.525217 0.275687
+      d10000000000_l0_b0       attack_active  cusum_per_node_src  test       2412    0.154229 0.657272 0.267530
+      d10000000000_l0_b0 active_and_executed            majority  test       2412    0.032753 0.500000 0.063428
+      d10000000000_l0_b0 active_and_executed      threshold_rate  test       2412    0.032753 0.635071 0.101083
+      d10000000000_l0_b0 active_and_executed logistic_regression  test       2412    0.032753 0.700747 0.150776
+      d10000000000_l0_b0 active_and_executed  cusum_per_node_src  test       2412    0.032753 0.710432 0.209790
+   d10000000000_l0_b0.05       attack_active            majority  test       2412    0.154229 0.500000 0.267241
+   d10000000000_l0_b0.05       attack_active      threshold_rate  test       2412    0.154229 0.552220 0.267241
+   d10000000000_l0_b0.05       attack_active logistic_regression  test       2412    0.154229 0.525217 0.275687
+   d10000000000_l0_b0.05       attack_active  cusum_per_node_src  test       2412    0.154229 0.657272 0.267530
+   d10000000000_l0_b0.05 active_and_executed            majority  test       2412    0.032753 0.500000 0.063428
+   d10000000000_l0_b0.05 active_and_executed      threshold_rate  test       2412    0.032753 0.635071 0.101083
+   d10000000000_l0_b0.05 active_and_executed logistic_regression  test       2412    0.032753 0.700747 0.150776
+   d10000000000_l0_b0.05 active_and_executed  cusum_per_node_src  test       2412    0.032753 0.710432 0.209790
+report in results\framework\mvp_ideal

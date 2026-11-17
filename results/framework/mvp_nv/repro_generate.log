@@ -1,0 +1,3 @@
+02:51:58 shard 0 1/2 04ad9e3afec35c24 ok           86.3s
+02:53:21 shard 0 2/2 036380e82a17282a ok           83.2s
+2 scenarios in 170.3s wall with 1 worker(s): {'ok': 2}
