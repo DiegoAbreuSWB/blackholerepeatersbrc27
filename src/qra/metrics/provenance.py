@@ -1,9 +1,14 @@
 """Provenance: versions, platform, source hashes, per-output manifests and content-keyed caching.
 
 Every result file gets a sidecar ``<file>.manifest.json`` holding a content key
-``sha256(canonical spec || source hash of src/ || package versions)`` and the SHA-256 of the data it describes.
-A cached result is reused only when its sidecar key equals the key of the run being requested (audit findings
-P2/P3: manifests were overwritten and the cache was keyed by file path only).
+``sha256(canonical spec || source hash of the generating code || package versions)`` and the SHA-256 of the data it
+describes. A cached result is reused only when its sidecar key equals the key of the run being requested (audit
+findings P2/P3: manifests were overwritten and the cache was keyed by file path only).
+
+The generating code is ``src/`` minus :data:`ANALYSIS_ONLY` (the benchmark analysis package, which no generator
+imports: ``tests/test_provenance.py`` checks it), so editing detectors or reports does not invalidate the keys of
+generated campaigns. Manifests record both the generator hash (``qra_generator_src_sha256``) and the hash of the
+whole tree (``qra_src_sha256``).
 """
 from __future__ import annotations
 
@@ -22,17 +27,28 @@ PACKAGES = ("sequence", "numpy", "scipy", "networkx", "pandas")
 LEGACY_ENV = "QRA_ALLOW_LEGACY_CACHE"
 
 
-def source_hash() -> str:
+# analysis-only packages: never imported while generating data, excluded from the content key
+ANALYSIS_ONLY = ("src/qra/benchmark/",)
+
+
+def source_hash(exclude: tuple = ()) -> str:
     h = hashlib.sha256()
     for p in sorted((ROOT / "src").rglob("*.py")):
-        h.update(p.relative_to(ROOT).as_posix().encode())
+        rel = p.relative_to(ROOT).as_posix()
+        if any(rel.startswith(e) for e in exclude):
+            continue
+        h.update(rel.encode())
         h.update(p.read_bytes())
     return h.hexdigest()
 
 
+def generator_source_hash() -> str:
+    return source_hash(exclude=ANALYSIS_ONLY)
+
+
 @functools.lru_cache(maxsize=1)
 def _source_hash_cached() -> str:
-    return source_hash()
+    return generator_source_hash()
 
 
 @functools.lru_cache(maxsize=1)
@@ -51,6 +67,7 @@ def manifest(extra: dict | None = None) -> dict:
         "platform": platform.platform(),
         "packages": {p: version(p) for p in PACKAGES},
         "qra_src_sha256": source_hash(),
+        "qra_generator_src_sha256": generator_source_hash(),
         "command": " ".join(sys.argv),
     }
     if extra:

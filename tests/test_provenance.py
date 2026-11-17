@@ -19,6 +19,23 @@ def sandbox(tmp_path, monkeypatch):
     return tmp_path / "results" / "raw" / "_prov" / "A_swap" / "grid_n12_s3.csv.gz"
 
 
+def test_generation_never_imports_the_analysis_only_packages():
+    """The content key excludes ``pv.ANALYSIS_ONLY``; that is sound only if no generator imports those packages."""
+    import subprocess
+    import sys
+    code = ("import sys; import qra.framework.runner, qra.experiments.sequence_net, qra.framework.attacks, "
+            "qra.framework.topologies, qra.framework.traffic, qra.quantum.protocols; "
+            "bad = sorted(m for m in sys.modules if m.startswith('qra.benchmark')); print(bad); sys.exit(1 if bad else 0)")
+    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=str(pv.ROOT),
+                       env={**__import__("os").environ, "PYTHONPATH": str(pv.ROOT / "src")})
+    assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_analysis_only_code_is_excluded_from_the_run_key():
+    assert pv.generator_source_hash() != pv.source_hash()
+    assert pv._source_hash_cached() == pv.generator_source_hash()
+
+
 def test_run_key_is_deterministic_and_spec_sensitive():
     a = pv.run_key({"x": 1, "y": [1, 2]})
     assert a == pv.run_key({"y": [1, 2], "x": 1})          # key order irrelevant
