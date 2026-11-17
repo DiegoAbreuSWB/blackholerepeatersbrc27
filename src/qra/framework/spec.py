@@ -68,7 +68,7 @@ _TOPOLOGY = {
     "additionalProperties": False,
     "required": ["family", "n", "param"],
     "properties": {
-        "family": {"enum": ["grid", "ba", "er"]},
+        "family": {"enum": ["grid", "ba", "er", "r1r2"]},   # r1r2: benchmark ambiguity case (topologies.py)
         "n": {"type": "integer", "minimum": 2},
         "param": {"type": "number", "minimum": 0},   # grid: 0; ba: m (integer >= 1); er: p in (0, 1]
     },
@@ -106,7 +106,9 @@ SPEC_SCHEMA: dict = {
                 "n_requests": _factor({"type": "integer", "minimum": 1}),
                 "rate_per_s": _factor({"type": "number", "exclusiveMinimum": 0}),
                 "window_ps": _factor({"type": "integer", "minimum": 1}),
-                "pair_distribution": _factor({"enum": ["uniform"]}),
+                "pair_distribution": _factor({"enum": ["uniform", "hot_target"]}),
+                # hot_target: the (first) attacker's target issues this fraction of the requests (exposure)
+                "target_share": _factor(_FRAC),
             },
         },
         "attack": {
@@ -120,6 +122,12 @@ SPEC_SCHEMA: dict = {
                 "target_mode": _factor({"enum": list(TARGET_MODES)}),
                 "intensity": _factor(_FRAC),
                 "control_delay_ps": _factor({"type": "integer", "minimum": 0}),
+                # benign controls (benign_avail / benign_integ): fault probability at the attacker's position,
+                # or "matched" (incidence-matched to the attack of the same scenario, runner.matched_benign_prob)
+                "benign_prob": _factor({"oneOf": [_FRAC, {"const": "matched"}]}),
+                # placement "fixed": explicit attacker and target nodes (graph indices)
+                "attacker_node": _factor({"type": "integer", "minimum": 0}),
+                "target_node": _factor({"type": "integer", "minimum": 0}),
                 "schedule": {
                     "type": "object",
                     "additionalProperties": False,
@@ -145,18 +153,31 @@ SPEC_SCHEMA: dict = {
                             {"type": "array", "items": {"type": "integer", "minimum": 0}, "minItems": 1,
                              "uniqueItems": True}]},
         "signalling": _factor({"enum": ["causal", "omniscient"]}),
+        # optional (absent = hop-count shortest routes, the legacy behaviour)
+        "routing": {
+            "type": "object",
+            "additionalProperties": False,
+            "required": ["policy"],
+            "properties": {
+                "policy": _factor({"enum": ["shortest", "diverse"]}),
+                "diverse_frac": _factor(_FRAC),
+                "max_stretch": _factor({"type": "integer", "minimum": 1, "maximum": 4}),
+            },
+        },
     },
 }
 
 # expansion order (outermost first); seeds are always innermost
 _FIELD_FACTORS = (
     ("traffic", "model"), ("traffic", "n_requests"), ("traffic", "rate_per_s"), ("traffic", "window_ps"),
-    ("traffic", "pair_distribution"),
+    ("traffic", "pair_distribution"), ("traffic", "target_share"),
     ("attack", "condition"), ("attack", "n_attackers"), ("attack", "placement"), ("attack", "target_mode"),
     ("attack", "intensity"), ("attack", "control_delay_ps"),
     ("attack", "schedule", "onset_frac"), ("attack", "schedule", "duration_frac"),
     ("attack", "schedule", "model"),
+    ("attack", "benign_prob"), ("attack", "attacker_node"), ("attack", "target_node"),
     ("signalling",),
+    ("routing", "policy"), ("routing", "diverse_frac"), ("routing", "max_stretch"),
 )
 _RANGE_FACTORS = {("attack", "schedule", "onset_frac"), ("attack", "schedule", "duration_frac")}
 
@@ -193,6 +214,24 @@ def _semantic_errors(resolved: dict) -> list[str]:
         errs.append(f"topology: ba param (m) must be an integer in [1, n), got {param}")
     elif fam == "er" and not 0 < param <= 1:
         errs.append(f"topology: er param (p) must be in (0, 1], got {param}")
+    elif fam == "r1r2" and n != 12:
+        errs.append(f"topology: r1r2 has 12 nodes, got n={n}")
+    tr = resolved["traffic"]
+    if tr["pair_distribution"] == "hot_target" and "target_share" not in tr:
+        errs.append("traffic: pair_distribution hot_target needs target_share")
+    if att["placement"] == "fixed":
+        if "attacker_node" not in att or "target_node" not in att:
+            errs.append("attack: placement fixed needs attacker_node and target_node")
+        elif att["n_attackers"] != 1:
+            errs.append("attack: placement fixed supports n_attackers = 1")
+        elif not (att["attacker_node"] < n and att["target_node"] < n) or att["attacker_node"] == att["target_node"]:
+            errs.append("attack: attacker_node and target_node must be distinct nodes of the graph")
+    from .attacks import BENIGN_CONDITIONS
+    if att["condition"] in BENIGN_CONDITIONS and "benign_prob" not in att:
+        errs.append(f"attack: condition {att['condition']} needs benign_prob")
+    rt = resolved.get("routing")
+    if rt is not None and rt["policy"] == "diverse" and ("diverse_frac" not in rt or "max_stretch" not in rt):
+        errs.append("routing: policy diverse needs diverse_frac and max_stretch")
     if att["n_attackers"] >= n:
         errs.append(f"attack: n_attackers ({att['n_attackers']}) must be < n ({n})")
     if att["condition"] != "none" and att["n_attackers"] < 1:
@@ -281,6 +320,11 @@ def _normalise(resolved: dict) -> dict:
         obs[key] = _levels(obs[key])
     obs["collection_delay_ps"] = [int(x) for x in obs["collection_delay_ps"]]
     resolved["topology"]["n"] = int(resolved["topology"]["n"])
+    for key in ("attacker_node", "target_node"):
+        if key in att:
+            att[key] = int(att[key])
+    if "routing" in resolved and "max_stretch" in resolved["routing"]:
+        resolved["routing"]["max_stretch"] = int(resolved["routing"]["max_stretch"])
     return resolved
 
 
@@ -415,7 +459,8 @@ def twin_group(resolved: dict) -> str:
     return "twin=" + hashlib.sha256(canonical_json(sim).encode("utf-8")).hexdigest()[:16]
 
 
-STREAMS = ("topology", "attack", "schedule", "traffic", "policy", "simulation", "observation", "node_uid")
+STREAMS = ("topology", "attack", "schedule", "traffic", "policy", "simulation", "observation", "node_uid",
+           "routing", "benign")
 # export streams: they do not change the simulation, so they can differ between paired scenarios (a shared
 # node -> uid permutation would let a test scenario's attacker uid be read off its training twin)
 PER_SCENARIO_STREAMS = ("observation", "node_uid")

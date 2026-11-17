@@ -33,6 +33,14 @@ defaults reproduce the stored scenarios bit for bit):
   (= t_outcome_known_ps - t_start for SUCCESS, the counterpart of ``latency_ps``) to the request stats;
 * ``issue_times_ps``: explicit issue instants (concurrent traffic); each request keeps its own setup time and
   window, and RSVP rejects a request whose memories are already reserved (outcome REJECTED);
+* ``routes``: explicit route of each request (``None`` entries keep the hop-count route). The RSVP request is
+  forwarded along it (source routing through the normal reservation interface); the executed path is checked
+  against it after the run (``RouteMismatch``);
+* ``benign_faults``: benign fault episodes for IDS controls, each ``dict(node, kind, prob, t_on_ps, t_off_ps,
+  seed)``: ``kind="swap_fail"`` makes a swap at ``node`` fail with probability ``prob`` (all requests, reported
+  as an ordinary failure), ``kind="gate_depol"`` applies a two-qubit depolarizing channel of probability
+  ``prob`` before the BSM at ``node``. Their draws use a dedicated generator; ``ctrl.benign_log`` records every
+  swap at a faulty node during its episode;
 * ``attack_start_ps`` / ``attack_end_ps``: policies are consulted only inside [start, end);
 * ``record_events``: ``ctrl.event_log`` holds one dict per event with exactly the keys ``EVENT_KEYS`` (G0
   event-log contract, ground truth only in ``g0_*`` keys), sorted by time. Recording changes no result.
@@ -63,6 +71,7 @@ from ..routing.hops import HopRouting
 PS = 10**12
 
 SIGNALLING_MODES = ("omniscient", "causal")
+BENIGN_KINDS = ("swap_fail", "gate_depol")
 # G0 event log (docs/ids/07_implementation_contracts.md): every row has exactly these keys (absent -> None);
 # ground truth only in the g0_* keys
 EVENT_KINDS = ("REQUEST_ISSUED", "RSVP_RESULT", "EG_HERALD", "SWAP", "SWAP_RESULT_RECEIVED", "DELIVERY",
@@ -211,13 +220,51 @@ class Request:
     known_fails: int = 0              # causal signalling: swap failures known at the source
 
 
+@dataclass
+class BenignFault:
+    """A benign fault episode at one node (``RunSpec.benign_faults``)."""
+    node: str
+    kind: str                 # "swap_fail" | "gate_depol"
+    prob: float
+    t_on_ps: int
+    t_off_ps: int
+    seed: int = 0
+
+    def __post_init__(self):
+        if self.kind not in BENIGN_KINDS:
+            raise ValueError(f"benign fault kind must be one of {BENIGN_KINDS}, got {self.kind!r}")
+        if not 0.0 <= self.prob <= 1.0:
+            raise ValueError(f"benign fault probability must be in [0, 1], got {self.prob}")
+        self.rng = np.random.default_rng(self.seed)
+
+    def active(self, now: int) -> bool:
+        return self.t_on_ps <= now < self.t_off_ps
+
+    def draw(self) -> bool:
+        return bool(self.rng.random() < self.prob)
+
+
+class RouteMismatch(RuntimeError):
+    """An explicitly routed request was reserved along another path."""
+
+
 class QraContext:
     """Attached to the timeline as ``tl.qra_ctx``; receives protocol hooks."""
 
-    def __init__(self, noise: NoiseModel | None, policies: dict[str, QBHAPolicy], controller):
+    def __init__(self, noise: NoiseModel | None, policies: dict[str, QBHAPolicy], controller,
+                 benign: dict | None = None):
         self.noise = noise
         self.policies = policies
         self.controller = controller
+        self.benign = benign or {}
+
+    def benign_fault(self, node_name_: str):
+        """The benign fault episode active at ``node_name_`` now, if any."""
+        now = self.controller.tl.now()
+        for f in self.benign.get(node_name_, ()):
+            if f.active(now):
+                return f
+        return None
 
     attack_start_ps: int = 0
     attack_end_ps: int | None = None   # policies are consulted only in [attack_start_ps, attack_end_ps)
@@ -293,6 +340,7 @@ class RequestController:
         self.reseed_modulo = None
         self.base_seed = 0
         self.swap_log: list[dict] = []
+        self.benign_log: list[dict] = []   # swaps at a node with an active benign fault (RunSpec.benign_faults)
         self.event_log: list[dict] = []
         self._hops: dict = {}
         self._eg_attempts: dict = {}     # (rid, link) -> failed attempts since the last herald (event log)
@@ -487,6 +535,10 @@ class RequestController:
                    eligible=getattr(proto, "qbha_eligible", False), triggered=proto.qbha_triggered,
                    stage=proto.qbha_stage, decision=decision)
         self.swap_log.append(rec)
+        benign = getattr(proto, "qra_benign", None)
+        if benign is not None:
+            self.benign_log.append(dict(t_ps=rec["t_ps"], node=rec["node"], request_id=rec["request_id"],
+                                        kind=benign[0], hit=bool(benign[1])))
         if self.record_events:
             # peer: the right node, which receives meas_bits; g0_*: what the node did, not what it reports
             nat = proto.natural_success
@@ -607,6 +659,8 @@ class RunSpec:
     prune_unused_links: bool = True  # instantiate only links/classical channels used by the routes
     node_swap_prob: dict = field(default_factory=dict)   # {graph node: swap success prob} overrides
     faults: list = field(default_factory=list)          # [(t_ps, graph node, down: bool)]
+    routes: list | None = None       # explicit route per request (None entries: hop-count route)
+    benign_faults: list = field(default_factory=list)   # [dict(node, kind, prob, t_on_ps, t_off_ps, seed)]
     # Front B options (module docstring; defaults = original behaviour)
     signalling: str = "omniscient"   # "causal": outcomes reach the source after the fibre delay
     issue_times_ps: list | None = None   # issue instant of each request (concurrent traffic); None = slots
@@ -628,14 +682,28 @@ def run_sequence(spec: RunSpec, trace: bool = False):
             raise ValueError("issue_times_ps must be non-negative")
     if spec.attack_start_ps is not None and spec.attack_from_request > 0:
         raise ValueError("attack_start_ps and attack_from_request are alternatives: set one of them")
+    if spec.routes is not None and len(spec.routes) != len(spec.pairs):
+        raise ValueError(f"routes has {len(spec.routes)} entries for {len(spec.pairs)} pairs")
     use_qra_protocols(spec.hw.generation_model)
     graph = spec.graph
     routing = HopRouting(graph)
+
+    def route_of(i, s_, d_):
+        explicit = spec.routes[i] if spec.routes is not None else None
+        if explicit is None:
+            return routing.route(s_, d_)
+        explicit = list(explicit)
+        simple = len(set(explicit)) == len(explicit)
+        if explicit[0] != s_ or explicit[-1] != d_ or not simple or \
+                any(not graph.has_edge(a, b) for a, b in zip(explicit, explicit[1:])):
+            raise ValueError(f"request {i}: route {explicit} is not a simple path from {s_} to {d_}")
+        return explicit
+
     used_edges = cc_pairs = None
     if spec.prune_unused_links:
         used_edges, cc_pairs = set(), set()
-        for s_, d_ in spec.pairs:
-            rt = routing.route(s_, d_)
+        for i, (s_, d_) in enumerate(spec.pairs):
+            rt = route_of(i, s_, d_)
             if rt is None:
                 continue
             used_edges.update(tuple(sorted(e)) for e in zip(rt, rt[1:]))
@@ -647,7 +715,7 @@ def run_sequence(spec: RunSpec, trace: bool = False):
     reqs = []
     t = 10**6
     for i, (s, d) in enumerate(spec.pairs):
-        route = routing.route(s, d)
+        route = route_of(i, s, d)
         hops = len(route) - 1 if route else 0
         # RSVP REQUEST travels the path and APPROVE travels back: 2 * hops * L / c, plus margin
         setup = spec.setup_ps if spec.setup_ps is not None else 3 * hops * hop_ps + 10**6
@@ -661,11 +729,19 @@ def run_sequence(spec: RunSpec, trace: bool = False):
     ctrl.base_seed = spec.seed
     for router in ctrl.routers.values():
         DeliveryApp(router, ctrl)
+    explicit = {r.rid: r.route for r in reqs if spec.routes is not None and spec.routes[r.rid] is not None}
+    if explicit:
+        install_explicit_routes(ctrl, explicit)
     # None when the profile has no noise source (decoherence, gate/readout errors, nv_phenom_v2 options)
     noise = NoiseModel.from_profile(spec.hw)
     configure_generation(tl, spec.hw)   # optical interfaces; rejects options photonic generation lacks
     policies = {node_name(v): QBHAPolicy(node=node_name(v), **kw) for v, kw in spec.policies.items()}
-    tl.qra_ctx = QraContext(noise, policies, ctrl)
+    benign: dict = {}
+    for f in spec.benign_faults:
+        bf = BenignFault(node=node_name(f["node"]), kind=f["kind"], prob=float(f["prob"]),
+                         t_on_ps=int(f["t_on_ps"]), t_off_ps=int(f["t_off_ps"]), seed=int(f.get("seed", 0)))
+        benign.setdefault(bf.node, []).append(bf)
+    tl.qra_ctx = QraContext(noise, policies, ctrl, benign)
     if spec.attack_from_request > 0 and reqs:
         k = min(spec.attack_from_request, len(reqs) - 1)
         tl.qra_ctx.attack_start_ps = reqs[k].t_issue if spec.attack_from_request < len(reqs) else 10**30
@@ -692,4 +768,28 @@ def run_sequence(spec: RunSpec, trace: bool = False):
     else:
         tl.run()
     ctrl.event_log.sort(key=lambda e: e["t_ps"])   # stable; only NO_ROUTE rows are logged ahead of time
+    for rid, route in explicit.items():
+        path = ctrl.requests[rid].stats.get("path")
+        if path is not None and path != "-".join(map(str, route)):
+            raise RouteMismatch(f"request {rid}: declared route {route}, reserved path {path}")
     return ctrl, tr
+
+
+def install_explicit_routes(ctrl: RequestController, routes: dict) -> None:
+    """Source routing through the normal reservation interface: a reservation whose identity (request id) has
+    an explicit route is forwarded hop by hop along it instead of by the destination's forwarding table. Only
+    the forward RSVP REQUEST uses the table (``dst`` set); approvals and rejections trace the recorded path back,
+    so nothing else changes."""
+    for router in ctrl.routers.values():
+        fwd = router.network_manager.protocol_stack[0]
+        here = node_index(router.name)
+        original = fwd.push
+
+        def push(dst, msg, next_hop=None, _orig=original, _here=here):
+            res = getattr(msg, "reservation", None)
+            route = routes.get(getattr(res, "identity", None)) if dst else None
+            if route is not None and _here in route and route.index(_here) + 1 < len(route):
+                return _orig(None, msg, next_hop=node_name(route[route.index(_here) + 1]))
+            return _orig(dst, msg, next_hop)
+
+        fwd.push = push

@@ -101,6 +101,7 @@ class QraSwappingA(EntanglementSwappingA_Circuit):
         self.qbha_stage = None
         self.natural_success = None
         self.qra_meas_bits = None      # bits actually sent to the right node ("01"), None if none were sent
+        self.qra_benign = None         # (kind, hit) when a benign fault episode is active at this node
         policy = None
         if ctx is not None:
             ctx.pre_swap(self)
@@ -123,6 +124,14 @@ class QraSwappingA(EntanglementSwappingA_Circuit):
 
         # natural (physical) success coin: drawn identically in honest and malicious executions
         self.natural_success = gen.random() < self.success_probability()
+        # benign fault episode at this node (controls of the IDS benchmark; RunSpec.benign_faults, off by
+        # default): its own generator, so the node's physical stream and the attackers' draws are unchanged
+        fault = ctx.benign_fault(self.owner.name) if ctx is not None and ctx.benign else None
+        if fault is not None and fault.kind == "swap_fail" and self.natural_success:
+            hit = fault.draw()
+            self.qra_benign = ("swap_fail", hit)
+            if hit:
+                self.natural_success = False      # an intermittent swap failure: indistinguishable at the node
         send_l = send_r = True
         delay_l = delay_r = 0
         readout_channel = False   # readout_noise_mode='channel': true bits sent, error applied at the destination
@@ -142,6 +151,10 @@ class QraSwappingA(EntanglementSwappingA_Circuit):
                 meas_res = [res[lk], res[rk]]
                 ok = policy.report_success
             else:
+                if fault is not None and fault.kind == "gate_depol":
+                    # degraded BSM gates: two-qubit depolarizing (full twirl) with probability fault.prob
+                    apply_two_qubit_depolarizing(qm, [lk, rk], fault.prob)
+                    self.qra_benign = ("gate_depol", True)
                 if noise is not None and noise.gate_fid < 1:
                     apply_two_qubit_depolarizing(qm, [lk, rk], 1 - noise.gate_fid)
                 res = qm.run_circuit(self.circuit, [lk, rk], meas_samp)

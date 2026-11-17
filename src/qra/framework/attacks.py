@@ -10,7 +10,7 @@ import networkx as nx
 import numpy as np
 import pandas as pd
 
-PLACEMENTS = ("random", "degree", "betweenness")
+PLACEMENTS = ("random", "degree", "betweenness", "fixed")   # fixed: explicit node (benchmark ambiguity case)
 # "all": untargeted (every swap at the attacker is eligible, ``QBHAPolicy(targeted=False)``)
 TARGET_MODES = ("source", "destination", "either", "all")
 TARGET_ROLE = {"source": "initiator", "destination": "responder", "either": "either", "all": "all"}
@@ -23,7 +23,9 @@ CONDITION_POLICY = {
     "control_flip": ("control", False, "flip"),
     "control_delay": ("control", False, "delay"),
 }
-CONDITIONS = ("none",) + tuple(CONDITION_POLICY)
+# benign controls of the IDS benchmark: a fault episode at the attacker's position and schedule, no attacker
+BENIGN_CONDITIONS = {"benign_avail": "swap_fail", "benign_integ": "gate_depol"}
+CONDITIONS = ("none",) + tuple(CONDITION_POLICY) + tuple(BENIGN_CONDITIONS)
 TRUTH_COLUMNS = ("scenario_id", "node", "node_name", "node_uid", "is_attacker", "condition", "variant",
                  "report_success", "control_mode", "control_delay_ps", "target", "targets", "target_name",
                  "target_uid", "target_mode", "target_role", "targeted", "intensity", "t_on_ps", "t_off_ps")
@@ -41,7 +43,7 @@ def _node_list(graph) -> list:
         return list(graph.nodes)
 
 
-def place_attackers(graph, k: int, placement: str, rng: np.random.Generator) -> list:
+def place_attackers(graph, k: int, placement: str, rng: np.random.Generator, fixed=None) -> list:
     """``k`` attacker nodes: uniformly at random, or the ``k`` highest-degree / highest-betweenness nodes.
 
     Ranking ties are broken by one uniform draw per node (in sorted node order), so the result is
@@ -54,6 +56,10 @@ def place_attackers(graph, k: int, placement: str, rng: np.random.Generator) -> 
         raise ValueError(f"unknown placement {placement!r}; expected one of {PLACEMENTS}")
     if k == 0:
         return []
+    if placement == "fixed":
+        if fixed is None or k != 1:
+            raise ValueError("placement fixed needs one explicit attacker node")
+        return [_plain(fixed)]
     if placement == "random":
         idx = rng.choice(len(nodes), size=k, replace=False)
         return [_plain(nodes[int(i)]) for i in idx]
@@ -62,7 +68,7 @@ def place_attackers(graph, k: int, placement: str, rng: np.random.Generator) -> 
     return [_plain(v) for v in sorted(nodes, key=lambda v: (-score[v], jitter[v]))[:k]]
 
 
-def choose_targets(graph, attackers, mode: str, rng: np.random.Generator) -> dict:
+def choose_targets(graph, attackers, mode: str, rng: np.random.Generator, fixed=None) -> dict:
     """One target per attacker, uniform over the non-attacker nodes (original model).
 
     ``mode`` (source | destination | either | all) does not change the draw: it sets which end of a request
@@ -75,6 +81,8 @@ def choose_targets(graph, attackers, mode: str, rng: np.random.Generator) -> dic
     honest = [v for v in _node_list(graph) if v not in att]
     if attackers and not honest:
         raise ValueError("no non-attacker node to target")
+    if fixed is not None:
+        return {_plain(a): _plain(fixed) for a in attackers}
     return {_plain(a): _plain(honest[int(rng.integers(len(honest)))]) for a in attackers}
 
 
@@ -119,7 +127,7 @@ def policy_kwargs(condition: str, intensity: float, target_label: str, target_mo
     ``target_role`` (source -> initiator, destination -> responder, either -> either); ``all`` gives an
     untargeted policy (``targeted=False``: every swap of the attacker is eligible).
     """
-    if condition == "none":
+    if condition == "none" or condition in BENIGN_CONDITIONS:
         return None
     if condition not in CONDITION_POLICY:
         raise ValueError(f"unknown condition {condition!r}; expected one of {CONDITIONS}")
@@ -149,7 +157,7 @@ def truth_table(attackers, targets: dict, condition: str, target_mode: str, inte
     ``[t_on_ps, t_off_ps)`` the attack epoch. This table is ground truth: it is never exported to a view.
     """
     rows = []
-    if condition != "none":
+    if condition in CONDITION_POLICY:   # none and benign controls have no attacker
         if isinstance(node_uid, pd.DataFrame):
             node_uid = {_plain(g): u for g, u in zip(node_uid["graph_node"], node_uid["node_uid"])}
         uid = node_uid or {}

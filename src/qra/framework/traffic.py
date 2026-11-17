@@ -67,10 +67,30 @@ def issue_times(traffic: dict, rng: np.random.Generator, t0_ps: int = 0) -> list
     raise ValueError(f"unknown traffic model {traffic['model']!r}")
 
 
-def pairs(traffic: dict, graph, rng: np.random.Generator) -> list[tuple]:
+def pairs(traffic: dict, graph, rng: np.random.Generator, target=None, dest_sets: dict | None = None
+          ) -> list[tuple]:
     """(src, dst) pairs for a resolved ``traffic`` block. ``uniform``: ``n_requests`` pairs with src uniform over
     **all** nodes (attackers included, so that the source counts carry no attacker information) and dst
-    uniform over the other nodes."""
-    if traffic["pair_distribution"] == "uniform":
+    uniform over the other nodes. ``hot_target``: each request comes from ``target`` with probability
+    ``target_share`` (exposure control of the benchmark; the same in the paired clean and benign scenarios),
+    otherwise from a node drawn uniformly among the others. ``dest_sets``: {source: allowed destinations} (the
+    controlled ``r1r2`` case); other sources draw destinations uniformly."""
+    dist = traffic["pair_distribution"]
+    if dist == "uniform" and not dest_sets:
         return sample_pairs(graph, traffic["n_requests"], rng)
-    raise ValueError(f"unknown pair distribution {traffic['pair_distribution']!r}")
+    if dist not in ("uniform", "hot_target"):
+        raise ValueError(f"unknown pair distribution {dist!r}")
+    if dist == "hot_target" and target is None:
+        raise ValueError("pair distribution hot_target needs the target node")
+    nodes = _node_list(graph)
+    share = float(traffic.get("target_share", 0.0)) if dist == "hot_target" else None
+    others = [v for v in nodes if v != target] if dist == "hot_target" else nodes
+    out = []
+    for _ in range(int(traffic["n_requests"])):
+        if dist == "hot_target" and rng.random() < share:
+            a = target
+        else:
+            a = others[int(rng.integers(len(others)))]
+        allowed = list(dest_sets[a]) if dest_sets and a in dest_sets else [v for v in nodes if v != a]
+        out.append((a, allowed[int(rng.integers(len(allowed)))]))
+    return out

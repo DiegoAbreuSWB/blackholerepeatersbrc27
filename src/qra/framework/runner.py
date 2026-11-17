@@ -68,11 +68,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from ..experiments.replication import make_graph
 from ..experiments.sequence_net import EVENT_KEYS, RunSpec, run_sequence
 from ..metrics.provenance import cache_status, reuse_allowed, run_key, sidecar_path
 from ..physical.params import HardwareProfile
-from . import attacks, builder, exporter, features, labels, spec, traffic, validator
+from . import attacks, builder, exporter, features, labels, spec, topologies, traffic, validator
 
 RUNNER_VERSION = 1
 # reference windows (width_ps, stride_ps), docs/ids/02 §4: stride = W / 2. W = 10 ms is left out by default: the
@@ -160,17 +159,43 @@ def _seed_of(*entropy: int) -> int:
     return int(np.random.SeedSequence([int(e) for e in entropy]).generate_state(1)[0])
 
 
+def matched_benign_prob(pairs: list, routes: list, issue_times, t_on_ps: int, t_off_ps: int, node, target,
+                        intensity: float) -> float:
+    """Incidence-matched benign fault probability (docs/benchmark/00_protocol.md §3): the attack of the same
+    scenario acts on ``intensity`` x (planned first-attempt swaps at ``node`` of requests from ``target`` issued in
+    the episode); a benign fault of probability p at ``node`` acts on p x (all planned first-attempt swaps at
+    ``node`` in the episode). Equal expected incidence gives p = intensity x eligible / total. Computed from the
+    scenario design (pairs, routes, schedule) before the simulation, never from detection results."""
+    total = eligible = 0
+    for i, ((s, _d), route) in enumerate(zip(pairs, routes)):
+        t = issue_times[i] if issue_times is not None else None
+        if t is not None and not t_on_ps <= t < t_off_ps:
+            continue
+        if node in topologies.interior_nodes(route):
+            total += 1
+            eligible += int(s == target)
+    return float(intensity) * eligible / total if total else 0.0
+
+
 def build_run(resolved: dict) -> dict:
     """Everything drawn before the simulation: graph, attackers, targets, epoch, traffic and the ``RunSpec``."""
     topo, att, tr = resolved["topology"], resolved["attack"], resolved["traffic"]
     hw = hardware_profile(resolved["hardware"])
-    graph = make_graph(topo["family"], topo["n"], topo["param"], spec.derive_seed(resolved, "topology"))
+    graph = topologies.make_bench_graph(topo["family"], topo["n"], topo["param"], spec.derive_seed(resolved, "topology"))
     rng_att = np.random.default_rng(spec.derive_seed(resolved, "attack"))
-    attackers = attacks.place_attackers(graph, att["n_attackers"], att["placement"], rng_att)
-    targets = attacks.choose_targets(graph, attackers, att["target_mode"], rng_att)
+    attackers = attacks.place_attackers(graph, att["n_attackers"], att["placement"], rng_att,
+                                        fixed=att.get("attacker_node"))
+    targets = attacks.choose_targets(graph, attackers, att["target_mode"], rng_att, fixed=att.get("target_node"))
     rng_tr = np.random.default_rng(spec.derive_seed(resolved, "traffic"))
     issue_times = traffic.issue_times(tr, rng_tr, t0_ps=ISSUE_T0_PS)
-    pairs = traffic.pairs(tr, graph, rng_tr)
+    first_target = targets[attackers[0]] if attackers else None
+    dest_sets = ({topologies.R1R2_SOURCE: topologies.R1R2_DESTINATIONS} if topo["family"] == "r1r2" else None)
+    pairs = traffic.pairs(tr, graph, rng_tr, target=first_target, dest_sets=dest_sets)
+    routing = resolved.get("routing")
+    explicit = None
+    if routing is not None and routing["policy"] == "diverse":
+        explicit = topologies.diverse_routes(graph, pairs, float(routing["diverse_frac"]), int(routing["max_stretch"]),
+                                             np.random.default_rng(spec.derive_seed(resolved, "routing")))
     slot_ps = int(round(1e12 / tr["rate_per_s"]))
     times = issue_times if issue_times is not None else _sequential_issue_times(graph, pairs, hw, slot_ps,
                                                                                  tr["window_ps"])
@@ -179,6 +204,17 @@ def build_run(resolved: dict) -> dict:
     t_on, t_off = attacks.random_schedule(horizon_ps, sch["onset_frac"], sch["duration_frac"],
                                           np.random.default_rng(spec.derive_seed(resolved, "schedule")),
                                           model=sch.get("model", "onset_range"))
+    from ..routing.hops import HopRouting
+    hop = HopRouting(graph)
+    planned = [(explicit[i] if explicit is not None and explicit[i] is not None else hop.route(s, d))
+               for i, (s, d) in enumerate(pairs)]
+    benign_faults, benign_prob = [], None
+    if att["condition"] in attacks.BENIGN_CONDITIONS:
+        bp = att["benign_prob"]
+        benign_prob = (matched_benign_prob(pairs, planned, times, int(t_on), int(t_off), attackers[0], first_target,
+                                           float(att["intensity"])) if bp == "matched" else float(bp))
+        benign_faults = [dict(node=attackers[0], kind=attacks.BENIGN_CONDITIONS[att["condition"]], prob=benign_prob,
+                              t_on_ps=int(t_on), t_off_ps=int(t_off), seed=spec.derive_seed(resolved, "benign"))]
     policy_seed = spec.derive_seed(resolved, "policy")
     policies = {}
     for a in attackers:
@@ -189,10 +225,79 @@ def build_run(resolved: dict) -> dict:
     run = RunSpec(graph, hw, pairs, seed=spec.derive_seed(resolved, "simulation"), policies=policies,
                   slot_ps=slot_ps, window_ps=int(tr["window_ps"]), signalling=resolved["signalling"],
                   issue_times_ps=issue_times, attack_start_ps=int(t_on), attack_end_ps=int(t_off),
-                  record_events=True)
+                  record_events=True, routes=explicit, benign_faults=benign_faults)
     uid = node_uid_map(graph, np.random.default_rng(spec.derive_seed(resolved, "node_uid")))
     return dict(graph=graph, hw=hw, attackers=attackers, targets=targets, pairs=pairs, horizon_ps=horizon_ps,
-                t_on_ps=int(t_on), t_off_ps=int(t_off), run_spec=run, node_uid=uid)
+                t_on_ps=int(t_on), t_off_ps=int(t_off), run_spec=run, node_uid=uid, routes=planned,
+                benign_prob=benign_prob, issue_times=times)
+
+
+EPISODE_COLUMNS = {
+    "scenario_id": "str", "kind": "str", "condition": "str", "mechanism": "str", "node": "Int64",
+    "node_uid": "str", "target": "Int64", "target_uid": "str", "intensity": "float64", "benign_prob": "float64",
+    "target_share": "float64", "routing_policy": "str", "t_on_ps": "Int64", "t_off_ps": "Int64",
+    "t_first_opportunity_ps": "Int64", "t_first_action_ps": "Int64", "n_opportunities": "Int64",
+    "n_actions": "Int64", "n_requests_affected": "Int64", "n_requests_exposed_planned": "Int64",
+    "n_requests_in_episode": "Int64",
+}
+
+
+def episode_table(resolved: dict, sid: str, setup: dict, ctrl) -> pd.DataFrame:
+    """G0 episode truth of the benchmark (one row): kind ``none`` | ``attack`` | ``benign``, its position and
+    target, the episode ``[t_on, t_off)``, the first opportunity (first swap at the position that the attack or
+    fault could act on) and the first action actually applied, and their counts. ``n_requests_exposed_planned``:
+    requests issued in the episode whose planned route has the position as interior node (from the target, for
+    an attack). Ground truth only: never exported to a view."""
+    att, tr = resolved["attack"], resolved["traffic"]
+    cond = att["condition"]
+    kind = "none" if cond == "none" else ("benign" if cond in attacks.BENIGN_CONDITIONS else "attack")
+    uid = setup["node_uid"]
+    node = setup["attackers"][0] if setup["attackers"] and kind != "none" else None
+    target = setup["targets"].get(node) if node is not None else None
+    t_on, t_off = setup["t_on_ps"], setup["t_off_ps"]
+    first_opp = first_act = None
+    n_opp = n_act = 0
+    affected = set()
+    if kind == "attack":
+        for rec in ctrl.swap_log:
+            if rec["node"] != f"n{node}" or not rec.get("eligible"):
+                continue
+            n_opp += 1
+            first_opp = rec["t_ps"] if first_opp is None else first_opp
+            if rec.get("triggered"):
+                n_act += 1
+                first_act = rec["t_ps"] if first_act is None else first_act
+                affected.add(rec["request_id"])
+    elif kind == "benign":
+        for rec in ctrl.benign_log:
+            n_opp += 1
+            first_opp = rec["t_ps"] if first_opp is None else first_opp
+            if rec["hit"]:
+                n_act += 1
+                first_act = rec["t_ps"] if first_act is None else first_act
+                affected.add(rec["request_id"])
+    exposed = in_ep = 0
+    if node is not None:
+        for i, ((s, _d), route) in enumerate(zip(setup["pairs"], setup["routes"])):
+            if not t_on <= setup["issue_times"][i] < t_off:
+                continue
+            in_ep += 1
+            if node in topologies.interior_nodes(route) and (kind == "benign" or s == target):
+                exposed += 1
+    mech = (attacks.BENIGN_CONDITIONS.get(cond) if kind == "benign"
+            else attacks.CONDITION_POLICY[cond][0] if kind == "attack" else None)
+    row = dict(scenario_id=sid, kind=kind, condition=cond, mechanism=mech, node=node,
+               node_uid=uid.get(node) if node is not None else None, target=target,
+               target_uid=uid.get(target) if target is not None else None, intensity=float(att["intensity"]),
+               benign_prob=setup.get("benign_prob"), target_share=tr.get("target_share"),
+               routing_policy=(resolved.get("routing") or {}).get("policy", "shortest"), t_on_ps=t_on, t_off_ps=t_off,
+               t_first_opportunity_ps=first_opp, t_first_action_ps=first_act, n_opportunities=n_opp, n_actions=n_act,
+               n_requests_affected=len(affected - {None}), n_requests_exposed_planned=exposed,
+               n_requests_in_episode=in_ep)
+    df = pd.DataFrame([row], columns=list(EPISODE_COLUMNS))
+    for c, dt in EPISODE_COLUMNS.items():
+        df[c] = _strings(df[c]) if dt == "str" else df[c].astype(dt)
+    return df
 
 
 # ---------------------------------------------------------------------------------------------
@@ -350,7 +455,8 @@ def scenario_tables(resolved: dict, sid: str, setup: dict, ctrl, split: str, wei
     t_end_ps = int(events["t_ps"].max()) + 1 if len(events) else 1
     tables = {"g0_scenario": _scenario_row(resolved, sid, setup, ctrl, t_end_ps, split, weight),
               "g0_events": events, "g0_requests": requests_frame(ctrl.results()), "g0_truth": truth,
-              "labels_requests": _with_split(request_label_table(events, truth, uid), split, weight)}
+              "labels_requests": _with_split(request_label_table(events, truth, uid), split, weight),
+              "g0_episode": episode_table(resolved, sid, setup, ctrl)}
     grid = {}
     for width, stride in windows:
         tag = width_tag(int(width))

@@ -1,0 +1,43 @@
+# Benchmark smoke test (docs/benchmark/00_protocol.md): every new option end to end on a tiny campaign.
+# r1r2 ambiguity topology x 2 profiles x 5 conditions x 1 seed = 10 scenarios, 100 requests each.
+spec_version: 1
+campaign: bench_smoke
+description: Smoke test of benign controls, explicit/diverse routing, hot-target exposure and the episode table.
+topology:
+  - {family: r1r2, n: 12, param: 0}
+hardware:
+  - profile: configs/ideal.yaml
+    overrides: {swap_success_prob: 0.8}
+  - profile: configs/nv_phenom_v2.yaml
+    overrides: {swap_success_prob: 0.9}
+traffic:
+  model: poisson
+  n_requests: 100
+  rate_per_s: 2
+  window_ps: 1000000000000
+  pair_distribution: hot_target
+  target_share: 0.33
+attack:
+  condition: [none, benign_avail, benign_integ, abort, operation_success]
+  n_attackers: 1
+  placement: fixed
+  attacker_node: 1
+  target_node: 0
+  target_mode: source
+  intensity: 1.0
+  benign_prob: matched
+  schedule:
+    model: stationary
+    onset_frac: [0, 1]
+    duration_frac: [0.3, 0.6]
+routing:
+  policy: diverse
+  diverse_frac: 0.3
+  max_stretch: 2
+observation:
+  controller: center
+  collection_delay_ps: [10000000000]
+  loss: [0]
+  g3_budget: [0, 0.3, 1.0]
+seeds: 1
+signalling: causal

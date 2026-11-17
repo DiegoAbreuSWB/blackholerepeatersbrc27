@@ -1,0 +1,4 @@
+11:39:44 shard 0 1/2 1ae0bd265d7a5e86 ok          133.1s
+11:40:59 shard 0 2/2 0b92a8afa4a7823b ok           75.1s
+2 scenarios in 208.9s wall with 1 worker(s): {'ok': 2}
+  warning: 1 attacked scenario(s) executed no malicious action: 1ae0bd265d7a5e86

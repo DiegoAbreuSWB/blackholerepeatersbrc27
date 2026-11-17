@@ -1,0 +1,2 @@
+10 scenarios in 300.8s wall with 4 worker(s): {'ok': 10}
+  warning: 4 attacked scenario(s) executed no malicious action: 10cc62b28720b83c, c32fd09a5f750d39, cd395686b995e115, f06a8f41705985cc
