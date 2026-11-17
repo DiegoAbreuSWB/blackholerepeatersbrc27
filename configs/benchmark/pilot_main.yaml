@@ -1,0 +1,41 @@
+# Benchmark pilot, main family (docs/benchmark/00_protocol.md §8). Seeds 1000+ never occur in the final campaign:
+# the pilot is used only to size horizon, seeds, window and cost.
+# 2 topologies x 3 profiles x 5 conditions x 2 exposures x 2 seeds = 120 scenarios, 600 requests each.
+spec_version: 1
+campaign: bench_pilot_main
+description: Benchmark pilot, grid 3x4 and BA(12,2), three physics arms, benign controls, two exposure levels.
+topology:
+  - {family: grid, n: 12, param: 0}
+  - {family: ba, n: 12, param: 2}
+hardware:
+  - profile: configs/ideal.yaml
+    overrides: {swap_success_prob: 0.8}
+  - profile: configs/nv_phenom_v2.yaml
+    overrides: {}
+  - profile: configs/nv_phenom_v2.yaml
+    overrides: {swap_success_prob: 0.9}
+traffic:
+  model: poisson
+  n_requests: 600
+  rate_per_s: 2
+  window_ps: 1000000000000
+  pair_distribution: hot_target
+  target_share: [0.0833333333, 0.3333333333]
+attack:
+  condition: [none, benign_avail, benign_integ, abort, operation_success]
+  n_attackers: 1
+  placement: random
+  target_mode: source
+  intensity: 1.0
+  benign_prob: matched
+  schedule:
+    model: stationary
+    onset_frac: [0, 1]
+    duration_frac: [0.3, 0.6]
+observation:
+  controller: center
+  collection_delay_ps: [10000000000]
+  loss: [0]
+  g3_budget: [0, 0.05, 0.2, 1.0]
+seeds: [1000, 1001]
+signalling: causal

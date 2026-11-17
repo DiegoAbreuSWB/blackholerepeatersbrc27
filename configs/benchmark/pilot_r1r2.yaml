@@ -1,0 +1,43 @@
+# Benchmark pilot, ambiguity case (docs/benchmark/00_protocol.md §8). Seeds 1000+ (pilot only).
+# 2 profiles x 5 conditions x 2 attacker positions x 2 routing policies x 2 seeds = 80 scenarios, 600 requests.
+spec_version: 1
+campaign: bench_pilot_r1r2
+description: Benchmark pilot, r1r2 topology, attacker at R1 or R2, shortest vs diverse routing.
+topology:
+  - {family: r1r2, n: 12, param: 0}
+hardware:
+  - profile: configs/ideal.yaml
+    overrides: {swap_success_prob: 0.8}
+  - profile: configs/nv_phenom_v2.yaml
+    overrides: {swap_success_prob: 0.9}
+traffic:
+  model: poisson
+  n_requests: 600
+  rate_per_s: 2
+  window_ps: 1000000000000
+  pair_distribution: hot_target
+  target_share: 0.3333333333
+attack:
+  condition: [none, benign_avail, benign_integ, abort, operation_success]
+  n_attackers: 1
+  placement: fixed
+  attacker_node: [1, 2]
+  target_node: 0
+  target_mode: source
+  intensity: 1.0
+  benign_prob: matched
+  schedule:
+    model: stationary
+    onset_frac: [0, 1]
+    duration_frac: [0.3, 0.6]
+routing:
+  policy: [shortest, diverse]
+  diverse_frac: 0.3
+  max_stretch: 2
+observation:
+  controller: center
+  collection_delay_ps: [10000000000]
+  loss: [0]
+  g3_budget: [0, 0.05, 0.2, 1.0]
+seeds: [1000, 1001]
+signalling: causal
