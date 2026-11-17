@@ -137,3 +137,19 @@ def test_via_attacker_destinations_route_every_target_request_through_the_attack
         own = [route for (s, _d), route in zip(st["pairs"], st["routes"]) if s == tgt]
         assert len(own) > 0.2 * len(st["pairs"])
         assert all(a in topologies.interior_nodes(route) for route in own)
+
+
+def test_split_cycle_is_configurable_and_not_part_of_the_scenario_id():
+    import copy
+    from qra.framework import runner, spec
+    s = copy.deepcopy(spec.load_spec("configs/benchmark/pilot_main.yaml"))
+    s["seeds"] = [2000, 2001, 2002, 2003, 2004]
+    s["hardware"] = [{"profile": "configs/ideal.yaml", "overrides": {"swap_success_prob": 0.8}}]
+    base = spec.expand_campaign(s)
+    s["split_cycle"] = ["train", "val", "test", "test"]
+    cyc = spec.expand_campaign(s)
+    assert [spec.scenario_id(r) for r in base] == [spec.scenario_id(r) for r in cyc]
+    seeds = [2000, 2001, 2002, 2003, 2004]
+    got = {int(r["seed"]): runner.assign_split(r, seeds) for r in cyc}
+    assert got == {2000: "train", 2001: "val", 2002: "test", 2003: "test", 2004: "train"}
+    assert {int(r["seed"]): runner.assign_split(r, seeds) for r in base}[2001] == "test"     # legacy cycle

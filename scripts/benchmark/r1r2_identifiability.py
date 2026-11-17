@@ -4,6 +4,8 @@ For every r1r2 scenario with an episode (attack or benign) and every G3 budget, 
 episode, for the two ambiguity candidates c1 = (R_true, S) and c2 = (R_other, S) (selective hypotheses) and the
 non-selective pair (R_true, *), (R_other, *):
 
+For a benign fault (non-selective) the pair compared is (R_true, *) vs (R_other, *).
+
 * **route signature / incidence** of the evidence items available in the trailing window: the membership columns
   of c1 and c2 (``qra.benchmark.inference.membership``). Identical columns => the likelihood of c1 and c2 is
   identical for *any* outcome of those items (structural non-identifiability on this evidence). Their rank (1 or 2)
@@ -112,7 +114,9 @@ def analyse(root: Path, sid: str, W: int, step: int) -> list[dict]:
                                                       float(s["observation"]["loss"][0]), b))
         eng = ScenarioEngine(obs, W, step)
         idx = eng.cands.index()
-        j1, j2 = idx.get(("sel", v1, src)), idx.get(("sel", v2, src))
+        # attack: the selective hypotheses (R, S); benign fault: the non-selective ones (R, *)
+        k1, k2 = ((("sel", v1, src), ("sel", v2, src)) if tr.kind == "attack" else (("node", v1), ("node", v2)))
+        j1, j2 = idx.get(k1), idx.get(k2)
         if j1 is None or j2 is None:
             continue
         st = eng.glr_state()
@@ -124,7 +128,8 @@ def analyse(root: Path, sid: str, W: int, step: int) -> list[dict]:
         # evidence accumulated from the true onset (oracle) at every decision instant of the episode
         ep_k = np.flatnonzero((eng.times > tr.t_on) & (eng.times <= t_end))
         acc_parts = [eng.glr_interval(int(tr.t_on), int(eng.times[k])) for k in ep_k]
-        sel = [i for i, k in enumerate(eng.cands.keys) if k[0] == "sel" and k[2] == src]
+        sel = ([i for i, k in enumerate(eng.cands.keys) if k[0] == "sel" and k[2] == src] if tr.kind == "attack"
+               else [i for i, k in enumerate(eng.cands.keys) if k[0] == "node"])
 
         def resolution(d, top_c1, times):
             """Stable resolution: the first instant >= first action from which dGLR >= chi2_1(0.95) with c1 the top

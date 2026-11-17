@@ -1,0 +1,40 @@
+# Benchmark FINAL campaign (docs/benchmark/00_protocol.md v1, frozen before generation). Seeds 2000+ (main, r1r2)
+# and 3000+ (OOD) never occur in the pilots (1000+). Split cycle train/val/test/test by seed rank.
+# Main family, profile nv09, exposure arm low: target share 0.0833333333, destinations uniform, intensity 1.0.
+spec_version: 1
+campaign: bench_final_main_nv09_low
+description: Benchmark final, grid 3x4 and BA(12,2), profile nv09, arm low.
+topology:
+  - {family: grid, n: 12, param: 0}
+  - {family: ba, n: 12, param: 2}
+hardware:
+  - profile: configs/nv_phenom_v2.yaml
+    overrides: {swap_success_prob: 0.9}
+traffic:
+  model: poisson
+  n_requests: 600
+  rate_per_s: 2
+  window_ps: 1000000000000
+  pair_distribution: hot_target
+  target_share: 0.0833333333
+  target_dest: uniform
+attack:
+  condition: [none, benign_avail, benign_integ, abort, operation_success]
+  n_attackers: 1
+  placement: relay
+  target_choice: relayed
+  target_mode: source
+  intensity: 1.0
+  benign_prob: matched
+  schedule:
+    model: stationary
+    onset_frac: [0, 1]
+    duration_frac: [0.3, 0.6]
+observation:
+  controller: center
+  collection_delay_ps: [10000000000]
+  loss: [0]
+  g3_budget: [0, 0.05, 0.2, 1.0]
+seeds: [2000, 2001, 2002, 2003]
+split_cycle: [train, val, test, test]
+signalling: causal

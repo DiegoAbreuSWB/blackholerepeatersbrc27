@@ -158,6 +158,8 @@ SPEC_SCHEMA: dict = {
                             {"type": "array", "items": {"type": "integer", "minimum": 0}, "minItems": 1,
                              "uniqueItems": True}]},
         "signalling": _factor({"enum": ["causal", "omniscient"]}),
+        # optional split cycle over the seed ranks (absent = runner.SPLIT_CYCLE); not part of the simulation
+        "split_cycle": {"type": "array", "items": {"enum": ["train", "val", "test"]}, "minItems": 1},
         # optional (absent = hop-count shortest routes, the legacy behaviour)
         "routing": {
             "type": "object",
@@ -415,7 +417,7 @@ def canonical_json(resolved: dict) -> str:
 
 
 # blocks that do not change what the simulator computes
-_NOT_SIMULATION = ("campaign", "description", "observation")
+_NOT_SIMULATION = ("campaign", "description", "observation", "split_cycle")
 
 
 @functools.lru_cache(maxsize=64)

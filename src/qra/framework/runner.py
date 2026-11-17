@@ -108,11 +108,13 @@ REQUEST_COLUMNS = {
 # Scenario set-up
 # ---------------------------------------------------------------------------------------------
 def assign_split(resolved: dict, seeds=None) -> str:
-    """Split of a scenario, constant over its split group: :data:`SPLIT_CYCLE` indexed by the rank of its seed
-    among the campaign's ``seeds`` (the seed itself when ``seeds`` is not given, i.e. ``seeds: k``)."""
+    """Split of a scenario, constant over its split group: the campaign's ``split_cycle`` (default
+    :data:`SPLIT_CYCLE`) indexed by the rank of its seed among the campaign's ``seeds`` (the seed itself when
+    ``seeds`` is not given, i.e. ``seeds: k``)."""
     seed = int(resolved["seed"])
     rank = sorted(int(s) for s in seeds).index(seed) if seeds is not None else seed
-    return SPLIT_CYCLE[rank % len(SPLIT_CYCLE)]
+    cycle = tuple(resolved.get("split_cycle") or SPLIT_CYCLE)
+    return cycle[rank % len(cycle)]
 
 
 def hardware_profile(hardware: dict) -> HardwareProfile:
