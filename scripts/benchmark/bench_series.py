@@ -93,6 +93,9 @@ def process(root: Path, sid: str, window_ps: int, step_ps: int) -> tuple[list, l
         # sampling cost of the observation policy: application pairs consumed by measurement at this budget
         budget_rows.append(dict(scenario_id=sid, budget=b, n_requests=len(obs.requests),
                                 n_delivered=int((obs.requests.outcome == "SUCCESS").sum()),
+                                n_rejected=int((obs.requests.outcome == "REJECTED").sum()),
+                                n_fail_swap=int((obs.requests.outcome == "FAIL_SWAP").sum()),
+                                n_timeout=int((obs.requests.outcome == "TIMEOUT").sum()),
                                 n_measured=len(obs.parities), t_end=int(obs.t_end)))
     return series, feats, meta, budget_rows
 

@@ -109,9 +109,16 @@ def fa_table(R: pd.DataFrame) -> pd.DataFrame:
             hours = ga.clean_hours.sum() + (ga.pre_action_hours.fillna(0).sum() if "pre_action_hours" in ga else 0.0)
             n_fa = ga.n_fa.sum() + ga.n_pre_action.fillna(0).sum()
             none = ga[ga.kind == "none"]
+            det = ga.detected.fillna(False).astype(bool)
+            d_att, d_ben = int((det & (ga.kind == "attack")).sum()), int((det & (ga.kind == "benign")).sum())
+            alarms = d_att + d_ben + n_fa
             rows.append(dict(base, exposure=arm, clean_hours=hours, n_false_alarms=int(n_fa),
                              fa_per_clean_hour=n_fa / max(hours, 1e-9),
-                             p_fa_clean_scenario=float((none.n_fa > 0).mean()) if len(none) else np.nan))
+                             p_fa_clean_scenario=float((none.n_fa > 0).mean()) if len(none) else np.nan,
+                             n_detect_attack=d_att, n_detect_benign=d_ben,
+                             # episode-level precision: share of first alarms that mark an anomaly / an attack
+                             precision_anomaly=(d_att + d_ben) / alarms if alarms else np.nan,
+                             precision_attack=d_att / alarms if alarms else np.nan))
     return pd.DataFrame(rows)
 
 
@@ -197,6 +204,26 @@ def cost_table(R: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def saturation(series_dirs, meta: pd.DataFrame) -> pd.DataFrame:
+    """Operating regime of each experiment, profile, arm and condition: share of requests rejected at reservation
+    (contention), failed at a swap, timed out and delivered (observable outcomes, all splits)."""
+    parts = [pd.read_parquet(Path(d) / "budget") for d in series_dirs if (Path(d) / "budget").exists()]
+    if not parts:
+        return pd.DataFrame()
+    B = pd.concat(parts, ignore_index=True)
+    if "n_rejected" not in B:
+        return pd.DataFrame()
+    B = B[B.budget == B.groupby("scenario_id").budget.transform("min")]
+    B = B.merge(meta[["scenario_id", "exp", "profile", "exposure", "condition"]], on="scenario_id", how="inner")
+    rows = []
+    for keys, g in B.groupby(["exp", "profile", "exposure", "condition"]):
+        n = g.n_requests.sum()
+        rows.append(dict(zip(["exp", "profile", "exposure", "condition"], keys), n_scenarios=len(g),
+                         rejected=g.n_rejected.sum() / n, fail_swap=g.n_fail_swap.sum() / n,
+                         timeout=g.n_timeout.sum() / n, delivered=g.n_delivered.sum() / n))
+    return pd.DataFrame(rows)
+
+
 def sampling_cost(series_dirs, meta: pd.DataFrame) -> pd.DataFrame:
     """Steady cost of the observation policy per budget: delivered and measured (consumed) application pairs per
     hour of operation, from every scenario (not only detected ones)."""
@@ -235,7 +262,8 @@ def _loc_metrics(g: pd.DataFrame, tag: str, other: pd.Series | None = None) -> d
     cov = np.array([h and t in s for h, t, s in zip(has, truth, sets)])
     wrong = np.array([h and a is not None and a == a and a != t for h, a, t in zip(has, top, truth)])
     k = int(has.sum())
-    out = dict(n=n, n_localized=k, top1_e2e=ok.mean() if n else np.nan, top3_e2e=in3.mean() if n else np.nan,
+    est, lo, hi = boot_rate(g.assign(_ok=ok.astype(float)), "_ok") if n else (np.nan,) * 3
+    out = dict(n=n, n_localized=k, top1_e2e=ok.mean() if n else np.nan, top1_e2e_ci=fmt_ci(est, lo, hi), top3_e2e=in3.mean() if n else np.nan,
                coverage_e2e=cov.mean() if n else np.nan, innocent_e2e=wrong.mean() if n else np.nan,
                top1_cond=ok[has].mean() if k else np.nan, abstain_cond=abst[has].mean() if k else np.nan,
                set_size_cond=float(np.mean([len([x for x in s if x]) for s in sets[has]])) if k else np.nan,
@@ -427,6 +455,8 @@ def main() -> int:
         write(window_auc(a.series, meta), out, "T7_window_auc", "Window-level PR-AUC (with prevalence) and ROC-AUC")
         write(sampling_cost(a.series, meta), out, "T10_sampling_cost",
               "Steady cost of the measurement policy: application pairs consumed per hour")
+        write(saturation(a.series, meta), out, "T11_saturation",
+              "Operating regime: share of requests rejected, failed at a swap, timed out and delivered")
     write(cost_table(R), out, "T9_cost_to_alarm", "Direct cost of the evidence until the alarm (detected episodes)")
     arms = sorted(R[R.exp == "main"].exposure.unique())
     for arm in arms:
