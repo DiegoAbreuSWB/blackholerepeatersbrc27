@@ -1,21 +1,46 @@
-# GATE 5 — Reprodução: o comportamento do QBHA se mantém?
+# GATE 5 — Reprodução de comportamento: o QBHA se mantém?
+
+> **Revisado em 2026-11-17 após a auditoria independente** (`docs/audit/`). Mudanças: números do A-orig após substituir 28 arquivos defasados; efeito condicional do A-orig com a definição de exposição do próprio modelo (E1); tabela pareada no subconjunto de C; braços B-crn com p_swap = 1 e C-v2 (perfil `nv_phenom_v2`); limiar de entrega útil estrito F > 0,5 (M1); ressalvas sobre ordem das topologias, monitoramento e terminologia. As tabelas do artigo são geradas por `scripts/make_paper_tables.py`.
+
+**Terminologia.** Não há dados do estudo original, portanto não há reprodução de *valores*. A-orig é uma **reprodução de comportamento** do código original; A-swap, B e C têm **comparabilidade limitada** (A-swap é outro modelo, com sucesso de base 28 p.p. maior). O perfil do nível C é **fenomenológico, inspirado em NV**, não um dispositivo demonstrado.
 
 Dados: `results/processed/replication_{runs,paired,summary}.csv`; figuras: `results/figures/replication_*.png`.
 Desenho e métricas: [`experimental_methodology.md`](experimental_methodology.md). Configuração (igual ao código original): ⌊0.2n⌋ atacantes, um alvo por atacante casado com a origem, 100 requisições por execução, orçamento de 2 falhas de swap, rotas de menor número de saltos. No modelo textual, intensidade 0.5 sobre P_swap = 0.8 (≙ fator 0.4 do original).
 
 ## 1. Resposta à pergunta decisiva
 
-**Sinal:** positivo em todos os níveis. **Magnitude:** ~0.2–0.35 p.p. no agregado e ~30 p.p. nas requisições elegíveis. **Tendência:** decrescente com o tamanho e a densidade da rede. Esses três aspectos **se mantêm** do modelo textual (A-swap) para o SeQUeNCe ideal (B-crn) e para o SeQUeNCe com parâmetros NV (C, no subconjunto simulado). O que **não** se mantém são os valores específicos do código original (A-orig) e a aparente aleatoriedade de sinal da Fig. 3 do artigo. Esta última é explicada pelo desenho não pareado, não pela rede.
+**Sinal:** positivo em todos os níveis. **Magnitude:** ~0.2–0.35 p.p. no agregado e ~30 p.p. nas requisições elegíveis. **Tendência:** decrescente com o tamanho e a densidade da rede. O sinal e a queda com o tamanho **se mantêm** do código original (A-orig) ao modelo textual (A-swap), ao SeQUeNCe ideal (B-crn) e ao SeQUeNCe com o perfil inspirado em NV (C, no subconjunto simulado). A **ordem entre topologias não se mantém**: no A-orig a grade e o BA m=1 são as séries menos afetadas (efeito condicional 9,8 e 12,5 p.p., contra 22–33 nas demais), enquanto nos outros níveis as séries têm efeitos condicionais parecidos (24–39 p.p.). Por isso só o sinal e a tendência com o tamanho são afirmados. O que **não** se mantém são os valores específicos do código original (A-orig) e a aparente aleatoriedade de sinal da Fig. 3 do artigo. Esta última é explicada pelo desenho não pareado, não pela rede.
 
 Agregado de todos os cenários (média pareada de T_s por cenário, IC 95 %):
 
 | nível | cenários | T_p (%) | T_a (%) | **T_s (p.p.)** | DP por cenário | cenários com T_s<0 | T_s nas elegíveis (p.p., ponderado) | T_s nas não elegíveis (p.p.) |
 |---|---|---|---|---|---|---|---|---|
-| A-orig (código original) | 11200 | 60.65 | 60.37 | 0.274 [0.236, 0.313] | 2.08 | 9 % | 17.2 | 0.123 [0.085, 0.160] |
+| A-orig (código original) | 11200 | 60.64 | 60.37 | 0.275 [0.236, 0.313] | 2.08 | 9 % | 20.1 [19.4, 20.8]¹ | 0.006 [−0.030, 0.042]¹ |
 | A-swap (0.8 por swap) | 11200 | 88.89 | 88.63 | 0.263 [0.247, 0.279] | 0.87 | 4 % | 29.9 | −0.004 [−0.015, 0.007] |
 | B (SeQUeNCe ideal, fracamente pareado) | 1680 | 87.15 | 86.93 | 0.214 [0.025, 0.404] | 3.97 | **41 %** | 31.0 | −0.068 [−0.257, 0.121] |
 | **B-crn** (SeQUeNCe ideal, NAC por requisição) | 1680 | 87.17 | 86.90 | **0.277 [0.244, 0.309]** | 0.68 | 0 % | 30.2 | 0 (exato) |
 | **C** (SeQUeNCe físico NV, NAC; subconjunto) | 240 | 99.80 | 99.47 | **0.338 [0.248, 0.427]** | 0.71 | 0 % | 28.5 | 0 (exato) |
+
+¹ A-orig com a exposição definida pela mecânica do próprio modelo (rota `nx.shortest_path`, destino atacante incluído, ≥ 2 saltos; 14 979 requisições expostas). A flag de roteamento usada nos outros níveis classifica errado 0,6 % das requisições do A-orig e dava 17,2 p.p. nas elegíveis e +0,12 p.p. nas não elegíveis; o segundo valor era só erro de classificação (`scripts/audit/recompute_A_orig_eligibility.py`).
+
+**As linhas acima vêm de desenhos diferentes** (sementes, séries e tamanhos distintos) e **não** devem ser comparadas entre si (por exemplo, "C maior que B-crn"). A comparação entre níveis é feita no mesmo subconjunto de cenários.
+
+**Subconjunto pareado** (os 240 cenários de C: grade, BA m=3, ER p=0,3; n = 12–48; sementes 0–19; mesmos grafos, atacantes, alvos e requisições em todos os níveis; `results/audit/stats/pooled_matched_C_subset.csv`):
+
+| nível | T_p (%) | T_s (p.p.) | elegíveis (p.p.) | entregas úteis (F > 0,5) | F̄ entregue | U_s (p.p.) |
+|---|---|---|---|---|---|---|
+| A-orig | 64.76 | 0.675 [0.343, 1.007] | 22.2 | — | — | — |
+| A-swap | 91.70 | 0.304 [0.170, 0.439] | 26.8 | — | — | — |
+| B (fracamente pareado) | 90.50 | 0.329 [−0.162, 0.821] | 30.6 | — | — | — |
+| B-crn (p_swap 0,8) | 90.24 | 0.350 [0.263, 0.437] | 29.6 | 100 % | 1.000 | 0.350 |
+| **B-crn, p_swap = 1** | 99.80 | 0.312 [0.230, 0.395] | 26.4 | 100 % | 1.000 | 0.313 |
+| C (perfil NV v1) | 99.80 | 0.338 [0.248, 0.427] | 28.5 | 61 % | 0.596 | 0.125 |
+| **C-v2** (`nv_phenom_v2`) | 96.30 | 0.371 [0.277, 0.465] | 31.3 | 80 % | 0.660 | 0.158 |
+
+Contrastes pareados (mesmos 240 cenários; `results/audit/stats/paired_level_contrasts.csv`):
+- C − B-crn: T_s −0.012 [−0.058, 0.033]. B-crn (p_swap = 1) − B-crn: T_s −0.04 [−0.08, 0.005]; T_p +9.6 [8.4, 10.7].
+- C e B-crn com p_swap = 1 têm o mesmo T_p (99.80 %). **Em sucesso, o nível C se comporta como a rede ideal sem falhas naturais de swap**: a diferença de T_p entre B e C vem de p_swap (0,8 → 1), não da física NV. A física muda a qualidade dos pares entregues.
+- C-v2 − C: T_s +0.03 [−0.01, 0.08]; T_p −3.5 [−4.4, −2.6] (interface óptica única e cutoff de 50 ms causam timeouts).
 
 Diferença pareada B − A-swap nos mesmos 1680 cenários: −0.05 p.p. [−0.24, 0.14]. Não há evidência de que a física ideal do SeQUeNCe mude o efeito do modelo textual.
 
@@ -25,9 +50,13 @@ Figuras: `replication_levels.png` (A-orig, A-swap, B-crn, C por série e tamanho
 
 1. **Desenho experimental, e não a física, produz sinais erráticos.** Com grafo, atacantes e requisições iguais, mas sequências aleatórias independentes entre os braços (B), 41 % dos cenários têm T_s < 0 e os ICs por ponto têm ±1–3 p.p. Com números aleatórios comuns por requisição (B-crn), são 0 % e ±0.1–0.4 p.p. O artigo subtraiu médias de execuções independentes (grafos, pares e moedas diferentes). Com um efeito verdadeiro de ~0.3 p.p. e ruído de ~4 p.p. por execução, a Fig. 3 é compatível com um efeito pequeno e positivo coberto por ruído. A reprodução do estimador não pareado no A-orig está na §4.
 2. **Semântica do 0.8.** No código original o 0.8 entra três vezes por swap (0.512 por swap honesto). Somado ao esgotamento dos estoques de EPR, isso dá T_p ≈ 60.7 % (vs 88.9 % no A-swap), chegando a 17 % na grade de 96 nós. Com tão pouco sucesso de base, o ataque tem pouco a remover, e T_s cai a ≈ 0 nas grades grandes (figura `replication_levels.png`).
-3. **Acoplamento entre requisições no A-orig.** Swaps falhos consomem estoques compartilhados e afetam também requisições não elegíveis (+0.12 p.p.). No SeQUeNCe, com requisições sequenciais, esse efeito é zero. Ele reapareceria com tráfego concorrente (§6, limitações).
+3. **Requisições não expostas no A-orig.** A versão anterior deste relatório atribuía +0.12 p.p. nas não elegíveis a um acoplamento por estoque compartilhado de EPR. Com a exposição definida pela mecânica do próprio modelo, o efeito nas não expostas é 0.006 p.p. [−0.030, 0.042], ou seja, nulo: os +0.12 p.p. eram erro de classificação (a flag ignorava o atacante como destino e usava outra rota). Não há acoplamento mensurável no A-orig com 100 requisições por execução. Em B-crn e C, com números aleatórios comuns, as não elegíveis são idênticas por construção; em A-swap e B, que não reutilizam a aleatoriedade por requisição, elas **não** são idênticas entre os braços, apenas não mudam em média.
 4. **Esquema aninhado do SeQUeNCe.** Uma falha num swap de nível alto destrói pares produzidos por swaps de nível baixo, que precisam ser refeitos (com nova chance de falha). Por isso T_p no B fica 1.7 p.p. abaixo do A-swap (−4.6 na grade, −4.5 em BA m=1), embora T_s não mude.
-5. **Física NV (C): o sucesso deixa de ser a métrica relevante.** Com BSM determinística, falhas naturais praticamente somem (T_p ≈ 99.8 %), mas apenas ~60 % das entregas têm F(Φ⁺) ≥ 0.5 (36 % na grade; F médio 0.49–0.67 por série). O ataque remove entregas sem alterar a fidelidade das que restam (F médio 0.596 nos dois braços). Na métrica "útil" (entrega com F ≥ 0.5), T_s cai para 0.125 p.p. [0.065, 0.185].
+5. **Física (C, C-v2): o sucesso deixa de ser a métrica relevante.** Com p_swap = 1, falhas naturais praticamente somem (T_p ≈ 99.8 %, igual ao B-crn com p_swap = 1). O ataque remove entregas sem alterar a fidelidade das que restam (F médio 0.596 nos dois braços em C). A qualidade depende do perfil:
+   - **C (perfil v1, `configs/realistic.yaml`)**: ~61 % das entregas úteis (36 % na grade); na métrica útil, T_s = 0.125 p.p. [0.065, 0.185]. A auditoria mostrou que esse perfil decai a coerência 2× rápido demais (convenção e^{−2t/T} do SeQUeNCe), aplica *dephasing* só por relógio, não tem despolarização e trata cada memória como emissor independente (F2–F4). Seus números de **qualidade** ficam como históricos; os de **disponibilidade** (T_p, T_s) não dependem disso.
+   - **C-v2 (`nv_phenom_v2`, canais de Rozpędek et al. 2019, App. B; `docs/physical_parameters_v2.md`)**: 80 % das entregas úteis, F̄ = 0.660; na métrica útil, U_s = 0.158 p.p. O cutoff de 50 ms foi escolhido para manter 2 saltos acima de F = 0,5; com 3 ou mais saltos nenhum cutoff mantém F > 0,5.
+   - Nas duas versões, o dano a entregas **úteis** é menor que o dano a entregas (0.13–0.16 contra 0.34–0.37 p.p.): as requisições expostas atravessam ≥ 1 repetidor e tendem a ser longas, justamente as que a física já empurra para F ≤ 0,5.
+   - "Útil" passou a ser F(Φ⁺) > 0,5 estritamente (com margem numérica de 1e-9; achado M1). Nenhum registro armazenado muda de classe.
 
 ## 3. Custos do ataque (requisições elegíveis, ≈ 1 % do tráfego)
 
@@ -37,8 +66,12 @@ Figuras: `replication_levels.png` (A-orig, A-swap, B-crn, C por série e tamanho
 | B-crn | ataque | 46.4 % | 5.87 | **4.30** | 6.0 | 3.34 | 0.178 ms |
 | C | sem ataque | 100 % | 4.70 | 1.09 | 3465 | 3.09 | 78.5 ms |
 | C | ataque | 71.5 % | 6.10 | **3.56** | 4456 | 3.73 | 86.2 ms |
+| B-crn, p_swap = 1 | sem ataque | 100 % | 4.15 | 0.54 | 4.2 | — | 0.150 ms |
+| B-crn, p_swap = 1 | ataque | 73.6 % | 5.29 | **2.63** | 5.3 | — | 0.181 ms |
+| C-v2 | sem ataque | 90.8 % | 12.12 | 9.15 | 8973 | — | 183.3 ms |
+| C-v2 | ataque | 59.5 % | 12.15 | **10.31** | 9066 | — | 178.7 ms |
 
-Requisições não elegíveis: valores idênticos entre os braços (B-crn, C). O desperdício de recursos descrito no artigo existe e é mensurável (×1.5 no B-crn, ×3.3 no C), mas fica restrito ao tráfego do alvo.
+Requisições não elegíveis: valores idênticos entre os braços nos níveis com números aleatórios comuns (B-crn, B-crn com p_swap = 1, C, C-v2). No C-v2, a interface óptica única serializa a geração e o cutoff descarta pares: mesmo sem ataque, cada requisição exposta gera 12 pares e descarta 9. A latência dos sucessos sob ataque é menor porque os sucessos restantes são um subconjunto selecionado. O desperdício de recursos descrito no artigo existe e é mensurável (×1.5 no B-crn, ×3.3 no C), mas fica restrito ao tráfego do alvo.
 
 ## 4. Estimador não pareado do artigo (A-orig)
 
@@ -99,6 +132,8 @@ Leitura:
 
 ## 4b. Monitoramento, QST e furtividade (Fase 8)
 
+> **Ressalva da auditoria (L1–L4).** Esta avaliação conhece o instante de início do ataque (L1), ressorteia a tomografia sobre os mesmos pares (L2), usa horizontes desiguais para detecção e falso alarme (L3) e usa a taxa honesta verdadeira como referência (L4). Os números abaixo **não** devem ser citados como evidência quantitativa de detecção. A conclusão qualitativa (QST de pares entregues é cega a abort e drop) permanece. A avaliação que os substitui é a do framework de IDS (`docs/ids/`, campanha MVP, §7 abaixo).
+
 Experimento (`scripts/run_monitoring.py`; dados `results/raw/monitoring/`, resumos `results/processed/monitoring_*.csv`):
 - Nível B (SeQUeNCe ideal, P_swap = 0.8) em grade n=24, BA m=3 n=48 e ER p=0.3 n=48, 10 sementes por topologia e 5 variantes (30 execuções por variante).
 - Cada execução tem 300 requisições limpas seguidas de 300 sob ataque (requisições novas, mesma rede e mesmos atacantes).
@@ -146,7 +181,9 @@ Atribuição: quando os detectores por nó disparam sob abort, a precisão é 1.
 - C: 30 s (n=12), 73 s (24), 184 s (36), 428 s (48). Re-tentativas de pareamento do gerenciador de recursos durante dezenas de ms simulados dominam o custo. Isso limitou C a n ≤ 48 e a 3 séries.
 
 ## 6. Limitações desta reprodução
+- **O poder por ponto é baixo**: o efeito mínimo detectável mediano por ponto é 0,28 p.p. (B-crn) e 0,44 (C), contra efeitos de 0,1–0,6. As conclusões usam o agregado e as séries, não pontos isolados.
 - C cobre grade, BA m=3 e ER p=0.3 com n ≤ 48 e 20 sementes. As tendências para n > 48 vêm de A e B.
 - Requisições sequenciais (como no original): sem contenção por memória entre requisições.
 - A geração BK no C é a versão rápida calibrada (validada no Gate 3), e o sucesso de swap continua sendo uma moeda do SeQUeNCe (P = 1 no C).
-- A "elegibilidade" usa a rota de menor número de saltos dos níveis B/C. No A-orig as rotas vêm de `nx.shortest_path` e o atacante também age como 3º nó da tripla (inclusive como destino), o que explica parte do T_s fora das elegíveis no A-orig.
+- A "elegibilidade" usa a rota de menor número de saltos dos níveis B/C. No A-orig as rotas vêm de `nx.shortest_path` e o atacante também age como 3º nó da tripla (inclusive como destino); por isso o efeito condicional do A-orig é calculado com a exposição do próprio modelo (§1, nota ¹).
+- Os 28 arquivos `A_orig/er0.3_n96_s*`, gerados por uma versão anterior do código, foram substituídos (originais preservados em `results/audit/replaced_stale_A_orig/`); só o ponto er0.3 n=96 mudou.
