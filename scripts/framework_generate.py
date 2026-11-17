@@ -208,7 +208,14 @@ def main() -> int:
         if len(idle):   # their attack labels mark an epoch in which nothing malicious happened
             print(f"  warning: {len(idle)} attacked scenario(s) executed no malicious action: "
                   f"{', '.join(idle['scenario_id'].astype(str).tolist()[:20])}")
-    return 1 if counts.get("error") else 0
+    shard_rc = {} if workers == 1 else {k: p.returncode for k, (p, _) in enumerate(procs) if p.returncode}
+    done = set(mine["scenario_id"].astype(str)) if len(mine) else set()
+    missing = [sid for sid in (spec.scenario_id(r) for r, _ in tasks) if sid not in done]
+    if shard_rc:   # e.g. an interpreter crash: the shard's remaining scenarios have no row at all
+        print(f"  error: shard(s) exited abnormally {shard_rc} (see {RUNS_DIR}/shard<k>.out)")
+    if missing:
+        print(f"  error: {len(missing)} scenario(s) without a result (rerun to resume): {', '.join(missing[:20])}")
+    return 1 if counts.get("error") or missing or shard_rc else 0
 
 
 if __name__ == "__main__":
