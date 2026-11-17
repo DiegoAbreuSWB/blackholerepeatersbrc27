@@ -29,14 +29,15 @@ def clean_segments(times: np.ndarray, kind: str, t_on: int, t_off: int, grace: i
 
 
 def _crossings(score: np.ndarray, mask: np.ndarray, taus: np.ndarray) -> np.ndarray:
-    """Number of up-crossings of each tau within the contiguous segment ``mask``."""
-    s = score[mask]
-    if len(s) == 0:
+    """Number of alarms (up-crossings of each tau, computed on the whole series) that fall in ``mask``. A score
+    already above tau when a segment starts (e.g. a CUSUM still high after an episode) is the continuation of an
+    earlier alarm, not a new one; only the very first decision instant of the run counts as a rise when above."""
+    if not mask.any():
         return np.zeros(len(taus))
-    above = s[None, :] > taus[:, None]
-    first = above[:, 0].astype(int)
-    rise = (above[:, 1:] & ~above[:, :-1]).sum(axis=1) if len(s) > 1 else 0
-    return first + rise
+    above = score[None, :] > taus[:, None]
+    rise = above.copy()
+    rise[:, 1:] &= ~above[:, :-1]
+    return rise[:, mask].sum(axis=1)
 
 
 def calibrate(series: list[dict], fa_per_hour: float = 1.0, n_tau: int = 600) -> dict:
@@ -87,6 +88,12 @@ def false_alarms(times, score, tau, kind, t_on, t_off) -> tuple[int, float]:
 
 
 def episode_outcome(times, score, tau, t_on, t_off, t_first_action, grace: int = GRACE_PS) -> dict:
+    """Alarm rules of one episode (docs/benchmark/00_protocol.md §6): alarms are up-crossings. The first alarm in
+    [t_first_action, t_off + grace) is the detection; later alarms in that interval are repeats of the same
+    episode (neither detections nor false alarms). Alarms in [t_on, t_first_action), or anywhere in the episode
+    when no action was executed, are false alarms (``n_pre_action``; their exposure ``pre_action_hours`` adds to
+    the clean time of the false-alarm rate). Alarms after t_off + grace are late alarms, counted as false alarms
+    by :func:`false_alarms`. No alarm: the delay is censored at t_off + grace."""
     al = alarm_times(times, score, tau)
     end = t_off + grace
     in_ep = al[(al >= t_on) & (al < end)]
@@ -94,7 +101,9 @@ def episode_outcome(times, score, tau, t_on, t_off, t_first_action, grace: int =
     pre = in_ep[in_ep < t_first_action] if has_action else in_ep
     det = in_ep[in_ep >= t_first_action] if has_action else np.array([], dtype=np.int64)
     t_det = int(det[0]) if len(det) else None
+    pre_end = min(t_first_action, end) if has_action else end
     return dict(detected=t_det is not None, t_alarm=t_det, n_pre_action=int(len(pre)), alarm_in_episode=len(in_ep) > 0,
+                pre_action_hours=max(pre_end - t_on, 0) / HOUR_PS, n_repeat_alarms=max(int(len(det)) - 1, 0),
                 delay_on_s=(t_det - t_on) / PS if t_det is not None else np.nan,
                 delay_action_s=(t_det - t_first_action) / PS if t_det is not None else np.nan,
                 censor_s=(end - t_on) / PS)

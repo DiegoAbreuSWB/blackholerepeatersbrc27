@@ -45,6 +45,7 @@ def scenario_meta(root: Path, sid: str) -> dict:
                 family=s["topology"]["family"], n_nodes=int(s["topology"]["n"]), profile=profile,
                 p_swap=float(hwp["swap_success_prob"]), condition=tr.condition, kind=tr.kind,
                 intensity=float(s["attack"]["intensity"]), target_share=s["traffic"].get("target_share"),
+                target_dest=s["traffic"].get("target_dest", "uniform"),
                 routing=(s.get("routing") or {}).get("policy", "shortest"), attacker_node=s["attack"].get("attacker_node"),
                 node_uid=tr.node_uid, target_uid=tr.target_uid, t_on=tr.t_on, t_off=tr.t_off,
                 t_first_opportunity=tr.t_first_opportunity, t_first_action=tr.t_first_action, n_actions=tr.n_actions,
@@ -71,10 +72,10 @@ def action_times(root: Path, sid: str) -> np.ndarray:
     return np.sort(ev[(ev.kind == "SWAP") & ev.g0_executed.fillna(False).astype(bool)].t_ps.to_numpy(np.int64))
 
 
-def process(root: Path, sid: str, window_ps: int, step_ps: int) -> tuple[list, list, dict]:
+def process(root: Path, sid: str, window_ps: int, step_ps: int) -> tuple[list, list, dict, list]:
     meta = scenario_meta(root, sid)
     acts = action_times(root, sid)
-    series, feats = [], []
+    series, feats, budget_rows = [], [], []
     for i, b in enumerate(meta["budgets"]):
         obs = D.load_observations(root, sid, D.obs_id(meta["delay_ps"], meta["loss"], b))
         eng = ScenarioEngine(obs, window_ps, step_ps)
@@ -89,19 +90,24 @@ def process(root: Path, sid: str, window_ps: int, step_ps: int) -> tuple[list, l
                      rel_time=f.t / max(obs.t_end, 1))
         feats.append(f)
         meta["t_end"] = int(obs.t_end)
-    return series, feats, meta
+        # sampling cost of the observation policy: application pairs consumed by measurement at this budget
+        budget_rows.append(dict(scenario_id=sid, budget=b, n_requests=len(obs.requests),
+                                n_delivered=int((obs.requests.outcome == "SUCCESS").sum()),
+                                n_measured=len(obs.parities), t_end=int(obs.t_end)))
+    return series, feats, meta, budget_rows
 
 
 def run_shard(root: Path, out: Path, sids: list[str], shard: int, window_ps: int, step_ps: int) -> None:
-    S, F, M = [], [], []
+    S, F, M, B = [], [], [], []
     t0 = time.time()
     for j, sid in enumerate(sids):
-        s, f, m = process(root, sid, window_ps, step_ps)
+        s, f, m, b = process(root, sid, window_ps, step_ps)
         S += s
         F += f
         M.append(m)
+        B += b
         print(f"{time.strftime('%H:%M:%S')} shard {shard} {j + 1}/{len(sids)} {sid} {time.time() - t0:.0f}s", flush=True)
-    for name, parts in (("series", S), ("features", F)):
+    for name, parts in (("series", S), ("features", F), ("budget", [pd.DataFrame(B)])):
         df = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
         tmp = out / name / f"shard{shard}.parquet.tmp"
         tmp.parent.mkdir(parents=True, exist_ok=True)
@@ -137,7 +143,8 @@ def main() -> int:
                     "workers": a.workers})
     procs = []
     for k in range(a.workers):
-        if not a.force and all((out / d / f"shard{k}.parquet").exists() for d in ("series", "features", "meta")):
+        if not a.force and all((out / d / f"shard{k}.parquet").exists()
+                               for d in ("series", "features", "meta", "budget")):
             continue
         log = open(out / f"shard{k}.log", "w", encoding="utf-8")
         procs.append((subprocess.Popen([sys.executable, __file__, str(root), "--out", str(out), "--workers",

@@ -4,7 +4,7 @@ Inputs: one or more output directories of ``bench_series.py`` (series, features,
 Steps:
 1. learned detectors (``--ml``): per (view, model, G3 budget, physics profile) fit on the ``--train-split`` windows,
    choose hyper-parameters by validation average precision, score every scenario; plus a metadata-only control;
-2. thresholds: per (method, budget, profile), the smallest tau with at most ``--fa-per-hour`` false alarms per clean
+2. thresholds: per (method, budget, calibration profile), the smallest tau with at most ``--fa-per-hour`` false alarms per clean
    hour on the ``--calib-split`` scenarios;
 3. evaluation on the ``--test-split`` scenarios (and every scenario of ``--ood`` roots, with thresholds calibrated
    in distribution): false alarms, episode detection (pre-action rule, censoring), delays (s, requests, measured
@@ -55,7 +55,7 @@ def load_series_dir(d: Path) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
 
 def add_meta_features(f: pd.DataFrame, m: pd.DataFrame) -> pd.DataFrame:
     mm = m.set_index("scenario_id")
-    f = f.join(mm[["family", "profile", "p_swap", "target_share"]], on="scenario_id")
+    f = f.join(mm[["family", "profile", "cal_profile", "p_swap", "target_share"]], on="scenario_id")
     f["is_grid"] = (f.family == "grid").astype(float)
     f["is_ba"] = (f.family == "ba").astype(float)
     f["is_r1r2"] = (f.family == "r1r2").astype(float)
@@ -71,7 +71,7 @@ def learned_series(f: pd.DataFrame, m: pd.DataFrame, train: str, val: str, log) 
     f = f.assign(split=f.scenario_id.map(split))
     out, rec = [], []
     budgets = sorted(f.budget.unique())
-    for prof, fp in f.groupby("profile"):
+    for prof, fp in f.groupby("cal_profile"):
         for view in ML_VIEWS + ("meta",):
             quantum = view in ("quantum", "joint", "joint_full")
             for b in (budgets if quantum else [budgets[0]]):
@@ -106,20 +106,26 @@ def as_series(df: pd.DataFrame, meta_row) -> dict:
                 t_on=int(meta_row.t_on), t_off=int(meta_row.t_off))
 
 
-def calibrate_all(S: pd.DataFrame, m: pd.DataFrame, split: str, fa: float) -> pd.DataFrame:
+def calibrate_all(S: pd.DataFrame, m: pd.DataFrame, fixed_splits, ml_splits, fa: float) -> pd.DataFrame:
+    """Thresholds for ``fa`` false alarms per clean hour. Fixed (non-learned) detectors have no fitted parameter, so
+    they are calibrated on the clean time of every non-test split (``fixed_splits``); learned detectors only on the
+    split that did not fit them (``ml_splits``)."""
     mm = m.set_index("scenario_id")
-    cal = S[S.scenario_id.map(mm.split) == split]
+    sp = S.scenario_id.map(mm.split)
+    is_ml = S.method.str.startswith("ml_")
+    cal = S[(~is_ml & sp.isin(list(fixed_splits))) | (is_ml & sp.isin(list(ml_splits)))]
     rows = []
-    for (meth, b, prof), g in cal.groupby(["method", "budget", cal.scenario_id.map(mm.profile).rename("profile")]):
+    for (meth, b, prof), g in cal.groupby(["method", "budget",
+                                           cal.scenario_id.map(mm.cal_profile).rename("cal_profile")]):
         ser = [as_series(d.sort_values("t"), mm.loc[sid]) for sid, d in g.groupby("scenario_id")]
         c = E.calibrate(ser, fa)
-        rows.append(dict(method=meth, budget=b, profile=prof, **c, n_scen=len(ser)))
+        rows.append(dict(method=meth, budget=b, cal_profile=prof, **c, n_scen=len(ser)))
     return pd.DataFrame(rows)
 
 
 def evaluate_test(S, m, thr, roots: dict, test_ids: set, log) -> pd.DataFrame:
     mm = m.set_index("scenario_id")
-    th = thr.set_index(["method", "budget", "profile"]).tau
+    th = thr.set_index(["method", "budget", "cal_profile"]).tau
     rows = []
     sub = S[S.scenario_id.isin(test_ids)]
     for sid, gs in sub.groupby("scenario_id"):
@@ -131,7 +137,7 @@ def evaluate_test(S, m, thr, roots: dict, test_ids: set, log) -> pd.DataFrame:
             engines[b] = None
         for (meth, b), g in gs.groupby(["method", "budget"]):
             g = g.sort_values("t")
-            tau = th.get((meth, b, mr.profile), np.nan)
+            tau = th.get((meth, b, mr.cal_profile), np.nan)
             if not np.isfinite(tau):
                 continue
             times, score = g.t.to_numpy(np.int64), g.score.to_numpy(float)
@@ -193,7 +199,9 @@ def main() -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--ml", action="store_true")
     ap.add_argument("--train-split", default="train")
-    ap.add_argument("--calib-split", default="val")
+    ap.add_argument("--calib-split", default="val", help="split of the learned detectors' thresholds")
+    ap.add_argument("--fixed-calib-splits", default="train,val",
+                    help="splits whose clean time calibrates the non-learned detectors (comma separated)")
     ap.add_argument("--test-split", default="test")
     ap.add_argument("--fa-per-hour", type=float, default=1.0)
     ap.add_argument("--window-s", type=float, default=60.0)
@@ -222,6 +230,9 @@ def main() -> int:
         Fs.append(f)
         Ms.append(m)
     S, F, M = pd.concat(Ss, ignore_index=True), pd.concat(Fs, ignore_index=True), pd.concat(Ms, ignore_index=True)
+    # calibration groups: the R1/R2 identifiability case (own topology and demand) is calibrated on its own clean
+    # time; every other family (and the OOD topology, which only borrows thresholds) on the main families
+    M["cal_profile"] = np.where(M.family.eq("r1r2"), "r1r2", "main") + ":" + M.profile.astype(str)
     log(f"{M.scenario_id.nunique()} scenarios; splits {M.split.value_counts().to_dict()}; ood {len(ood_ids)}")
     if a.ml:
         F = add_meta_features(F, M)
@@ -234,7 +245,11 @@ def main() -> int:
             mls = pd.concat([mls, mls_ood], ignore_index=True)
         S = pd.concat([S, mls], ignore_index=True)
     ind_M = M[~M.scenario_id.isin(ood_ids)]
-    thr = calibrate_all(S[S.scenario_id.isin(set(ind_M.scenario_id))], ind_M, a.calib_split, a.fa_per_hour)
+    fixed = sorted(set(a.fixed_calib_splits.split(",")) | {a.calib_split})
+    if a.test_split in fixed:
+        raise SystemExit("the test split cannot be used for calibration")
+    log(f"calibration: fixed detectors on splits {fixed}; learned detectors on [{a.calib_split}]")
+    thr = calibrate_all(S[S.scenario_id.isin(set(ind_M.scenario_id))], ind_M, fixed, [a.calib_split], a.fa_per_hour)
     thr.to_csv(out / "thresholds.csv", index=False)
     log(f"thresholds: {len(thr)}")
     test_ids = set(ind_M[ind_M.split == a.test_split].scenario_id) | ood_ids
@@ -253,8 +268,8 @@ def learned_series_ood(F, M, ind, ood_ids, train, val, log):
     ind = ind.assign(split=ind.scenario_id.map(split))
     ood = F[F.scenario_id.isin(ood_ids)]
     out = []
-    for prof, fp in ood.groupby("profile"):
-        ip = ind[ind.profile == prof]
+    for prof, fp in ood.groupby("cal_profile"):
+        ip = ind[ind.cal_profile == prof]
         for view in ML_VIEWS:
             quantum = view in ("quantum", "joint", "joint_full")
             for b in (sorted(fp.budget.unique()) if quantum else [sorted(fp.budget.unique())[0]]):

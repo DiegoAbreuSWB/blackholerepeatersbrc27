@@ -36,6 +36,13 @@ LOC_METHOD_NAMES = ("glr_quantum", "glr_endpoint", "glr_ctrl", "glr_joint", "glr
                     "cusum_node_src")
 
 
+def arm_label(df: pd.DataFrame) -> pd.Series:
+    """Exposure arm of each row: target share | target destinations | attack intensity."""
+    share = df.target_share.astype(float).map(lambda x: "uniform" if not np.isfinite(x) else f"{x:.3f}")
+    dest = df.target_dest.fillna("uniform") if "target_dest" in df else pd.Series("uniform", index=df.index)
+    return share + "|" + dest.astype(str) + "|q" + df.intensity.astype(float).map(lambda q: f"{q:g}")
+
+
 def view_of(m: str) -> str:
     if m.startswith("ml_"):
         return m.split("_", 2)[2]
@@ -64,37 +71,88 @@ def write(df: pd.DataFrame, out: Path, name: str, title: str, note: str = "") ->
     (out / f"{name}.md").write_text(f"# {title}\n\n{note}\n\n{md_table(df)}\n", encoding="utf-8")
 
 
-def detection_table(R: pd.DataFrame) -> pd.DataFrame:
+GROUP = ["exp", "profile"]          # experiment (main | r1r2 | ood) and physics profile
+ARM = ["exposure"]                  # exposure arm: target share | target destinations | intensity
+
+
+def boot_rate(df: pd.DataFrame, col: str, group: str = "seed", n: int = BOOT, seed: int = 12345):
+    """Rate of a 0/1 column with a percentile 95 % interval from resampling whole seed groups (the condition twins
+    of a seed stay together, so pairing is preserved). Vectorised: per-group sums and counts."""
+    if not len(df):
+        return np.nan, np.nan, np.nan
+    g = df.groupby(group)[col].agg(["sum", "count"])
+    k, m = g["sum"].to_numpy(float), g["count"].to_numpy(float)
+    est = k.sum() / m.sum()
+    if len(g) < 2:
+        return est, np.nan, np.nan
+    idx = np.random.default_rng(seed).integers(0, len(g), size=(n, len(g)))
+    vals = k[idx].sum(axis=1) / np.maximum(m[idx].sum(axis=1), 1e-12)
+    lo, hi = np.percentile(vals, [2.5, 97.5])
+    return float(est), float(lo), float(hi)
+
+
+def censored_median(d: np.ndarray) -> float:
+    """Median delay with undetected episodes as +inf (inf when fewer than half are detected)."""
+    if not len(d):
+        return np.nan
+    return float(np.median(np.where(np.isfinite(d), d, np.inf)))
+
+
+def fa_table(R: pd.DataFrame) -> pd.DataFrame:
+    """False alarms per clean hour (pre-action alarms included) per experiment, profile, method and budget, pooled
+    over arms (the calibration target) and per exposure arm."""
     rows = []
-    ep = R[R.kind != "none"]
-    for (prof, meth, b), g in R.groupby(["profile", "method", "budget"]):
-        fa_h = (g.n_fa.sum() + g.n_pre_action.fillna(0).sum()) / max(g.clean_hours.sum(), 1e-9)
-        none = g[g.kind == "none"]
-        p_fa = float((none.n_fa > 0).mean()) if len(none) else np.nan
-        for cond, ge in ep[(ep.profile == prof) & (ep.method == meth) & (ep.budget == b)].groupby("condition"):
-            act = ge[ge.n_actions > 0]
-            d_all = ci(ge, "seed", lambda d: float(d.detected.fillna(False).astype(bool).mean()))
-            d_act = ci(act, "seed", lambda d: float(d.detected.fillna(False).astype(bool).mean())) if len(act) else (np.nan,) * 3
-            det = ge[ge.detected.fillna(False).astype(bool)]
-            rows.append(dict(profile=prof, method=meth, view=view_of(meth), family=family_of(meth), budget=b,
-                             condition=cond, n_episodes=len(ge), n_with_action=len(act),
-                             det_all=d_all[0], det_all_ci=fmt_ci(*d_all), det_action=d_act[0], det_action_ci=fmt_ci(*d_act),
-                             fa_per_clean_hour=fa_h, p_fa_clean_scenario=p_fa,
-                             median_delay_action_s=float(det.delay_action_s.median()) if len(det) else np.nan,
-                             median_measured_pairs=float(det.cost_measured_pairs.median()) if "cost_measured_pairs" in det and len(det) else np.nan,
-                             median_requests=float(det.cost_requests.median()) if "cost_requests" in det and len(det) else np.nan))
+    for keys, g in R.groupby(GROUP + ["method", "budget"]):
+        base = dict(zip(GROUP + ["method", "budget"], keys))
+        for arm, ga in [("all", g)] + list(g.groupby("exposure")):
+            # clean segments plus the pre-action part of each episode (its alarms are false alarms too)
+            hours = ga.clean_hours.sum() + (ga.pre_action_hours.fillna(0).sum() if "pre_action_hours" in ga else 0.0)
+            n_fa = ga.n_fa.sum() + ga.n_pre_action.fillna(0).sum()
+            none = ga[ga.kind == "none"]
+            rows.append(dict(base, exposure=arm, clean_hours=hours, n_false_alarms=int(n_fa),
+                             fa_per_clean_hour=n_fa / max(hours, 1e-9),
+                             p_fa_clean_scenario=float((none.n_fa > 0).mean()) if len(none) else np.nan))
+    return pd.DataFrame(rows)
+
+
+def detection_table(R: pd.DataFrame, FA: pd.DataFrame) -> pd.DataFrame:
+    rows = []
+    fa = FA.set_index(GROUP + ["method", "budget", "exposure"]).fa_per_clean_hour
+    ep = R[R.kind != "none"].copy()
+    ep["det"] = ep.detected.fillna(False).astype(bool).astype(float)
+    for keys, ge in ep.groupby(GROUP + ["method", "budget"] + ARM + ["condition"]):
+        k = dict(zip(GROUP + ["method", "budget"] + ARM + ["condition"], keys))
+        act = ge[ge.n_actions > 0]
+        d_all, d_act = boot_rate(ge, "det"), boot_rate(act, "det")
+        det = ge[ge.det > 0]
+        delays = act.delay_action_s.to_numpy(float)
+        rows.append(dict(k, view=view_of(k["method"]), family=family_of(k["method"]), n_episodes=len(ge),
+                         n_with_action=len(act), det_all=d_all[0], det_all_ci=fmt_ci(*d_all),
+                         det_action=d_act[0], det_action_ci=fmt_ci(*d_act),
+                         fa_per_clean_hour=fa.get((k["exp"], k["profile"], k["method"], k["budget"], "all"), np.nan),
+                         fa_per_clean_hour_arm=fa.get((k["exp"], k["profile"], k["method"], k["budget"],
+                                                       k["exposure"]), np.nan),
+                         median_delay_action_cens_s=censored_median(delays),
+                         median_delay_action_det_s=float(det.delay_action_s.median()) if len(det) else np.nan,
+                         median_measured_pairs_det=float(det.cost_measured_pairs.median())
+                         if "cost_measured_pairs" in det and len(det) else np.nan,
+                         median_requests_det=float(det.cost_requests.median()) if "cost_requests" in det and len(det)
+                         else np.nan))
     return pd.DataFrame(rows)
 
 
 def delay_curve(R: pd.DataFrame, horizons=(15, 30, 60, 120, 240)) -> pd.DataFrame:
-    """Cumulative probability of detection by delay since the first action (censored episodes stay in the
-    denominator; only episodes with >= 1 action)."""
+    """Cumulative probability of detection by delay since the first action and since the onset (censored episodes
+    stay in the denominator; only episodes with >= 1 action); pre-action alarm share by a fixed rule."""
     rows = []
     ep = R[(R.kind == "attack") & (R.n_actions > 0)]
-    for (prof, meth, b, cond), g in ep.groupby(["profile", "method", "budget", "condition"]):
+    for keys, g in ep.groupby(GROUP + ["method", "budget"] + ARM + ["condition"]):
         d = g.delay_action_s.to_numpy(float)
-        row = dict(profile=prof, method=meth, budget=b, condition=cond, n=len(g),
-                   never_detected=float(np.mean(~np.isfinite(d))))
+        d_on = g.delay_on_s.to_numpy(float)
+        row = dict(zip(GROUP + ["method", "budget"] + ARM + ["condition"], keys), n=len(g),
+                   never_detected=float(np.mean(~np.isfinite(d))),
+                   share_with_pre_action_alarm=float((g.n_pre_action.fillna(0) > 0).mean()),
+                   median_delay_action_cens_s=censored_median(d), median_delay_onset_cens_s=censored_median(d_on))
         for h in horizons:
             row[f"P(delay<={h}s)"] = float(np.mean(np.isfinite(d) & (d <= h)))
         rows.append(row)
@@ -102,17 +160,57 @@ def delay_curve(R: pd.DataFrame, horizons=(15, 30, 60, 120, 240)) -> pd.DataFram
 
 
 def attack_vs_benign(R: pd.DataFrame) -> pd.DataFrame:
+    """Alarm rate in attack vs magnitude-matched benign episodes (with >= 1 action) and, among detected ones, the
+    share attributed as selective (GLR selective - non-selective >= chi2_1(0.95)) at the alarm and after 120 s."""
     rows = []
     ep = R[R.kind != "none"]
-    for (prof, meth, b), g in ep.groupby(["profile", "method", "budget"]):
-        row = dict(profile=prof, method=meth, budget=b)
+    for keys, g in ep.groupby(GROUP + ["method", "budget"] + ARM):
+        row = dict(zip(GROUP + ["method", "budget"] + ARM, keys))
         for kind in ("attack", "benign"):
             gk = g[(g.kind == kind) & (g.n_actions > 0)]
+            row[f"n_{kind}"] = len(gk)
             row[f"alarm_rate_{kind}"] = float(gk.alarm_in_episode.fillna(False).astype(bool).mean()) if len(gk) else np.nan
-            if "att_alarm_sel" in gk:
-                det = gk[gk.detected.fillna(False).astype(bool)]
-                row[f"selective_attrib_{kind}"] = float((det.att_alarm_sel.fillna(0) >= SEL).mean()) if len(det) else np.nan
+            det = gk[gk.detected.fillna(False).astype(bool)]
+            for tag in ("alarm", "acc120"):
+                c = f"att_{tag}_sel"
+                if c in det:
+                    row[f"selective_{tag}_{kind}"] = float((det[c].fillna(0) >= SEL).mean()) if len(det) else np.nan
         rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def cost_table(R: pd.DataFrame) -> pd.DataFrame:
+    """Direct cost of the evidence up to the alarm (detected attack episodes with action): requests issued,
+    application pairs consumed by measurement, elementary pairs generated / wasted and aggregated BK attempts,
+    from the onset and from the first action. Medians and the share detected (the cost is conditional on it)."""
+    rows = []
+    ep = R[(R.kind == "attack") & (R.n_actions > 0)]
+    cols = ["requests", "measured_pairs", "eg_pairs", "wasted_pairs", "bk_attempts"]
+    for keys, g in ep.groupby(GROUP + ["method", "budget"] + ARM + ["condition"]):
+        det = g[g.detected.fillna(False).astype(bool)]
+        row = dict(zip(GROUP + ["method", "budget"] + ARM + ["condition"], keys), n=len(g), n_detected=len(det))
+        for c in cols:
+            for pre in ("cost", "costact"):
+                col = f"{pre}_{c}"
+                row[f"med_{col}"] = float(det[col].median()) if col in det and len(det) else np.nan
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def sampling_cost(series_dirs, meta: pd.DataFrame) -> pd.DataFrame:
+    """Steady cost of the observation policy per budget: delivered and measured (consumed) application pairs per
+    hour of operation, from every scenario (not only detected ones)."""
+    parts = [pd.read_parquet(Path(d) / "budget") for d in series_dirs if (Path(d) / "budget").exists()]
+    if not parts:
+        return pd.DataFrame()
+    B = pd.concat(parts, ignore_index=True).merge(meta[["scenario_id", "exp", "profile", "exposure"]],
+                                                  on="scenario_id", how="inner")
+    rows = []
+    for keys, g in B.groupby(["exp", "profile", "budget"]):
+        hours = g.t_end.sum() / 1e12 / 3600
+        rows.append(dict(zip(["exp", "profile", "budget"], keys), n_scenarios=len(g), hours=hours,
+                         delivered_per_hour=g.n_delivered.sum() / hours, measured_per_hour=g.n_measured.sum() / hours,
+                         measured_fraction=g.n_measured.sum() / max(g.n_delivered.sum(), 1)))
     return pd.DataFrame(rows)
 
 
@@ -153,9 +251,10 @@ def _loc_metrics(g: pd.DataFrame, tag: str, other: pd.Series | None = None) -> d
 def localization_table(R: pd.DataFrame) -> pd.DataFrame:
     rows = []
     ep = R[(R.kind != "none") & (R.n_actions > 0) & R.method.isin(LOC_METHOD_NAMES)]
-    for (prof, meth, b, cond), g in ep.groupby(["profile", "method", "budget", "condition"]):
+    for keys, g in ep.groupby(GROUP + ["method", "budget"] + ARM + ["condition"]):
         for tag in LOC_POINTS:
-            rows.append(dict(profile=prof, method=meth, budget=b, condition=cond, point=tag, **_loc_metrics(g, tag)))
+            rows.append(dict(zip(GROUP + ["method", "budget"] + ARM + ["condition"], keys), point=tag,
+                             **_loc_metrics(g, tag)))
     return pd.DataFrame(rows)
 
 
@@ -180,21 +279,23 @@ def window_auc(series_dirs, meta: pd.DataFrame, methods=None) -> pd.DataFrame:
         lab = F.groupby(["scenario_id", "t"]).label_exec.max().rename("y").reset_index()
         S = S.merge(lab, on=["scenario_id", "t"], how="inner")
         S["profile"] = S.scenario_id.map(test.profile)
-        for (prof, meth, b), g in S.groupby(["profile", "method", "budget"]):
+        S["exp"] = S.scenario_id.map(test.exp)
+        for (ex, prof, meth, b), g in S.groupby(["exp", "profile", "method", "budget"]):
             if methods and meth not in methods:
                 continue
             y = g.y.to_numpy()
             if y.sum() == 0 or y.sum() == len(y):
                 continue
-            rows.append(dict(profile=prof, method=meth, budget=b, n_windows=len(y), prevalence=float(y.mean()),
+            rows.append(dict(exp=ex, profile=prof, method=meth, budget=b, n_windows=len(y), prevalence=float(y.mean()),
                              pr_auc=float(average_precision_score(y, g.score)), roc_auc=float(roc_auc_score(y, g.score))))
     return pd.DataFrame(rows)
 
 
-def fig_detection(T1: pd.DataFrame, out: Path, budget_q: float) -> None:
+def fig_detection(T1: pd.DataFrame, out: Path, budget_q: float, arm: str) -> None:
     keep = ["cusum_src", "glr_endpoint", "cusum_node_src", "glr_ctrl", "parity_cusum_src", "glr_quantum", "glr_joint",
             "glr_joint_full", "ml_lr_joint_full", "ml_tree_joint_full"]
-    t = T1[T1.method.isin(keep) & ((T1.budget == -1) | (T1.budget == budget_q))]
+    t = T1[T1.method.isin(keep) & ((T1.budget == -1) | (T1.budget == budget_q)) & (T1.exp == "main")
+           & (T1.exposure == arm)]
     conds = [c for c in ("abort", "operation_success", "benign_avail", "benign_integ") if c in t.condition.unique()]
     profs = sorted(t.profile.unique())
     fig, axes = plt.subplots(len(profs), len(conds), figsize=(3.2 * len(conds), 2.6 * len(profs)), squeeze=False,
@@ -209,15 +310,17 @@ def fig_detection(T1: pd.DataFrame, out: Path, budget_q: float) -> None:
             ax.set_xlim(0, 1)
             ax.set_title(f"{p} / {c}", fontsize=8)
             ax.tick_params(axis="x", labelsize=7)
-    fig.suptitle(f"Episode detection (episodes with action), FA budget 1/clean hour; G3 budget {budget_q}", fontsize=9)
+    fig.suptitle(f"Episode detection (episodes with action), FA budget 1/clean hour; G3 budget {budget_q}; {arm}",
+                 fontsize=9)
     fig.tight_layout()
     fig.savefig(out / "F1_detection.png", dpi=150)
     plt.close(fig)
 
 
-def fig_budget(T1: pd.DataFrame, out: Path) -> None:
+def fig_budget(T1: pd.DataFrame, out: Path, arm: str) -> None:
     meths = ["parity_cusum_src", "glr_quantum", "glr_joint", "glr_joint_full"]
-    t = T1[T1.method.isin(meths) & (T1.condition == "operation_success") & (T1.budget >= 0)]
+    t = T1[T1.method.isin(meths) & (T1.condition == "operation_success") & (T1.budget >= 0) & (T1.exp == "main")
+           & (T1.exposure == arm)]
     if not len(t):
         return
     profs = sorted(t.profile.unique())
@@ -238,9 +341,10 @@ def fig_budget(T1: pd.DataFrame, out: Path) -> None:
     plt.close(fig)
 
 
-def fig_delay(R: pd.DataFrame, out: Path, budget_q: float) -> None:
+def fig_delay(R: pd.DataFrame, out: Path, budget_q: float, arm: str) -> None:
     meths = ["cusum_node_src", "glr_ctrl", "glr_endpoint", "glr_quantum", "glr_joint_full"]
-    ep = R[(R.kind == "attack") & (R.n_actions > 0) & R.method.isin(meths) & ((R.budget == -1) | (R.budget == budget_q))]
+    ep = R[(R.kind == "attack") & (R.n_actions > 0) & R.method.isin(meths) & ((R.budget == -1) | (R.budget == budget_q))
+           & (R.exp == "main") & (R.exposure == arm)]
     conds = [c for c in ("abort", "operation_success") if c in ep.condition.unique()]
     if not conds:
         return
@@ -297,25 +401,42 @@ def main() -> int:
     R = pd.read_parquet(Path(a.eval) / "scenario_results.parquet")
     meta = pd.read_csv(Path(a.eval) / "meta.csv")
     R["detected"] = R.detected.astype("boolean")
-    ind, ood = R[~R.ood], R[R.ood]
-    T1 = detection_table(ind)
-    write(T1, out, "T1_detection", "Detection and false alarms (test split, in distribution)",
-          "det_action: episodes with >= 1 executed action; det_all: every episode (operational). FA per clean hour "
-          "includes pre-action alarms. 95 % CI: bootstrap over seed groups.")
-    write(delay_curve(ind), out, "T2_delay", "Cumulative detection by delay since the first action (censored kept)")
-    write(attack_vs_benign(ind), out, "T3_attack_vs_benign", "Alarms in attack vs magnitude-matched benign episodes")
-    T4 = localization_table(ind)
-    write(T4, out, "T4_localization", "Localization at the end of the episode (end to end) and at the alarm")
-    T5 = r1r2_table(ind)
+    for df in (R, meta):
+        df["exposure"] = arm_label(df)
+    R["exp"] = np.where(R.ood, "ood", np.where(R.family.eq("r1r2"), "r1r2", "main"))
+    ood_ids = set(R.loc[R.ood, "scenario_id"])
+    meta["exp"] = np.where(meta.scenario_id.isin(ood_ids), "ood", np.where(meta.family.eq("r1r2"), "r1r2", "main"))
+    FA = fa_table(R)
+    write(FA, out, "T0_false_alarms", "False alarms per clean hour on the test split (target: 1 per clean hour)",
+          "Pre-action alarms count as false alarms. 'all' pools the exposure arms of a profile.")
+    T1 = detection_table(R, FA)
+    write(T1, out, "T1_detection", "Episode detection (test split)",
+          "det_action: episodes with >= 1 executed action; det_all: every episode (operational denominator). "
+          "95 % CI: percentile bootstrap over seeds (condition twins resampled together). Delay medians: 'cens' "
+          "counts undetected episodes as +inf; 'det' is among detected only (not an estimate of the delay).")
+    write(delay_curve(R), out, "T2_delay", "Cumulative detection by delay since the first action (censored kept)")
+    write(attack_vs_benign(R), out, "T3_attack_vs_benign", "Alarms in attack vs magnitude-matched benign episodes")
+    T4 = localization_table(R)
+    write(T4, out, "T4_localization", "Localization at the alarm, accumulated after it, and oracle upper bound",
+          "e2e: denominator = every episode with action (no alarm = failure); cond: among localized episodes. "
+          "oracle: evidence accumulated from the true onset (uses the ground truth; upper bound only).")
+    T5 = r1r2_table(R[R.exp == "r1r2"])
     write(T5, out, "T5_r1r2", "Controlled ambiguity case: R1/R2 with shortest vs diverse routing")
     write(T1[(T1.budget >= 0)], out, "T6_budget", "Detection vs G3 measurement budget (quantum and joint views)")
     if a.series:
         write(window_auc(a.series, meta), out, "T7_window_auc", "Window-level PR-AUC (with prevalence) and ROC-AUC")
-    if len(ood):
-        write(detection_table(ood), out, "T8_ood", "Out-of-distribution topology (thresholds from in distribution)")
-    fig_detection(T1, out, a.budget)
-    fig_delay(ind, out, a.budget)
-    fig_budget(T1, out)
+        write(sampling_cost(a.series, meta), out, "T10_sampling_cost",
+              "Steady cost of the measurement policy: application pairs consumed per hour")
+    write(cost_table(R), out, "T9_cost_to_alarm", "Direct cost of the evidence until the alarm (detected episodes)")
+    arms = sorted(R[R.exp == "main"].exposure.unique())
+    for arm in arms:
+        tag = arm.replace("|", "_").replace("/", "-")
+        fig_detection(T1, out, a.budget, arm)
+        (out / "F1_detection.png").replace(out / f"F1_detection_{tag}.png") if (out / "F1_detection.png").exists() else None
+        fig_delay(R, out, a.budget, arm)
+        (out / "F2_delay.png").replace(out / f"F2_delay_{tag}.png") if (out / "F2_delay.png").exists() else None
+        fig_budget(T1, out, arm)
+        (out / "F3_budget.png").replace(out / f"F3_budget_{tag}.png") if (out / "F3_budget.png").exists() else None
     fig_r1r2(T5, out)
     keep = [c for c in R.columns if not c.startswith("costact_")]
     R[keep].to_parquet(out / "predictions_test.parquet", index=False)
