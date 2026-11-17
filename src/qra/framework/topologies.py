@@ -81,6 +81,21 @@ def diverse_routes(graph, pairs: list, frac: float, max_stretch: int, rng: np.ra
     return routes
 
 
+def destinations_via(graph, source, node) -> tuple:
+    """Destinations d whose hop-count route (``qra.routing.hops.HopRouting``) from ``source`` has ``node`` as an
+    interior node (sorted)."""
+    from ..routing.hops import HopRouting
+    routing = HopRouting(graph)
+    out = []
+    for d in sorted(graph.nodes()):
+        if d == source:
+            continue
+        r = routing.route(source, d)
+        if r and node in r[1:-1]:
+            out.append(d)
+    return tuple(out)
+
+
 def interior_nodes(route) -> list:
     return list(route[1:-1]) if route is not None and len(route) > 2 else []
 

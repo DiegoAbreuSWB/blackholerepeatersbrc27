@@ -93,3 +93,47 @@ def test_unknown_benign_kind_is_refused(hw):
     with pytest.raises(ValueError):
         run_sequence(RunSpec(nx.path_graph(3), hw, [(0, 2)], seed=1,
                              benign_faults=[dict(node=1, kind="melt", prob=0.5, t_on_ps=0, t_off_ps=1)], **BASE))
+
+
+# ---------------------------------------------------------------------------------------------
+# Exposure design of the benchmark campaigns (configs/benchmark)
+# ---------------------------------------------------------------------------------------------
+def _pilot_variants(**traffic):
+    import copy
+    from qra.framework import spec
+    s = copy.deepcopy(spec.load_spec("configs/benchmark/pilot_main.yaml"))
+    s["traffic"].update(traffic)
+    s["seeds"] = [1000]
+    s["hardware"] = [{"profile": "configs/ideal.yaml", "overrides": {"swap_success_prob": 0.8}}]
+    return spec.expand_campaign(s)
+
+
+@pytest.mark.parametrize("target_dest", ["uniform", "via_attacker"])
+def test_condition_twins_share_traffic_and_placement(target_dest):
+    from qra.framework import runner
+    res = _pilot_variants(target_share=1 / 3, target_dest=target_dest)
+    by = {}
+    for r in res:
+        key = (r["topology"]["family"], r["seed"])
+        setup = runner.build_run(r)
+        by.setdefault(key, []).append((r["attack"]["condition"], setup))
+    for key, twins in by.items():
+        ref = twins[0][1]
+        assert len(twins) == 5, key
+        for cond, st in twins[1:]:
+            assert st["pairs"] == ref["pairs"], (key, cond)
+            assert list(st["issue_times"]) == list(ref["issue_times"]), (key, cond)
+            assert st["attackers"] == ref["attackers"] and st["targets"] == ref["targets"], (key, cond)
+
+
+def test_via_attacker_destinations_route_every_target_request_through_the_attacker():
+    from qra.framework import runner, topologies
+    for r in _pilot_variants(target_share=1 / 3, target_dest="via_attacker"):
+        if r["attack"]["condition"] != "abort":
+            continue
+        st = runner.build_run(r)
+        a = st["attackers"][0]
+        tgt = st["targets"][a]
+        own = [route for (s, _d), route in zip(st["pairs"], st["routes"]) if s == tgt]
+        assert len(own) > 0.2 * len(st["pairs"])
+        assert all(a in topologies.interior_nodes(route) for route in own)

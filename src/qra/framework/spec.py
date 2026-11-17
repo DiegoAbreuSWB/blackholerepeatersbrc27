@@ -109,6 +109,9 @@ SPEC_SCHEMA: dict = {
                 "pair_distribution": _factor({"enum": ["uniform", "hot_target"]}),
                 # hot_target: the (first) attacker's target issues this fraction of the requests (exposure)
                 "target_share": _factor(_FRAC),
+                # destinations of the target's requests: uniform over the other nodes (default) or only those whose
+                # hop-count route from the target has the (first) attacker as interior node (maximal exposure)
+                "target_dest": _factor({"enum": ["uniform", "via_attacker"]}),
             },
         },
         "attack": {
@@ -172,7 +175,7 @@ SPEC_SCHEMA: dict = {
 # expansion order (outermost first); seeds are always innermost
 _FIELD_FACTORS = (
     ("traffic", "model"), ("traffic", "n_requests"), ("traffic", "rate_per_s"), ("traffic", "window_ps"),
-    ("traffic", "pair_distribution"), ("traffic", "target_share"),
+    ("traffic", "pair_distribution"), ("traffic", "target_share"), ("traffic", "target_dest"),
     ("attack", "condition"), ("attack", "n_attackers"), ("attack", "placement"), ("attack", "target_mode"),
     ("attack", "intensity"), ("attack", "control_delay_ps"),
     ("attack", "schedule", "onset_frac"), ("attack", "schedule", "duration_frac"),
@@ -221,6 +224,8 @@ def _semantic_errors(resolved: dict) -> list[str]:
     tr = resolved["traffic"]
     if tr["pair_distribution"] == "hot_target" and "target_share" not in tr:
         errs.append("traffic: pair_distribution hot_target needs target_share")
+    if tr.get("target_dest", "uniform") != "uniform" and tr["pair_distribution"] != "hot_target":
+        errs.append("traffic: target_dest via_attacker needs pair_distribution hot_target")
     if att["placement"] == "fixed":
         if "attacker_node" not in att or "target_node" not in att:
             errs.append("attack: placement fixed needs attacker_node and target_node")

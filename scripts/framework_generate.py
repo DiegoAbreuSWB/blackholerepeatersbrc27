@@ -36,7 +36,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 import pandas as pd  # noqa: E402
 
-from qra.framework import builder, runner, spec  # noqa: E402
+from qra.framework import attacks, builder, runner, spec  # noqa: E402
 from qra.metrics.provenance import campaign_manifest_path, write_manifest  # noqa: E402
 
 RUNS_DIR = "_runs"
@@ -200,7 +200,8 @@ def main() -> int:
     for _, row in mine[mine["status"].isin(["error", "censored"])].iterrows() if len(mine) else []:
         print(f"  {row['scenario_id']} {row['status']}: {str(row.get('reason'))[-300:]}")
     if len(mine) and "n_attack_executed" in mine.columns:
-        idle = mine[(mine["condition"] != "none") & mine["status"].isin(["ok", "cached"])
+        malicious = ~mine["condition"].isin(["none", *attacks.BENIGN_CONDITIONS])     # benign faults never attack
+        idle = mine[malicious & mine["status"].isin(["ok", "cached"])
                     & mine["n_attack_executed"].fillna(-1).eq(0)]
         if len(idle):   # their attack labels mark an epoch in which nothing malicious happened
             print(f"  warning: {len(idle)} attacked scenario(s) executed no malicious action: "

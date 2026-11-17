@@ -191,6 +191,13 @@ def build_run(resolved: dict) -> dict:
     issue_times = traffic.issue_times(tr, rng_tr, t0_ps=ISSUE_T0_PS)
     first_target = targets[attackers[0]] if attackers else None
     dest_sets = ({topologies.R1R2_SOURCE: topologies.R1R2_DESTINATIONS} if topo["family"] == "r1r2" else None)
+    if tr.get("target_dest", "uniform") == "via_attacker":
+        if dest_sets is not None or first_target is None:
+            raise ValueError("target_dest via_attacker needs an attacker with a target (and no fixed destination sets)")
+        dests = topologies.destinations_via(graph, first_target, attackers[0])
+        if not dests:
+            raise ValueError(f"no route from target {first_target} crosses attacker {attackers[0]}")
+        dest_sets = {first_target: dests}
     pairs = traffic.pairs(tr, graph, rng_tr, target=first_target, dest_sets=dest_sets)
     routing = resolved.get("routing")
     explicit = None
@@ -236,7 +243,8 @@ def build_run(resolved: dict) -> dict:
 EPISODE_COLUMNS = {
     "scenario_id": "str", "kind": "str", "condition": "str", "mechanism": "str", "node": "Int64",
     "node_uid": "str", "target": "Int64", "target_uid": "str", "intensity": "float64", "benign_prob": "float64",
-    "target_share": "float64", "routing_policy": "str", "t_on_ps": "Int64", "t_off_ps": "Int64",
+    "target_share": "float64", "target_dest": "str", "routing_policy": "str", "t_on_ps": "Int64",
+    "t_off_ps": "Int64",
     "t_first_opportunity_ps": "Int64", "t_first_action_ps": "Int64", "n_opportunities": "Int64",
     "n_actions": "Int64", "n_requests_affected": "Int64", "n_requests_exposed_planned": "Int64",
     "n_requests_in_episode": "Int64",
@@ -291,6 +299,7 @@ def episode_table(resolved: dict, sid: str, setup: dict, ctrl) -> pd.DataFrame:
                node_uid=uid.get(node) if node is not None else None, target=target,
                target_uid=uid.get(target) if target is not None else None, intensity=float(att["intensity"]),
                benign_prob=setup.get("benign_prob"), target_share=tr.get("target_share"),
+               target_dest=tr.get("target_dest", "uniform") if tr.get("pair_distribution") == "hot_target" else None,
                routing_policy=(resolved.get("routing") or {}).get("policy", "shortest"), t_on_ps=t_on, t_off_ps=t_off,
                t_first_opportunity_ps=first_opp, t_first_action_ps=first_act, n_opportunities=n_opp, n_actions=n_act,
                n_requests_affected=len(affected - {None}), n_requests_exposed_planned=exposed,
