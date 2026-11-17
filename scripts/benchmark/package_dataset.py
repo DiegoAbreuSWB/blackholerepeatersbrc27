@@ -53,9 +53,11 @@ def scenario_rows(root: Path, version: str) -> tuple[list, list]:
                          n_nodes=s["topology"]["n"], profile=hw["name"], p_swap=hw["swap_success_prob"],
                          condition=tr.condition, kind=tr.kind, intensity=s["attack"]["intensity"],
                          target_share=s["traffic"].get("target_share"),
+                         target_dest=s["traffic"].get("target_dest", "uniform"),
                          routing=(s.get("routing") or {}).get("policy", "shortest"),
                          n_requests=s["traffic"]["n_requests"], n_actions=tr.n_actions,
-                         code_sha256=side.get("qra_src_sha256"), content_key=side.get("key")))
+                         code_sha256=side.get("qra_src_sha256"),
+                         generator_code_sha256=side.get("qra_generator_src_sha256"), content_key=side.get("key")))
         for p in sorted(root.glob(f"view=*/table=*/scenario={sid}/*.parquet")):
             rel = p.relative_to(root.parent).as_posix()
             files.append(dict(scenario_id=sid, view=p.parts[-4].split("=")[1], table=p.parts[-3].split("=")[1],
@@ -81,7 +83,8 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[3] / "src"))
+REPO = next((p for p in [*HERE.parents, Path.cwd()] if (p / "src" / "qra").is_dir()), Path.cwd())   # repo root
+sys.path.insert(0, str(REPO / "src"))
 from qra.benchmark import data as D                  # noqa: E402
 from qra.benchmark.detectors import ScenarioEngine   # noqa: E402
 
@@ -106,6 +109,7 @@ def main() -> int:
     ap.add_argument("--version", required=True)
     ap.add_argument("--configs", nargs="*", default=[])
     ap.add_argument("--verify", type=int, default=0, help="regenerate this many scenarios per campaign and compare")
+    ap.add_argument("--verify-roots", nargs="*", default=None, help="campaign roots to verify (default: all)")
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -137,7 +141,7 @@ def main() -> int:
     (smoke / "example_load.py").write_text(EXAMPLE, encoding="utf-8")
     ver = []
     if a.verify:
-        for r in a.roots:
+        for r in (a.verify_roots if a.verify_roots is not None else a.roots):
             root = Path(r)
             cfg = next((c for c in a.configs if Path(c).stem in root.name or root.name.endswith(Path(c).stem)), None)
             if cfg is None:
