@@ -39,6 +39,10 @@ LOC_METHODS = {"glr_quantum": "glr_quantum", "glr_endpoint": "glr_endpoint", "gl
                "glr_joint": "glr_joint", "glr_joint_full": "glr_joint_full", "route_anom": "route_anom",
                "cusum_node_src": "node_report_rate"}
 ML_VIEWS = ("endpoint", "ctrl_full", "quantum", "joint", "joint_full")
+# localization after an alarm at t_a: evidence accumulated over (t_a - W, t_a + h] for these horizons (s);
+# "alarm" is h = 0 (the trailing window of the alarm itself). "oracle": accumulated over (t_on, t_off + grace]
+# with the true onset, an upper bound reported apart (it uses the ground truth to choose the interval).
+LOC_HORIZONS_S = (60, 120)
 
 
 def load_series_dir(d: Path) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
@@ -156,16 +160,21 @@ def evaluate_test(S, m, thr, roots: dict, test_ids: set, log) -> pd.DataFrame:
                                     E.counts_until(eng.obs, cost, int(mr.t_first_action), ep["t_alarm"]).items()})
                 if meth in LOC_METHODS:
                     lm = LOC_METHODS[meth]
-                    t_end = int(min(mr.t_off + E.GRACE_PS, eng.times[-1]))
-                    for tag, t_at in (("alarm", ep["t_alarm"]), ("end", t_end)):
-                        if t_at is None:
-                            continue
-                        loc = eng.localize(lm, int(t_at), threshold=tau if lm != "node_report_rate" else 3.0)
+                    t_last = int(eng.times[-1])
+                    points = []
+                    if ep["detected"]:
+                        ta = int(ep["t_alarm"])
+                        points.append(("alarm", ta - WINDOW_PS, ta))
+                        points += [(f"acc{h}", ta - WINDOW_PS, min(ta + h * D.PS, t_last)) for h in LOC_HORIZONS_S]
+                    points.append(("oracle", int(mr.t_on), int(min(mr.t_off + E.GRACE_PS, t_last))))
+                    for tag, lo, t_at in points:
+                        loc = eng.localize_interval(lm, int(lo), int(t_at),
+                                                    threshold=tau if lm != "node_report_rate" else 3.0)
                         row.update({f"loc_{tag}_top": loc.top_node, f"loc_{tag}_set": "|".join(loc.suspects),
                                     f"loc_{tag}_abstain": loc.abstain, f"loc_{tag}_reason": loc.reason,
-                                    f"loc_{tag}_n": len(loc.suspects)})
+                                    f"loc_{tag}_n": len(loc.suspects), f"loc_{tag}_t": int(t_at)})
                         if lm in GLR_PARTS and loc.top_node is not None:
-                            sel, src = eng.selectivity(lm, int(t_at), loc.top_node)
+                            sel, src = eng.selectivity(lm, int(t_at), loc.top_node, lo=int(lo))
                             row.update({f"att_{tag}_sel": sel, f"att_{tag}_src": src})
             rows.append(row)
         log(f"  eval {sid} {mr.condition} {mr.profile}")

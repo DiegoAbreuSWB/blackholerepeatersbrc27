@@ -237,3 +237,23 @@ def test_window_features_never_depend_on_future_observations():
     k = a.t <= cut
     for c in a.columns:
         assert np.allclose(a.loc[k, c].to_numpy(float), b.loc[k, c].to_numpy(float)), c
+
+
+@pytest.mark.parametrize("method", ["glr_quantum", "glr_endpoint", "glr_ctrl", "glr_joint_full", "route_anom",
+                                    "node_report_rate"])
+def test_interval_localization_on_the_trailing_window_equals_the_scan(method):
+    eng = ScenarioEngine(_mixed(seed=11), window_ps=30 * PS, step_ps=5 * PS)
+    for t in eng.times[5::7]:
+        a = eng.localize(method, int(t), threshold=0.5)
+        b = eng.localize_interval(method, int(t) - eng.W, int(t), threshold=0.5)
+        assert (a.top_node, a.suspects, a.abstain, a.reason) == (b.top_node, b.suspects, b.abstain, b.reason)
+        assert np.isclose(a.max_glr, b.max_glr) and a.components == b.components
+
+
+def test_accumulated_localization_never_uses_later_observations():
+    full = _mixed(seed=12)
+    eng_full = ScenarioEngine(full, window_ps=20 * PS, step_ps=5 * PS)
+    lo, t = int(eng_full.times[10]), int(eng_full.times[30])
+    eng_past = ScenarioEngine(dataclasses.replace(full.until(t), t_end=full.t_end), window_ps=20 * PS, step_ps=5 * PS)
+    for m in ("glr_joint_full", "glr_endpoint"):
+        assert np.allclose(eng_full.glr_vector(m, lo, t), eng_past.glr_vector(m, lo, t))

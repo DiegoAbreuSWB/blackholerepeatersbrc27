@@ -31,6 +31,9 @@ from qra.benchmark.mdtable import md_table  # noqa: E402
 
 SEL = 3.841458820694124
 BOOT = 1000
+# methods with a localizer (bench_evaluate.LOC_METHODS)
+LOC_METHOD_NAMES = ("glr_quantum", "glr_endpoint", "glr_ctrl", "glr_joint", "glr_joint_full", "route_anom",
+                    "cusum_node_src")
 
 
 def view_of(m: str) -> str:
@@ -113,42 +116,57 @@ def attack_vs_benign(R: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+LOC_POINTS = ("alarm", "acc60", "acc120", "oracle")   # bench_evaluate.py: alarm, alarm + h (accumulated), oracle
+
+
+def _loc_metrics(g: pd.DataFrame, tag: str, other: pd.Series | None = None) -> dict:
+    """Localization metrics of point ``tag`` over the episodes ``g`` (all with >= 1 action). End to end: the
+    denominator is every episode (an episode without an alarm, or without a localization, is a failure).
+    Conditional: among the episodes localized at that point (alarm raised for the operational points)."""
+    n = len(g)
+    col = f"loc_{tag}_reason"
+    if col not in g:
+        return dict(n=n, n_localized=0)
+    has = g[col].notna().to_numpy()
+    truth = g.node_uid.astype(str).to_numpy()
+    top = g[f"loc_{tag}_top"].astype(object).to_numpy()
+    sets = g[f"loc_{tag}_set"].fillna("").astype(str).str.split("|").to_numpy()
+    abst = g[f"loc_{tag}_abstain"].astype("boolean").fillna(True).to_numpy(bool)
+    ok = np.array([h and a == t for h, a, t in zip(has, top, truth)])
+    in3 = np.array([h and t in s[:3] for h, t, s in zip(has, truth, sets)])
+    cov = np.array([h and t in s for h, t, s in zip(has, truth, sets)])
+    wrong = np.array([h and a is not None and a == a and a != t for h, a, t in zip(has, top, truth)])
+    k = int(has.sum())
+    out = dict(n=n, n_localized=k, top1_e2e=ok.mean() if n else np.nan, top3_e2e=in3.mean() if n else np.nan,
+               coverage_e2e=cov.mean() if n else np.nan, innocent_e2e=wrong.mean() if n else np.nan,
+               top1_cond=ok[has].mean() if k else np.nan, abstain_cond=abst[has].mean() if k else np.nan,
+               set_size_cond=float(np.mean([len([x for x in s if x]) for s in sets[has]])) if k else np.nan,
+               tie_cond=float((g[col][has] == "tie").mean()) if k else np.nan)
+    if other is not None:
+        oth = other.astype(str).to_numpy()
+        out["both_suspected_cond"] = (float(np.mean([t in s and o in s for t, o, s in zip(truth[has], oth[has], sets[has])]))
+                                      if k else np.nan)
+        out["other_accused_e2e"] = float(np.mean([h and a == o for h, a, o in zip(has, top, oth)])) if n else np.nan
+    return out
+
+
 def localization_table(R: pd.DataFrame) -> pd.DataFrame:
     rows = []
-    ep = R[(R.kind != "none") & (R.n_actions > 0) & R.loc_end_reason.notna()] if "loc_end_reason" in R else R.iloc[0:0]
+    ep = R[(R.kind != "none") & (R.n_actions > 0) & R.method.isin(LOC_METHOD_NAMES)]
     for (prof, meth, b, cond), g in ep.groupby(["profile", "method", "budget", "condition"]):
-        truth = g.node_uid.astype(str)
-        top = g.loc_end_top.astype(object)
-        sets = g.loc_end_set.fillna("").str.split("|")
-        cov = [t in s for t, s in zip(truth, sets)]
-        row = dict(profile=prof, method=meth, budget=b, condition=cond, n=len(g),
-                   top1_end=float(np.mean([a == t for a, t in zip(top, truth)])),
-                   top3_end=float(np.mean([t in s[:3] for t, s in zip(truth, sets)])), coverage_end=float(np.mean(cov)),
-                   set_size_end=float(np.mean([len([x for x in s if x]) for s in sets])),
-                   abstain_end=float(g.loc_end_abstain.fillna(True).astype(bool).mean()),
-                   innocent_end=float(np.mean([a is not None and a == a and a != t for a, t in zip(top, truth)])))
-        det = g[g.detected.fillna(False).astype(bool)]
-        if len(det) and "loc_alarm_top" in det:
-            row["top1_at_alarm|det"] = float(np.mean(det.loc_alarm_top.astype(object) == det.node_uid.astype(str)))
-            row["top1_at_alarm_end_to_end"] = float(np.sum(det.loc_alarm_top.astype(object) == det.node_uid.astype(str)) / len(g))
-        rows.append(row)
+        for tag in LOC_POINTS:
+            rows.append(dict(profile=prof, method=meth, budget=b, condition=cond, point=tag, **_loc_metrics(g, tag)))
     return pd.DataFrame(rows)
 
 
 def r1r2_table(R: pd.DataFrame) -> pd.DataFrame:
     rows = []
-    rr = R[(R.family == "r1r2") & (R.kind == "attack") & (R.n_actions > 0) & R.method.str.startswith("glr_")]
+    rr = R[(R.family == "r1r2") & (R.kind != "none") & (R.n_actions > 0) & R.method.isin(LOC_METHOD_NAMES)]
     for (prof, meth, b, routing, cond), g in rr.groupby(["profile", "method", "budget", "routing", "condition"]):
-        sets = g.loc_end_set.fillna("").str.split("|")
-        both = [len(set(s) & set(pair)) == 2 for s, pair in zip(sets, zip(g.node_uid, g.other_uid))] if "other_uid" in g else [np.nan] * len(g)
-        rows.append(dict(profile=prof, method=meth, budget=b, routing=routing, condition=cond, n=len(g),
-                         detected=float(g.detected.fillna(False).astype(bool).mean()),
-                         top1_correct=float(np.mean(g.loc_end_top.astype(object) == g.node_uid.astype(str))),
-                         tie_abstain=float((g.loc_end_reason == "tie").mean()),
-                         both_R1_R2_suspected=float(np.nanmean(both)) if len(both) else np.nan,
-                         innocent=float(np.mean([a is not None and a == a and a != t
-                                                 for a, t in zip(g.loc_end_top.astype(object), g.node_uid.astype(str))])),
-                         median_requests_to_alarm=float(g.cost_requests.median()) if "cost_requests" in g else np.nan))
+        for tag in LOC_POINTS:
+            rows.append(dict(profile=prof, method=meth, budget=b, routing=routing, condition=cond, point=tag,
+                             detected=float(g.detected.fillna(False).astype(bool).mean()),
+                             **_loc_metrics(g, tag, g.other_uid if "other_uid" in g else None)))
     return pd.DataFrame(rows)
 
 
@@ -247,10 +265,13 @@ def fig_delay(R: pd.DataFrame, out: Path, budget_q: float) -> None:
 def fig_r1r2(T5: pd.DataFrame, out: Path) -> None:
     if not len(T5):
         return
-    t = T5.groupby(["routing", "method"])[["top1_correct", "tie_abstain", "innocent"]].mean().reset_index()
+    cols = ("top1_e2e", "tie_cond", "other_accused_e2e")
+    t = T5[T5.point == "acc120"].groupby(["routing", "method"])[list(cols)].mean().reset_index()
+    if not len(t):
+        return
     meths = sorted(t.method.unique())
     fig, axes = plt.subplots(1, 3, figsize=(10, 2.8), sharey=True)
-    for ax, col in zip(axes, ("top1_correct", "tie_abstain", "innocent")):
+    for ax, col in zip(axes, cols):
         for k, r in enumerate(("shortest", "diverse")):
             g = t[t.routing == r].set_index("method").reindex(meths)
             ax.barh(np.arange(len(meths)) + 0.4 * k, g[col], height=0.4, label=r)

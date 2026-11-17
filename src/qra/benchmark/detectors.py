@@ -94,8 +94,13 @@ class ScenarioEngine:
         return self._arr
 
     def _glr_at(self, t: int) -> dict:
+        return self.glr_interval(t - self.W, t)
+
+    def glr_interval(self, lo: int, t: int) -> dict:
+        """Per-candidate GLR of each evidence kind on the items available in (lo, t] (reference: items available
+        at ``lo`` when >= 30, else all available at t). The trailing-window scan is ``lo = t - W``; localization
+        after an alarm accumulates from a fixed ``lo`` (:meth:`localize_interval`). {evidence: (glr, theta)}."""
         res = {}
-        lo = t - self.W
         A = self._arrays()
         # parities
         if len(self.par):
@@ -264,19 +269,46 @@ class ScenarioEngine:
 
     # -- localization ---------------------------------------------------------------------------
     def localize(self, method: str, t: int, threshold: float, margin: float = inf.CHI2_1_95) -> inf.Localization:
-        """Suspect set at decision instant ``t`` (the last decision time <= t)."""
+        """Suspect set at decision instant ``t`` (the last decision time <= t) on the trailing window."""
         k = int(np.searchsorted(self.times, t, side="right") - 1)
         if k < 0:
             return inf.Localization(None, (), (), False, 0.0, True, "no_evidence")
         if method in GLR_PARTS:
             return inf.localize(self.glr_state().glr[method][k], self.cands, threshold, margin)
+        tk = int(self.times[k])
+        return self.localize_interval(method, tk - self.W, tk, threshold, margin)
+
+    def glr_vector(self, method: str, lo: int, t: int) -> np.ndarray:
+        """Per-candidate GLR of ``method`` on the evidence available in (lo, t]."""
+        parts = self.glr_interval(lo, t)
+        g = np.zeros(len(self.cands.keys))
+        for e in GLR_PARTS[method]:
+            if e in parts:
+                g = g + parts[e][0]
+        return g
+
+    def localize_interval(self, method: str, lo: int, t: int, threshold: float,
+                          margin: float = inf.CHI2_1_95) -> inf.Localization:
+        """Suspect set from the evidence available in (lo, t]: after an alarm at t_a the localizer accumulates
+        evidence from ``lo = t_a - W`` (causal: ``lo`` and ``t`` are decision instants already passed)."""
+        if t < lo or t <= 0:
+            return inf.Localization(None, (), (), False, 0.0, True, "no_evidence")
+        if method in GLR_PARTS:
+            return inf.localize(self.glr_vector(method, lo, t), self.cands, threshold, margin)
         if method == "route_anom":
             p = self.par
             if not len(p):
                 return inf.Localization(None, (), (), False, 0.0, True, "no_evidence")
-            d = 1 - p.agree.to_numpy()
-            _, votes = self._route_scores(p.t_avail.to_numpy(), d, self._running_rate(d, p.hops.to_numpy()))
-            zs = votes[k]
+            ta = p.t_avail.to_numpy()
+            d = (1 - p.agree.to_numpy()).astype(float)
+            q0 = self._running_rate(d, p.hops.to_numpy())
+            w = (ta <= t) & (ta > lo)
+            zs = {}
+            if w.any():
+                df = pd.DataFrame({"r": p.route.to_numpy()[w], "d": d[w], "e": q0[w]})
+                for rt, g in df.groupby("r", sort=False):
+                    e = g.e.to_numpy()
+                    zs[rt] = (g.d.sum() - e.sum()) / np.sqrt(max((e * (1 - e)).sum(), 1e-9))
             pos = {rt: z for rt, z in zs.items() if z >= threshold}
             if not pos:
                 return inf.Localization(None, (), (), False, max(zs.values(), default=0.0), True, "below_threshold")
@@ -294,8 +326,8 @@ class ScenarioEngine:
                 return inf.Localization(None, sus, sus, False, max(pos.values()), True, "tie")
             return inf.Localization(ranked[0], sus, sus, False, max(pos.values()), False, "ok")
         if method == "node_report_rate":
-            r = self.rep[self.rep.t_avail <= self.times[k]]
-            r = r[r.t_avail > self.times[k] - self.W]
+            r = self.rep[self.rep.t_avail <= t]
+            r = r[r.t_avail > lo]
             if not len(r):
                 return inf.Localization(None, (), (), False, 0.0, True, "no_evidence")
             g = r.groupby("node").y.agg(["sum", "count"])
@@ -311,14 +343,15 @@ class ScenarioEngine:
             return inf.Localization(ranked.index[0], sus, sus, False, float(ranked.iloc[0]), False, "ok")
         raise ValueError(f"method {method!r} does not localize")
 
-    def selectivity(self, method: str, t: int, node: str) -> tuple[float, str | None]:
+    def selectivity(self, method: str, t: int, node: str, lo: int | None = None) -> tuple[float, str | None]:
         """Attribution statistic at t for ``node``: GLR of the best selective (node, source) hypothesis minus the
         non-selective (node, *) GLR, and that source. Positive and >= chi2_1(0.95) => the effect is concentrated
-        on one source (selective, consistent with a targeted attack); ~0 => non-selective (benign-like)."""
+        on one source (selective, consistent with a targeted attack); ~0 => non-selective (benign-like).
+        Trailing window by default; evidence accumulated from ``lo`` when given."""
         k = int(np.searchsorted(self.times, t, side="right") - 1)
         if k < 0 or method not in GLR_PARTS:
             return 0.0, None
-        g = self.glr_state().glr[method][k]
+        g = self.glr_state().glr[method][k] if lo is None else self.glr_vector(method, lo, t)
         idx = self.cands.index()
         sel = [(g[j], key[2]) for key, j in idx.items() if key[0] == "sel" and key[1] == node]
         if not sel:
