@@ -96,10 +96,11 @@ Fatores de observação: todos os níveis são aplicados a todos os cenários de
 |---|---|
 | topologias | grade 3×4 e BA(12, m = 2); 1 instância por semente |
 | perfis | `ideal` (p_swap 0,8) e `nv_phenom_v2` (recalibrado, rotulado como fenomenológico) |
-| tráfego | Poisson, carga 0,5; 1 000 requisições por cenário |
-| ataques | sem ataque; abort e operation_success; 1 atacante central; alvo = origem; intensidade 0,5; início sorteado |
+| tráfego | Poisson, 1 000 requisições por cenário, carga média de 2 reservas simultâneas (taxa × janela): `ideal` 200 req/s com janela de 10 ms; `nv_phenom_v2` 2 req/s com janela de 1 s (um par elementar leva ~31–39 ms nesse perfil). Por isso o MVP fica em dois arquivos, `configs/framework/mvp_ideal.yaml` e `mvp_nv.yaml`, com as mesmas sementes |
+| ataques | sem ataque; abort e operation_success; 1 atacante central; alvo = origem (QBHA direcionado); intensidade **1,0** (decisão de 2026-11-16: com 0,5 a maioria dos cenários atacados não executava nenhuma ação); episódio com prior estacionário |
 | sementes | 20 por célula ⇒ 2 topologias × 2 perfis × 3 condições × 20 = **240 cenários** |
 | observação | atraso 0 e 10 ms; perda 0 e 1 %; orçamento G3 0 e 5 % |
-| custo estimado | ideal ~70 s, NV-like ~120 s por cenário ⇒ ~6–8 CPU·h (≈ 1–2 h em 6 núcleos) |
+| custo estimado | ideal ~70 s, NV-like ~120 s por cenário ⇒ ~6–8 CPU·h (≈ 1–2 h em 6 núcleos). **Medido (2026-11-16):** ideal 0,048–0,067 s por requisição (fumaça) ⇒ ~50–65 s por cenário, de acordo; `nv_phenom_v2` (célula BA / abort / semente 0, 1 000 requisições) 7,9 s por cenário, ~15× abaixo da estimativa, porque ~81 % das requisições terminam em TIMEOUT (só 7 SWAP no cenário) ⇒ ~2–3 CPU·h no total |
+| exposição ao ataque (medida) | com alvo = origem e intensidade 0,5, a fumaça (200 requisições) teve 0–3 swaps elegíveis por cenário e 6 de 8 cenários atacados sem nenhuma ação executada; na célula `nv_phenom_v2` acima, 0 ações decididas. Resolvido antes do MVP: intensidade 1,0 com alvo = origem e janela/carga próprias do perfil NV (linhas acima); `framework_generate.py` lista os cenários atacados sem ação executada |
 | saídas | quatro vistas, rótulos T1/T2/T4/T6, relatório do `QualityValidator`, baselines triviais + CUSUM + regressão logística |
 | critério de aceite | todas as verificações do `QualityValidator` passam; teste de vazamento por metadados ≈ acaso; rápido ≡ fotônico na amostra; recall máximo teórico por janela publicado |

@@ -1,0 +1,39 @@
+# Smoke campaign: the MVP pipeline in miniature (qra.framework.spec.SPEC_SCHEMA).
+# 2 topologies x 1 hardware profile x 3 conditions x 2 seeds = 12 scenarios, 200 requests each.
+spec_version: 1
+campaign: smoke
+description: Fast end-to-end check of generation, export, labels and validation (ideal profile only).
+topology:
+  - {family: grid, n: 12, param: 0}     # 3 x 4 grid
+  - {family: ba, n: 12, param: 2}       # Barabasi-Albert, m = 2
+hardware:
+  profile: configs/ideal.yaml
+  overrides: {swap_success_prob: 0.8}
+traffic:
+  model: poisson
+  n_requests: 200
+  # same load as the MVP: L = rate_per_s * window = 200 /s * 10 ms = 2 concurrent reservations on average
+  rate_per_s: 200
+  window_ps: 10000000000
+  pair_distribution: uniform
+attack:
+  condition: [none, abort, operation_success]
+  n_attackers: 1
+  placement: betweenness               # as the MVP (see the confound note there)
+  # Unlike the MVP (target_mode source, intensity 0.5), the smoke attack is untargeted and always acts: with
+  # one target among 12 nodes and 200 requests, the MVP setting gives 0-3 eligible swaps per scenario, and
+  # most smoke attack scenarios then simulate exactly like their `none` twin (nothing would be tested).
+  # tests/framework/test_runner_smoke.py checks that every attacked smoke scenario is exposed.
+  target_mode: all
+  intensity: 1.0
+  schedule:                            # as the MVP: time-stationary activity prior
+    model: stationary
+    onset_frac: [0, 1]
+    duration_frac: [0.1, 0.5]
+observation:
+  controller: center
+  collection_delay_ps: [0, 10000000000]
+  loss: [0, 0.01]
+  g3_budget: [0, 0.05]
+seeds: 2
+signalling: causal

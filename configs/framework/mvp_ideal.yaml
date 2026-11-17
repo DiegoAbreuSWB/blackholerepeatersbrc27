@@ -1,0 +1,52 @@
+# MVP campaign of docs/ids/04_scenario_matrix.md §7, ideal (p_swap 0.8) arm (schema: qra.framework.spec.SPEC_SCHEMA).
+# The MVP is split by hardware profile because the traffic window/rate must differ between profiles
+# (traffic is campaign-wide in the schema). mvp_ideal.yaml + mvp_nv.yaml = 2 topologies x 2 profiles x
+# 3 conditions x 20 seeds = 240 scenarios; both use the same seeds, so splits and twin groups align.
+spec_version: 1
+campaign: mvp_ideal
+description: >-
+  First IDS data generation, ideal (p_swap 0.8) arm: grid 3x4 and BA(12, 2); Poisson traffic; no attack / abort /
+  operation_success by one central attacker targeting one source.
+topology:
+  - {family: grid, n: 12, param: 0}     # 3 x 4 grid
+  - {family: ba, n: 12, param: 2}       # Barabasi-Albert, m = 2
+hardware:
+  - profile: configs/ideal.yaml
+    overrides: {swap_success_prob: 0.8}
+traffic:
+  model: poisson
+  n_requests: 1000
+  # Target: about 2 concurrent requests on average. A request books memories along its route from its
+  # reservation start to its end (setup + window_ps; setup is a few us), and the booking is held for the
+  # whole window even when the pair is delivered earlier, so by Little's law the mean number of concurrent
+  # reservations is L = rate_per_s * (setup + window) ~= rate_per_s * window.
+  # With window_ps = 1e10 (10 ms, the level-B window): L = 200 /s * 0.01 s = 2.
+  # 1000 requests then span ~5 s of simulated time.
+  rate_per_s: 200
+  window_ps: 10000000000
+  pair_distribution: uniform           # src uniform over all nodes, attackers included (traffic.pairs)
+attack:
+  condition: [none, abort, operation_success]
+  n_attackers: 1
+  # One central attacker: by construction the max-betweenness node, which route_uids reveal (on the 3x4 grid
+  # always node 5 or 6). Localization (T4) results on this campaign are confounded with a "most central node"
+  # rule: report that rule as a baseline, and use placement: random for localization claims.
+  placement: betweenness
+  target_mode: source                 # targeted QBHA: the attacker acts only on requests from its target
+  # Intensity 1.0 (full black hole for the target). With 0.5 the smoke runs had 0-3 eligible swaps and most
+  # attacked scenarios executed no action; exposure is still small (~1/12 of traffic, only while active).
+  intensity: 1.0
+  # One episode with a time-stationary activity prior (attacks.random_schedule, docs/ids/01 leakage rule):
+  # length ~ U(0.1, 0.5) of the run, onset ~ U(-length, 1), clipped to the run. P(active at t) is the same
+  # for every t; the onset_range model (onset ~ U(0.1, 0.7)) made activity predictable from the window time.
+  schedule:
+    model: stationary
+    onset_frac: [0, 1]
+    duration_frac: [0.1, 0.5]
+observation:
+  controller: center
+  collection_delay_ps: [0, 10000000000]   # 0 and 10 ms
+  loss: [0, 0.01]
+  g3_budget: [0, 0.05]
+seeds: 20
+signalling: causal
