@@ -25,7 +25,7 @@ import sbrc_lib as L  # noqa: E402
 
 PS = L.PS
 VIEWS = ("full", "norep", "e2e", "rep", "qnt")
-CELL = ["exposure", "p_fail", "variant", "target"]
+CELL = ["exposure", "p_fail", "variant", "target", "budget", "report_policy"]
 
 
 # ---------------------------------------------------------------------------------------------
@@ -161,7 +161,7 @@ def mitigation_tables(ix, loop):
     r["wrong_suspect"] = r.n_rules_innocent > 0
     r["no_route"] = r.n_F_no_alternative > 0
     act = r[r.has_action]
-    by = CELL + ["mode", "diagnose", "report_policy", "channel", "view"]
+    by = CELL + ["mode", "diagnose", "channel", "view"]
     t = rate_table(act, by, "mitigated", "mitigated")
     for col in ("detected", "wrong_suspect", "no_route"):
         t = t.merge(rate_table(act, by, col, col)[by + [col]], on=by)
@@ -207,7 +207,7 @@ def service_table(ix, loop):
         ct = clean[(clean.seed == x.seed) & (clean.exposure == x.exposure) & (clean.p_fail == x.p_fail)
                    & (clean.family == x.family)]
         s_c = L.service(pd.read_parquet(Path(ct.iloc[0].dir) / "requests.parquet"), x, lo, hi) if len(ct) else {}
-        row = {c: x[c] for c in CELL + ["mode", "seed", "sid", "diagnose", "channel", "report_policy", "view"]}
+        row = {c: x[c] for c in CELL + ["mode", "seed", "sid", "diagnose", "channel", "view"]}
         for tag, s in (("resp", s_r), ("mon", s_m), ("clean", s_c)):
             for k, val in s.items():
                 row[f"{tag}_{k}"] = val
@@ -222,7 +222,7 @@ def service_table(ix, loop):
     df["d_avail"] = df.resp_avail_rate - df.mon_avail_rate
     df["d_good"] = df.resp_good_rate - df.mon_good_rate
     summ = []
-    by = CELL + ["mode", "diagnose", "channel", "report_policy", "view"]
+    by = CELL + ["mode", "diagnose", "channel", "view"]
     for key, g in df.groupby(by):
         r = dict(zip(by, key), n=len(g))
         for col in ("resp_avail_rate", "mon_avail_rate", "clean_avail_rate", "resp_good_rate", "mon_good_rate",
@@ -238,10 +238,11 @@ def service_table(ix, loop):
 def intervention_table(ix, loop):
     r = ix[ix["mode"] == "respond"].merge(loop, on="sid")
     rows = []
-    for (exp, pf, cond), g in r[r.kind.isin(["none", "benign"])].groupby(["exposure", "p_fail", "condition"]):
+    keys = ["exposure", "p_fail", "condition", "budget", "channel", "view"]
+    for (exp, pf, cond, bud, chan, view), g in r[r.kind.isin(["none", "benign"])].groupby(keys):
         hours = (g.horizon / PS).sum() / 3600
         on_faulty = (g.kind == "benign") & (g.n_rules > g.n_rules_innocent)
-        rows.append(dict(exposure=exp, p_fail=pf, condition=cond, n=len(g), hours=hours,
+        rows.append(dict(exposure=exp, p_fail=pf, condition=cond, budget=bud, channel=chan, view=view, n=len(g), hours=hours,
                          rules=int(g.n_rules.sum()), innocent_rules=int(g.n_rules_innocent.sum()),
                          innocent_per_h=g.n_rules_innocent.sum() / hours if hours else np.nan,
                          frac_runs_innocent=float((g.n_rules_innocent > 0).mean()),
@@ -250,8 +251,9 @@ def intervention_table(ix, loop):
                          extra_hops=float(g.extra_hops_rerouted[g.n_rerouted > 0].mean()) if (g.n_rerouted > 0).any()
                          else 0.0))
     att = r[r.kind == "attack"]
-    for (exp, pf), g in att.groupby(["exposure", "p_fail"]):
-        rows.append(dict(exposure=exp, p_fail=pf, condition="attack", n=len(g), hours=(g.horizon / PS).sum() / 3600,
+    for (exp, pf, bud, chan, view), g in att.groupby(["exposure", "p_fail", "budget", "channel", "view"]):
+        rows.append(dict(exposure=exp, p_fail=pf, condition="attack", budget=bud, channel=chan, view=view, n=len(g),
+                         hours=(g.horizon / PS).sum() / 3600,
                          rules=int(g.n_rules.sum()), innocent_rules=int(g.n_rules_innocent.sum()),
                          innocent_per_h=np.nan, frac_runs_innocent=float((g.n_rules_innocent > 0).mean()),
                          frac_benign_rule_on_faulty=np.nan, rerouted_requests=int(g.n_rerouted.sum()),
@@ -266,7 +268,8 @@ def attribution_table(vdet):
     f = f.assign(alarm=f.detected, selective=f.loc_scope.notna() & (f.loc_scope != "all"),
                  kind2=np.where(f.kind == "benign", f.condition, f.variant + "/" + f.target))
     rows = []
-    for (exp, pf, k2), g in f[f.has_action].groupby(["exposure", "p_fail", "kind2"]):
+    for (exp, pf, k2), g in f[f.has_action & (f.budget == 0.2) & (f.report_policy == "honest")].groupby(
+            ["exposure", "p_fail", "kind2"]):
         a, alo, ahi = L.boot_ci(g.groupby("seed").alarm.mean())
         s, slo, shi = L.boot_ci(g.groupby("seed").selective.mean())
         rows.append(dict(exposure=exp, p_fail=pf, arm=k2, n=len(g), alarm=a, alarm_lo=alo, alarm_hi=ahi,

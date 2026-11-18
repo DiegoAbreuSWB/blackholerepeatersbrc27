@@ -21,6 +21,14 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def read_csv(path, columns=("view", "group", "fa_per_h", "clean_h")) -> pd.DataFrame:
+    """CSV of the analysis, or an empty frame with the expected columns when a table has no rows."""
+    try:
+        return pd.read_csv(path)
+    except pd.errors.EmptyDataError:
+        return pd.DataFrame(columns=list(columns))
+
+
 def pct(x, nd=0) -> str:
     if x is None or (isinstance(x, float) and np.isnan(x)):
         return "---"
@@ -39,7 +47,7 @@ def ci(lo, hi) -> str:
     return f"[{pct(lo).replace(chr(92) + ',' + chr(92) + '%', '')}; {pct(hi)}]" if not (np.isnan(lo) or np.isnan(hi)) else ""
 
 
-def build(an: Path) -> dict:
+def build(an: Path, thresholds: Path | None = None) -> dict:
     R: dict = {}
     # ---- pilot and profile
     topo = pd.read_csv(ROOT / "results/sbrc/pilot/report/topology.csv")
@@ -57,7 +65,7 @@ def build(an: Path) -> dict:
     ix = pd.read_pickle(an / "scenarios.pkl")
     R["design/total"] = f"{len(ix):,}".replace(",", ".")
     R["design/seeds_core"] = str(ix[ix.campaign == "sbrc_final_core"].seed.nunique())
-    thr = json.loads((an.parent / "thresholds.json").read_text(encoding="utf-8"))
+    thr = json.loads((thresholds or an.parent / "thresholds.json").read_text(encoding="utf-8"))
     hours = [m["clean_h"] for m in thr["_meta"]["groups"].values()]
     R["design/calib_h"] = num(min(hours), 1)
     # ---- detection
@@ -72,7 +80,7 @@ def build(an: Path) -> dict:
             R[f"locwrong/{k}"] = pct(r.loc_wrong)
         if "delay_med_s" in r and not pd.isna(r.get("delay_med_s")):
             R[f"delay/{k}"] = num(r.delay_med_s, 0)
-    fa = pd.read_csv(an / "fa.csv")
+    fa = read_csv(an / "fa.csv")
     for _, r in fa.iterrows():
         R[f"fa/{r.group}/{r.view}"] = num(r.fa_per_h, 1)
     R["fa/max_low_full"] = num(fa[fa.group.str.contains("0.0833") & (fa.view == "full")].fa_per_h.max(), 1)
@@ -100,6 +108,61 @@ def build(an: Path) -> dict:
     return R
 
 
+ROW_LABEL = {("low", "abort", "T"): "abort, com alvo", ("low", "abort", "U"): "abort, sem alvo",
+             ("low", "abort", "U="): "abort, sem alvo equiparado", ("low", "op", "T"): "op, com alvo",
+             ("low", "op", "U"): "op, sem alvo", ("low", "op", "U="): "op, sem alvo equiparado",
+             ("diag", "abort", "T"): "abort, com alvo", ("diag", "op", "T"): "op, com alvo"}
+BS = "\\"
+NL = BS + BS
+
+
+def _cellpct(x) -> str:
+    return "---" if x is None or (isinstance(x, float) and np.isnan(x)) else f"{100 * x:.0f}"
+
+
+def table_main(an: Path, out: Path) -> None:
+    """Compact main table: detection (view full, monitor) / mitigation before the end (respond) per NV level, low and
+    high exposure; false alarms and innocent interventions per clean hour."""
+    det = pd.read_csv(an / "detection.csv")
+    mit = pd.read_csv(an / "mitigation.csv")
+    fa = read_csv(an / "fa.csv")
+    itv = read_csv(an / "interventions.csv", ("exposure", "p_fail", "condition", "budget", "channel", "view", "innocent_per_h"))
+    det = det[(det.view == "full") & (det.budget == 0.2) & (det.report_policy == "honest")]
+    mit = mit[(mit.view == "full") & (mit["mode"] == "respond") & (mit.channel == "nominal") & mit.diagnose
+              & (mit.budget == 0.2) & (mit.report_policy == "honest")]
+    pfs = [0.0, 0.1, 0.2, 0.3]
+    head = " & ".join("$p_f=" + f"{pf:g}".replace(".", "{,}") + "$" for pf in pfs)
+    lines = [BS + "begin{tabular}{@{}ll" + "c" * len(pfs) + "@{}}", BS + "toprule",
+             "exposição & ataque & " + head + " " + NL, BS + "midrule"]
+    for exp, name in (("low", "baixa"), ("diag", "alta")):
+        rows = [k for k in ROW_LABEL if k[0] == exp]
+        for i, k in enumerate(rows):
+            cells = []
+            for pf in pfs:
+                d = det[(det.exposure == exp) & (det.variant == k[1]) & (det.target == k[2]) & (det.p_fail == pf)]
+                m = mit[(mit.exposure == exp) & (mit.variant == k[1]) & (mit.target == k[2]) & (mit.p_fail == pf)]
+                cells.append(_cellpct(d.det.iloc[0] if len(d) else np.nan) + " / "
+                             + _cellpct(m.mitigated.iloc[0] if len(m) else np.nan))
+            first = BS + "multirow{" + str(len(rows)) + "}{*}{" + name + "}" if i == 0 else ""
+            lines.append(first + " & " + ROW_LABEL[k] + " & " + " & ".join(cells) + " " + NL)
+        fa_row, iv_row = [], []
+        for pf in pfs:
+            f = fa[(fa.view == "full") & fa.group.str.contains(f"pfail{pf:.2f}", regex=False)
+                   & (fa.group.str.contains("via_attacker", regex=False) == (exp == "diag"))
+                   & ~fa.group.str.contains("_b0.50", regex=False) & ~fa.group.str.startswith("r1r2")]
+            v = itv[(itv.exposure == exp) & (itv.p_fail == pf) & (itv.condition == "none") & (itv.budget == 0.2)
+                    & (itv.channel == "nominal") & (itv.view == "full")]
+            fa_row.append(num(f.fa_per_h.iloc[0], 1) if len(f) else "---")
+            iv_row.append(num(v.innocent_per_h.iloc[0], 1) if len(v) else "---")
+        lines.append(" & falso alarme / h limpa & " + " & ".join(fa_row) + " " + NL)
+        lines.append(" & regras indevidas / h limpa & " + " & ".join(iv_row) + " " + NL)
+        lines.append(BS + ("midrule" if exp == "low" else "bottomrule"))
+    lines.append(BS + "end{tabular}")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("% generated by scripts/sbrc/paper_numbers.py -- do not edit\n" + "\n".join(lines) + "\n",
+                   encoding="utf-8")
+
+
 def write(R: dict, out: Path) -> None:
     lines = ["% generated by scripts/sbrc/paper_numbers.py -- do not edit", "\\makeatletter",
              "\\newcommand{\\res}[1]{\\ifcsname res@#1\\endcsname\\csname res@#1\\endcsname\\else\\textbf{??#1}\\fi}"]
@@ -125,9 +188,11 @@ def main() -> int:
     ap.add_argument("--analysis", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--check")
+    ap.add_argument("--thresholds")
     args = ap.parse_args()
-    R = build(Path(args.analysis))
+    R = build(Path(args.analysis), Path(args.thresholds) if args.thresholds else None)
     write(R, Path(args.out))
+    table_main(Path(args.analysis), Path(args.out).parent / "tab_main.tex")
     print(f"{len(R)} keys written to {args.out}")
     if args.check:
         missing = sorted(used_keys(Path(args.check)) - set(R))

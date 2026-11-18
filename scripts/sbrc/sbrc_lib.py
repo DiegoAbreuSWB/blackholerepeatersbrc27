@@ -53,11 +53,12 @@ def target_label(sc: dict) -> str:
 
 
 def twin_key(sc: dict) -> str:
-    """Scenario without the control mode and the diagnosis switch: the monitor twin of a response arm."""
+    """Scenario without the control mode, the diagnosis switch, the view and the channel: the monitor twin of a
+    response arm (in monitor mode none of these changes the simulated network; the verification budget and the
+    attacker's report policy are kept)."""
     s = json.loads(json.dumps(sc))
-    s["control"].pop("mode", None)
-    s["control"].pop("diagnose", None)
-    s["control"].pop("thresholds", None)
+    for k in ("mode", "diagnose", "thresholds", "view", "channel"):
+        s["control"].pop(k, None)
     for k in ("campaign", "description", "split"):
         s.pop(k, None)
     return cp.canonical(s)
