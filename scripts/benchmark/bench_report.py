@@ -297,25 +297,36 @@ def r1r2_table(R: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def window_auc(series_dirs, meta: pd.DataFrame, methods=None) -> pd.DataFrame:
-    rows = []
+def window_auc(series_dirs, meta: pd.DataFrame, ml_series: Path | None = None, methods=None) -> pd.DataFrame:
+    """Window-level PR-AUC (with the prevalence of windows containing an executed action) and ROC-AUC on the test
+    split, per experiment, profile, method and budget, pooled over the exposure arms ("all") and per arm. Fixed
+    detectors come from the series dirs, learned ones (and the metadata-only control) from the evaluation output.
+    Windows of one scenario are not independent: these are descriptive, not tests."""
     test = meta[meta.split == "test"].set_index("scenario_id")
+    parts, labs = [], []
     for d in series_dirs:
-        S = pd.read_parquet(Path(d) / "series")
-        F = pd.read_parquet(Path(d) / "features", columns=["scenario_id", "budget", "t", "label_exec"])
-        S = S[S.scenario_id.isin(test.index)]
-        lab = F.groupby(["scenario_id", "t"]).label_exec.max().rename("y").reset_index()
-        S = S.merge(lab, on=["scenario_id", "t"], how="inner")
-        S["profile"] = S.scenario_id.map(test.profile)
-        S["exp"] = S.scenario_id.map(test.exp)
-        for (ex, prof, meth, b), g in S.groupby(["exp", "profile", "method", "budget"]):
-            if methods and meth not in methods:
-                continue
-            y = g.y.to_numpy()
+        S = pd.read_parquet(Path(d) / "series", columns=["scenario_id", "budget", "method", "t", "score"])
+        parts.append(S[S.scenario_id.isin(test.index)])
+        F = pd.read_parquet(Path(d) / "features", columns=["scenario_id", "t", "label_exec"])
+        labs.append(F[F.scenario_id.isin(test.index)].groupby(["scenario_id", "t"]).label_exec.max().rename("y"))
+    if ml_series is not None and Path(ml_series).exists():
+        M = pd.read_parquet(ml_series, columns=["scenario_id", "budget", "method", "t", "score"])
+        parts.append(M[M.scenario_id.isin(test.index)])
+    S = pd.concat(parts, ignore_index=True).merge(pd.concat(labs).reset_index(), on=["scenario_id", "t"], how="inner")
+    for c in ("profile", "exp", "exposure"):
+        S[c] = S.scenario_id.map(test[c])
+    rows = []
+    for keys, g in S.groupby(["exp", "profile", "method", "budget"]):
+        if methods and keys[2] not in methods:
+            continue
+        for arm, ga in [("all", g)] + list(g.groupby("exposure")):
+            y = ga.y.to_numpy()
             if y.sum() == 0 or y.sum() == len(y):
                 continue
-            rows.append(dict(exp=ex, profile=prof, method=meth, budget=b, n_windows=len(y), prevalence=float(y.mean()),
-                             pr_auc=float(average_precision_score(y, g.score)), roc_auc=float(roc_auc_score(y, g.score))))
+            rows.append(dict(zip(["exp", "profile", "method", "budget"], keys), exposure=arm, n_windows=len(y),
+                             n_scenarios=ga.scenario_id.nunique(), prevalence=float(y.mean()),
+                             pr_auc=float(average_precision_score(y, ga.score)),
+                             roc_auc=float(roc_auc_score(y, ga.score))))
     return pd.DataFrame(rows)
 
 
@@ -372,7 +383,7 @@ def fig_budget(T1: pd.DataFrame, out: Path, arm: str) -> None:
 def fig_delay(R: pd.DataFrame, out: Path, budget_q: float, arm: str) -> None:
     meths = ["cusum_node_src", "glr_ctrl", "glr_endpoint", "glr_quantum", "glr_joint_full"]
     ep = R[(R.kind == "attack") & (R.n_actions > 0) & R.method.isin(meths) & ((R.budget == -1) | (R.budget == budget_q))
-           & (R.exp == "main") & (R.exposure == arm)]
+           & (R.exp == "main") & (R.exposure == arm) & (R.profile == "ideal")]
     conds = [c for c in ("abort", "operation_success") if c in ep.condition.unique()]
     if not conds:
         return
@@ -384,7 +395,7 @@ def fig_delay(R: pd.DataFrame, out: Path, budget_q: float, arm: str) -> None:
             d = ep[(ep.condition == c) & (ep.method == m)].delay_action_s.to_numpy(float)
             if len(d):
                 ax.plot(grid, [np.mean(np.isfinite(d) & (d <= x)) for x in grid], label=m)
-        ax.set_title(c, fontsize=9)
+        ax.set_title(f"{c} (ideal profile)", fontsize=9)
         ax.set_xlabel("delay since first action (s)", fontsize=8)
         ax.set_ylim(0, 1)
     axes[0, 0].set_ylabel("P(detected by delay); censored in denominator", fontsize=8)
@@ -452,7 +463,10 @@ def main() -> int:
     write(T5, out, "T5_r1r2", "Controlled ambiguity case: R1/R2 with shortest vs diverse routing")
     write(T1[(T1.budget >= 0)], out, "T6_budget", "Detection vs G3 measurement budget (quantum and joint views)")
     if a.series:
-        write(window_auc(a.series, meta), out, "T7_window_auc", "Window-level PR-AUC (with prevalence) and ROC-AUC")
+        write(window_auc(a.series, meta, Path(a.eval) / "ml_series.parquet"), out, "T7_window_auc",
+              "Window-level PR-AUC (with prevalence) and ROC-AUC, test split",
+              "Includes the learned detectors and the metadata-only control (ml_lr_meta). Windows are not "
+              "independent; descriptive only.")
         write(sampling_cost(a.series, meta), out, "T10_sampling_cost",
               "Steady cost of the measurement policy: application pairs consumed per hour")
         write(saturation(a.series, meta), out, "T11_saturation",

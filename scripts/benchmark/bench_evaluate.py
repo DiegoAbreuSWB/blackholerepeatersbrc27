@@ -243,6 +243,8 @@ def main() -> int:
             # OOD scenarios are scored by the in-distribution models: refit is not allowed, so re-score them
             mls_ood, _ = learned_series_ood(F, M, ind, ood_ids, a.train_split, a.calib_split, log)
             mls = pd.concat([mls, mls_ood], ignore_index=True)
+        if len(mls):
+            mls.to_parquet(out / "ml_series.parquet", index=False)   # learned score series (all splits)
         S = pd.concat([S, mls], ignore_index=True)
     ind_M = M[~M.scenario_id.isin(ood_ids)]
     fixed = sorted(set(a.fixed_calib_splits.split(",")) | {a.calib_split})

@@ -301,6 +301,8 @@ def main() -> int:
     ap.add_argument("--extra", nargs="*", default=[], help="key=value pairs computed elsewhere (documented)")
     ap.add_argument("--out", required=True)
     ap.add_argument("--check")
+    ap.add_argument("--render", nargs=2, metavar=("TEMPLATE", "OUT"),
+                    help="Markdown template with {{key}} placeholders, rendered with the same values")
     a = ap.parse_args()
     rep, out = Path(a.report), Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -321,9 +323,16 @@ def main() -> int:
         W = prep(pd.read_csv(rep / "T7_window_auc.csv"))
         for r in W.itertuples():
             pre = "" if r.exp == "main" else f"{r.exp}/"
-            S.put(f"auc/{pre}{r.prof}/{r.method}/{r.btok}/pr", num(r.pr_auc, 2))
-            S.put(f"auc/{pre}{r.prof}/{r.method}/{r.btok}/roc", num(r.roc_auc, 2))
-            S.put(f"auc/{pre}{r.prof}/{r.method}/{r.btok}/prev", num(r.prevalence, 3))
+            arm = getattr(r, "arm", "all")
+            S.put(f"auc/{pre}{r.prof}/{arm}/{r.method}/{r.btok}/pr", num(r.pr_auc, 2))
+            S.put(f"auc/{pre}{r.prof}/{arm}/{r.method}/{r.btok}/roc", num(r.roc_auc, 2))
+            S.put(f"auc/{pre}{r.prof}/{arm}/{r.method}/{r.btok}/prev", num(r.prevalence, 3))
+    if (rep / "T11_saturation.csv").exists():
+        Q = prep(pd.read_csv(rep / "T11_saturation.csv"))
+        for r in Q.itertuples():
+            k = f"sat/{r.exp}/{r.prof}/{r.arm}/{r.condition}"
+            S.put(f"{k}/rejected", pct(r.rejected))
+            S.put(f"{k}/delivered", pct(r.delivered))
     if a.dry:
         D = pd.read_csv(a.dry)
         S.put("design/scenarios", str(len(D)))
@@ -339,6 +348,16 @@ def main() -> int:
         k, v = kv.split("=", 1)
         S.put(k, v)
     (out / "numbers.tex").write_text(S.tex(), encoding="utf-8")
+    if a.render:
+        tpl = Path(a.render[0]).read_text(encoding="utf-8")
+        missing = sorted({k for k in re.findall(r"\{\{([^}]*)\}\}", tpl) if k not in S.kv})
+        if missing:
+            print("render: missing keys:", missing)
+            return 1
+        md = lambda v: v.replace(r"\%", "%").replace(r"$\infty$", "∞").replace(r"\,", " ")   # noqa: E731
+        Path(a.render[1]).write_text(re.sub(r"\{\{([^}]*)\}\}", lambda m: md(S.kv[m.group(1)]), tpl),
+                                     encoding="utf-8")
+        print(f"rendered {a.render[1]}")
     print(f"{len(S.kv)} keys; tables: {sorted(p.name for p in out.glob('tab_*.tex'))}")
     return check(Path(a.check), S) if a.check else 0
 
