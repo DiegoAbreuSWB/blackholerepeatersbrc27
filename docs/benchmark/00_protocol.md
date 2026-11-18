@@ -83,7 +83,7 @@ Gêmeos de condição (mesma semente) compartilham tráfego, colocação e alvo 
 | `r1r2` (ideal) | 160 | 2000–2007 | 2/2/4 |
 | `ood_er_{low,diag}` (ideal) | 2 × 15 | 3000–3002 | só teste |
 
-Total: 795 cenários. O `scripts/benchmark/dry_check.py` construiu todos sem simular: grafos conexos, exposição e splits conferidos (`results/benchmark/final/dry_check.csv`).
+Total: 790 cenários (3 × 120 + 2 × 80 + 2 × 40 + 160 + 2 × 15; correção aritmética em 2026-11-18 de um total digitado como 795, sem mudança de desenho). O `scripts/benchmark/dry_check.py` construiu todos sem simular: grafos conexos, exposição e splits conferidos (`results/benchmark/final/dry_check.csv`).
 
 ## 5. Métodos
 
