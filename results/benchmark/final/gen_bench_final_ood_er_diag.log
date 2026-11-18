@@ -1,0 +1,4 @@
+
+### 2026-11-18 09:13:43 C:\Users\diego.abreu\Documents\Desenvolvimento\BlackHoleRepeaters\quantum-repeater-attacks\.venv\Scripts\python.exe scripts/framework_generate.py configs\benchmark\final\bench_final_ood_er_diag.yaml --out results\datasets\bench_final_ood_er_diag --workers 7
+15 of 15 scenarios pending
+15 scenarios in 275.4s wall with 7 worker(s): {'ok': 15}

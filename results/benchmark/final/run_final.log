@@ -1,0 +1,33 @@
+15:28:29 bench_final_main_ideal_low: generate attempt 1
+16:10:59 bench_final_main_ideal_low: generate attempt 2
+16:27:23 bench_final_main_ideal_low: generated
+16:29:00 bench_final_main_ideal_low: series rc=0
+16:29:00 bench_final_main_ideal_diag: generate attempt 1
+16:57:21 bench_final_main_ideal_diag: generated
+16:59:07 bench_final_main_ideal_diag: series rc=0
+16:59:07 bench_final_r1r2: generate attempt 1
+08:58:01 bench_final_r1r2: generated
+09:04:59 bench_final_r1r2: series rc=0
+09:04:59 bench_final_ood_er_low: generate attempt 1
+09:10:54 bench_final_ood_er_low: generate attempt 2
+09:13:19 bench_final_ood_er_low: generated
+09:13:43 bench_final_ood_er_low: series rc=0
+09:13:43 bench_final_ood_er_diag: generate attempt 1
+09:18:41 bench_final_ood_er_diag: generated
+09:19:05 bench_final_ood_er_diag: series rc=0
+09:19:06 bench_final_main_ideal_diagq05: generate attempt 1
+09:40:58 bench_final_main_ideal_diagq05: generated
+09:42:08 bench_final_main_ideal_diagq05: series rc=0
+09:42:08 bench_final_main_nvdet_diag: generate attempt 1
+10:13:15 bench_final_main_nvdet_diag: generated
+10:14:28 bench_final_main_nvdet_diag: series rc=0
+10:14:28 bench_final_main_nvdet_low: generate attempt 1
+10:39:18 bench_final_main_nvdet_low: generated
+10:40:09 bench_final_main_nvdet_low: series rc=0
+10:40:09 bench_final_main_nv09_diag: generate attempt 1
+10:56:49 bench_final_main_nv09_diag: generated
+10:57:27 bench_final_main_nv09_diag: series rc=0
+10:57:27 bench_final_main_nv09_low: generate attempt 1
+11:09:32 bench_final_main_nv09_low: generated
+11:10:00 bench_final_main_nv09_low: series rc=0
+DONE {'bench_final_main_ideal_low': 'generated; series rc=0', 'bench_final_main_ideal_diag': 'generated; series rc=0', 'bench_final_r1r2': 'generated; series rc=0', 'bench_final_ood_er_low': 'generated; series rc=0', 'bench_final_ood_er_diag': 'generated; series rc=0', 'bench_final_main_ideal_diagq05': 'generated; series rc=0', 'bench_final_main_nvdet_diag': 'generated; series rc=0', 'bench_final_main_nvdet_low': 'generated; series rc=0', 'bench_final_main_nv09_diag': 'generated; series rc=0', 'bench_final_main_nv09_low': 'generated; series rc=0'}

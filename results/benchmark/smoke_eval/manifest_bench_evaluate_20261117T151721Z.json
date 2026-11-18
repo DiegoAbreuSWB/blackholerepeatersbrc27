@@ -1,0 +1,26 @@
+{
+  "timestamp_utc": "2026-11-17T15:17:21.629690+00:00",
+  "python": "3.12.14",
+  "platform": "Windows-11-10.0.26100-SP0",
+  "packages": {
+    "sequence": "1.3.1",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "networkx": "3.7",
+    "pandas": "3.1.0"
+  },
+  "qra_src_sha256": "a554bd1d5ed39cfa28cd7052432d2ac0f6a372e6c6003fdafc57be1f61e02edf",
+  "command": "scripts/benchmark/bench_evaluate.py --series results/benchmark/smoke_series::results/datasets/bench_smoke --out results/benchmark/smoke_eval --calib-split train --test-split train",
+  "series": [
+    "results/benchmark/smoke_series::results/datasets/bench_smoke"
+  ],
+  "ood": [],
+  "out": "results/benchmark/smoke_eval",
+  "ml": false,
+  "train_split": "train",
+  "calib_split": "train",
+  "test_split": "train",
+  "fa_per_hour": 1.0,
+  "window_s": 60.0,
+  "step_s": 5.0
+}

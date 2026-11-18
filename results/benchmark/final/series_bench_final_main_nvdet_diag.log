@@ -1,0 +1,3 @@
+
+### 2026-11-18 10:13:15 C:\Users\diego.abreu\Documents\Desenvolvimento\BlackHoleRepeaters\quantum-repeater-attacks\.venv\Scripts\python.exe scripts/benchmark/bench_series.py results\datasets\bench_final_main_nvdet_diag --out results/benchmark/final/series/bench_final_main_nvdet_diag --workers 7 --force
+80 scenarios; shards failed []; missing []

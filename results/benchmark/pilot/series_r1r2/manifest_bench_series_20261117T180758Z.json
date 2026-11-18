@@ -1,0 +1,20 @@
+{
+  "timestamp_utc": "2026-11-17T18:07:58.657869+00:00",
+  "python": "3.12.14",
+  "platform": "Windows-11-10.0.26100-SP0",
+  "packages": {
+    "sequence": "1.3.1",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "networkx": "3.7",
+    "pandas": "3.1.0"
+  },
+  "qra_src_sha256": "2c9315491201e367034817d5961e620d79299ec78b5ab18890a98bfeafc889df",
+  "qra_generator_src_sha256": "c33bc1386a8baf5cfd0d641050b2d77aba5cea80cde1f84c7dd5db4023d876a6",
+  "command": "scripts/benchmark/bench_series.py results/datasets/bench_pilot_r1r2 --out results/benchmark/pilot/series_r1r2 --workers 4",
+  "root": "results\\datasets\\bench_pilot_r1r2",
+  "n_scenarios": 61,
+  "window_s": 60.0,
+  "step_s": 5.0,
+  "workers": 4
+}

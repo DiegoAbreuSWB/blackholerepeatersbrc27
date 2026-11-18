@@ -1,0 +1,12 @@
+
+### 2026-11-18 09:05:00 C:\Users\diego.abreu\Documents\Desenvolvimento\BlackHoleRepeaters\quantum-repeater-attacks\.venv\Scripts\python.exe scripts/framework_generate.py configs\benchmark\final\bench_final_ood_er_low.yaml --out results\datasets\bench_final_ood_er_low --workers 7
+15 of 15 scenarios pending
+15 scenarios in 299.2s wall with 7 worker(s): {'ok': 14, 'error': 1}
+  cd7e2866e629fa03 error: .lib.check_status
+PermissionError: [WinError 32] Failed to open local file 'results/datasets/bench_final_ood_er_low/view=features/table=features_window_1s__d10000000000_l0_b0.05/scenario=b40178be20e82571/part-0.parquet'. Detail: [Windows error 32] O arquivo já está sendo usado por outro processo.
+
+
+
+### 2026-11-18 09:10:54 C:\Users\diego.abreu\Documents\Desenvolvimento\BlackHoleRepeaters\quantum-repeater-attacks\.venv\Scripts\python.exe scripts/framework_generate.py configs\benchmark\final\bench_final_ood_er_low.yaml --out results\datasets\bench_final_ood_er_low --workers 7
+1 of 15 scenarios pending
+15 scenarios in 116.3s wall with 7 worker(s): {'cached': 14, 'ok': 1}

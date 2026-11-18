@@ -1,0 +1,4 @@
+
+### 2026-11-17 16:59:07 C:\Users\diego.abreu\Documents\Desenvolvimento\BlackHoleRepeaters\quantum-repeater-attacks\.venv\Scripts\python.exe scripts/framework_generate.py configs\benchmark\final\bench_final_r1r2.yaml --out results\datasets\bench_final_r1r2 --workers 7
+160 of 160 scenarios pending
+160 scenarios in 57511.8s wall with 7 worker(s): {'ok': 160}

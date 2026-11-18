@@ -1,0 +1,23 @@
+C:\Users\diego.abreu\Documents\Desenvolvimento\BlackHoleRepeaters\quantum-repeater-attacks\scripts\benchmark\forward_check.py:96: Pandas4Warning: The 'lsuffix' and 'rsuffix' keywords in DataFrame.join are deprecated and will be removed in a future version. Use the 'suffixes' keyword instead.
+  aff = df[df.cls == "affected"].join(lam0, on=["profile", "hops"], rsuffix="0")
+             profile          condition  attacked    n  kappa_mean  kappa_pred_mean  abs_err
+0              ideal       benign_avail     False  171       1.000            1.000    0.000
+1              ideal       benign_integ     False  393       0.353            0.353    0.000
+2              ideal  operation_success      True  250       0.011            0.000    0.333
+3  nv_phenom_v2_p0.9       benign_avail     False  192       0.999            1.000    0.198
+4  nv_phenom_v2_p0.9       benign_integ     False  392       0.358            0.361    0.068
+5  nv_phenom_v2_p0.9  operation_success      True  244      -0.014            0.000    0.357
+6    nv_phenom_v2_p1       benign_avail     False   56       0.969            1.000    0.156
+7    nv_phenom_v2_p1       benign_integ     False   72       0.562            0.594    0.120
+8    nv_phenom_v2_p1  operation_success      True   28      -0.028            0.000    0.358
+profile            axis
+ideal              lx      0.000
+                   ly      0.000
+                   lz      0.000
+nv_phenom_v2_p0.9  lx      0.378
+                   ly      0.378
+                   lz      0.110
+nv_phenom_v2_p1    lx      0.136
+                   ly      0.136
+                   lz      0.043
+Name: rel_err, dtype: float64

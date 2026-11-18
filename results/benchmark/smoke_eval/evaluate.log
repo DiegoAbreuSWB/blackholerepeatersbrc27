@@ -1,0 +1,13 @@
+10 scenarios; splits {'train': 10}; ood 0
+thresholds: 52
+  eval 10cc62b28720b83c benign_integ nv_phenom_v2_p0.9
+  eval 62d0821042751b51 none ideal
+  eval 64c5cc5ae3b50349 none nv_phenom_v2_p0.9
+  eval 74c9b289c069eadf operation_success nv_phenom_v2_p0.9
+  eval 996a740022a9d589 operation_success ideal
+  eval b26a3b80249e9003 abort nv_phenom_v2_p0.9
+  eval c32fd09a5f750d39 benign_avail nv_phenom_v2_p0.9
+  eval c84fbf7c175122dc abort ideal
+  eval cd395686b995e115 benign_integ ideal
+  eval f06a8f41705985cc benign_avail ideal
+rows 260

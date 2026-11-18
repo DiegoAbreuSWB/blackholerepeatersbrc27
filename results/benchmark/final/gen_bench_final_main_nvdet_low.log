@@ -1,0 +1,5 @@
+
+### 2026-11-18 10:14:28 C:\Users\diego.abreu\Documents\Desenvolvimento\BlackHoleRepeaters\quantum-repeater-attacks\.venv\Scripts\python.exe scripts/framework_generate.py configs\benchmark\final\bench_final_main_nvdet_low.yaml --out results\datasets\bench_final_main_nvdet_low --workers 7
+80 of 80 scenarios pending
+80 scenarios in 1476.2s wall with 7 worker(s): {'ok': 80}
+  warning: 8 attacked scenario(s) executed no malicious action: 107fb70753531659, 2d8b23d23f89910e, 698ad9e61bd83d94, a2f2936007692b55, bb1c4ae29c7251a9, e719ecd29630521a, f55bcf85ca4dcb76, fb5c7252c95a17f4

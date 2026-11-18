@@ -1,0 +1,7 @@
+profile,condition,attacked,n,kappa_mean,kappa_pred_mean,abs_err
+ideal,benign_avail,False,4,1.0,1.0,0.0
+ideal,benign_integ,False,14,0.2916666666666666,0.29166666666666663,5.551115123125783e-17
+ideal,operation_success,True,10,0.06666666666666667,0.0,0.33333333333333337
+nv_phenom_v2_p0.9,benign_avail,False,3,1.2147631329907553,1.0,0.21476313299075533
+nv_phenom_v2_p0.9,benign_integ,False,12,0.2909012844652757,0.29166666666666663,0.052780791421674904
+nv_phenom_v2_p0.9,operation_success,True,9,0.048563292049642055,0.0,0.3541652679587

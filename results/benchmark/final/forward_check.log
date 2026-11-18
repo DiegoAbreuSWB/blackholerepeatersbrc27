@@ -1,0 +1,28 @@
+C:\Users\diego.abreu\Documents\Desenvolvimento\BlackHoleRepeaters\quantum-repeater-attacks\scripts\benchmark\forward_check.py:96: Pandas4Warning: The 'lsuffix' and 'rsuffix' keywords in DataFrame.join are deprecated and will be removed in a future version. Use the 'suffixes' keyword instead.
+  aff = df[df.cls == "affected"].join(lam0, on=["profile", "hops"], rsuffix="0")
+              profile          condition  attacked     n  kappa_mean  kappa_pred_mean  abs_err
+0               ideal              abort     False   558       1.000            1.000    0.000
+1               ideal              abort      True   134       1.000            1.000    0.000
+2               ideal       benign_avail     False  2537       1.000            1.000    0.000
+3               ideal       benign_integ     False  4841       0.414            0.414    0.000
+4               ideal  operation_success     False   551       1.000            1.000    0.000
+5               ideal  operation_success      True  2808      -0.005            0.000    0.334
+6   nv_phenom_v2_p0.9       benign_avail     False   359       1.006            1.000    0.173
+7   nv_phenom_v2_p0.9       benign_integ     False   727       0.424            0.423    0.071
+8   nv_phenom_v2_p0.9  operation_success      True   410      -0.003            0.000    0.358
+9     nv_phenom_v2_p1              abort     False     1       1.083            1.000    0.083
+10    nv_phenom_v2_p1       benign_avail     False   672       0.988            1.000    0.163
+11    nv_phenom_v2_p1       benign_integ     False  1418       0.359            0.357    0.058
+12    nv_phenom_v2_p1  operation_success     False     1       1.083            1.000    0.083
+13    nv_phenom_v2_p1  operation_success      True   917       0.006            0.000    0.358
+profile            axis
+ideal              lx      0.000
+                   ly      0.000
+                   lz      0.000
+nv_phenom_v2_p0.9  lx      0.126
+                   ly      0.126
+                   lz      0.039
+nv_phenom_v2_p1    lx      0.100
+                   ly      0.100
+                   lz      0.030
+Name: rel_err, dtype: float64

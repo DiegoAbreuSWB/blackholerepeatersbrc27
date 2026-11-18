@@ -1,0 +1,594 @@
+790 scenarios; splits {'test': 410, 'val': 190, 'train': 190}; ood 30
+  ml main:ideal ml_lr_endpoint b=0.0 val_ap=0.281 {'C': 0.01}
+  ml main:ideal ml_tree_endpoint b=0.0 val_ap=0.243 {'max_depth': 5, 'min_samples_leaf': 20}
+  ml main:ideal ml_knn_endpoint b=0.0 val_ap=0.269 {'n_neighbors': 45}
+  ml main:ideal ml_nb_endpoint b=0.0 val_ap=0.270 {'var_smoothing': 0.001}
+  ml main:ideal ml_lr_ctrl_full b=0.0 val_ap=0.295 {'C': 0.01}
+  ml main:ideal ml_tree_ctrl_full b=0.0 val_ap=0.248 {'max_depth': 5, 'min_samples_leaf': 20}
+  ml main:ideal ml_knn_ctrl_full b=0.0 val_ap=0.299 {'n_neighbors': 45}
+  ml main:ideal ml_nb_ctrl_full b=0.0 val_ap=0.297 {'var_smoothing': 1e-09}
+  ml main:ideal ml_lr_quantum b=0.05 val_ap=0.160 {'C': 0.1}
+  ml main:ideal ml_tree_quantum b=0.05 val_ap=0.140 {'max_depth': 3, 'min_samples_leaf': 5}
+  ml main:ideal ml_knn_quantum b=0.05 val_ap=0.127 {'n_neighbors': 15}
+  ml main:ideal ml_nb_quantum b=0.05 val_ap=0.145 {'var_smoothing': 1e-09}
+  ml main:ideal ml_lr_quantum b=0.2 val_ap=0.244 {'C': 10.0}
+  ml main:ideal ml_tree_quantum b=0.2 val_ap=0.195 {'max_depth': 3, 'min_samples_leaf': 5}
+  ml main:ideal ml_knn_quantum b=0.2 val_ap=0.143 {'n_neighbors': 45}
+  ml main:ideal ml_nb_quantum b=0.2 val_ap=0.224 {'var_smoothing': 0.001}
+  ml main:ideal ml_lr_quantum b=1.0 val_ap=0.359 {'C': 1.0}
+  ml main:ideal ml_tree_quantum b=1.0 val_ap=0.351 {'max_depth': 5, 'min_samples_leaf': 20}
+  ml main:ideal ml_knn_quantum b=1.0 val_ap=0.279 {'n_neighbors': 45}
+  ml main:ideal ml_nb_quantum b=1.0 val_ap=0.334 {'var_smoothing': 1e-09}
+  ml main:ideal ml_lr_joint b=0.05 val_ap=0.304 {'C': 0.01}
+  ml main:ideal ml_tree_joint b=0.05 val_ap=0.248 {'max_depth': 5, 'min_samples_leaf': 20}
+  ml main:ideal ml_knn_joint b=0.05 val_ap=0.262 {'n_neighbors': 45}
+  ml main:ideal ml_nb_joint b=0.05 val_ap=0.284 {'var_smoothing': 0.001}
+  ml main:ideal ml_lr_joint b=0.2 val_ap=0.372 {'C': 0.1}
+  ml main:ideal ml_tree_joint b=0.2 val_ap=0.303 {'max_depth': 5, 'min_samples_leaf': 5}
+  ml main:ideal ml_knn_joint b=0.2 val_ap=0.357 {'n_neighbors': 45}
+  ml main:ideal ml_nb_joint b=0.2 val_ap=0.330 {'var_smoothing': 0.001}
+  ml main:ideal ml_lr_joint b=1.0 val_ap=0.489 {'C': 0.1}
+  ml main:ideal ml_tree_joint b=1.0 val_ap=0.382 {'max_depth': 3, 'min_samples_leaf': 5}
+  ml main:ideal ml_knn_joint b=1.0 val_ap=0.487 {'n_neighbors': 45}
+  ml main:ideal ml_nb_joint b=1.0 val_ap=0.382 {'var_smoothing': 0.001}
+  ml main:ideal ml_lr_joint_full b=0.05 val_ap=0.316 {'C': 0.01}
+  ml main:ideal ml_tree_joint_full b=0.05 val_ap=0.251 {'max_depth': 3, 'min_samples_leaf': 5}
+  ml main:ideal ml_knn_joint_full b=0.05 val_ap=0.304 {'n_neighbors': 45}
+  ml main:ideal ml_nb_joint_full b=0.05 val_ap=0.312 {'var_smoothing': 0.001}
+  ml main:ideal ml_lr_joint_full b=0.2 val_ap=0.389 {'C': 0.01}
+  ml main:ideal ml_tree_joint_full b=0.2 val_ap=0.305 {'max_depth': 5, 'min_samples_leaf': 5}
+  ml main:ideal ml_knn_joint_full b=0.2 val_ap=0.375 {'n_neighbors': 45}
+  ml main:ideal ml_nb_joint_full b=0.2 val_ap=0.359 {'var_smoothing': 0.001}
+  ml main:ideal ml_lr_joint_full b=1.0 val_ap=0.492 {'C': 0.1}
+  ml main:ideal ml_tree_joint_full b=1.0 val_ap=0.404 {'max_depth': 5, 'min_samples_leaf': 20}
+  ml main:ideal ml_knn_joint_full b=1.0 val_ap=0.497 {'n_neighbors': 45}
+  ml main:ideal ml_nb_joint_full b=1.0 val_ap=0.409 {'var_smoothing': 1e-09}
+  ml main:ideal ml_lr_meta b=0.0 val_ap=0.119 {'C': 0.01}
+  ml main:nv_phenom_v2_p0.9 ml_lr_endpoint b=0.0 val_ap=0.214 {'C': 0.01}
+  ml main:nv_phenom_v2_p0.9 ml_tree_endpoint b=0.0 val_ap=0.123 {'max_depth': 8, 'min_samples_leaf': 20}
+  ml main:nv_phenom_v2_p0.9 ml_knn_endpoint b=0.0 val_ap=0.210 {'n_neighbors': 45}
+  ml main:nv_phenom_v2_p0.9 ml_nb_endpoint b=0.0 val_ap=0.261 {'var_smoothing': 1e-09}
+  ml main:nv_phenom_v2_p0.9 ml_lr_ctrl_full b=0.0 val_ap=0.222 {'C': 0.01}
+  ml main:nv_phenom_v2_p0.9 ml_tree_ctrl_full b=0.0 val_ap=0.129 {'max_depth': 8, 'min_samples_leaf': 20}
+  ml main:nv_phenom_v2_p0.9 ml_knn_ctrl_full b=0.0 val_ap=0.245 {'n_neighbors': 45}
+  ml main:nv_phenom_v2_p0.9 ml_nb_ctrl_full b=0.0 val_ap=0.262 {'var_smoothing': 1e-09}
+  ml main:nv_phenom_v2_p0.9 ml_lr_quantum b=0.05 val_ap=0.076 {'C': 0.01}
+  ml main:nv_phenom_v2_p0.9 ml_tree_quantum b=0.05 val_ap=0.074 {'max_depth': 8, 'min_samples_leaf': 5}
+  ml main:nv_phenom_v2_p0.9 ml_knn_quantum b=0.05 val_ap=0.071 {'n_neighbors': 45}
+  ml main:nv_phenom_v2_p0.9 ml_nb_quantum b=0.05 val_ap=0.090 {'var_smoothing': 0.001}
+  ml main:nv_phenom_v2_p0.9 ml_lr_quantum b=0.2 val_ap=0.123 {'C': 0.01}
+  ml main:nv_phenom_v2_p0.9 ml_tree_quantum b=0.2 val_ap=0.103 {'max_depth': 8, 'min_samples_leaf': 20}
+  ml main:nv_phenom_v2_p0.9 ml_knn_quantum b=0.2 val_ap=0.091 {'n_neighbors': 5}
+  ml main:nv_phenom_v2_p0.9 ml_nb_quantum b=0.2 val_ap=0.094 {'var_smoothing': 0.001}
+  ml main:nv_phenom_v2_p0.9 ml_lr_quantum b=1.0 val_ap=0.083 {'C': 10.0}
+  ml main:nv_phenom_v2_p0.9 ml_tree_quantum b=1.0 val_ap=0.197 {'max_depth': 3, 'min_samples_leaf': 5}
+  ml main:nv_phenom_v2_p0.9 ml_knn_quantum b=1.0 val_ap=0.088 {'n_neighbors': 5}
+  ml main:nv_phenom_v2_p0.9 ml_nb_quantum b=1.0 val_ap=0.352 {'var_smoothing': 0.001}
+  ml main:nv_phenom_v2_p0.9 ml_lr_joint b=0.05 val_ap=0.163 {'C': 0.01}
+  ml main:nv_phenom_v2_p0.9 ml_tree_joint b=0.05 val_ap=0.134 {'max_depth': 3, 'min_samples_leaf': 20}
+  ml main:nv_phenom_v2_p0.9 ml_knn_joint b=0.05 val_ap=0.136 {'n_neighbors': 45}
+  ml main:nv_phenom_v2_p0.9 ml_nb_joint b=0.05 val_ap=0.246 {'var_smoothing': 1e-09}
+  ml main:nv_phenom_v2_p0.9 ml_lr_joint b=0.2 val_ap=0.212 {'C': 0.01}
+  ml main:nv_phenom_v2_p0.9 ml_tree_joint b=0.2 val_ap=0.100 {'max_depth': 3, 'min_samples_leaf': 20}
+  ml main:nv_phenom_v2_p0.9 ml_knn_joint b=0.2 val_ap=0.179 {'n_neighbors': 45}
+  ml main:nv_phenom_v2_p0.9 ml_nb_joint b=0.2 val_ap=0.253 {'var_smoothing': 0.001}
+  ml main:nv_phenom_v2_p0.9 ml_lr_joint b=1.0 val_ap=0.216 {'C': 0.01}
+  ml main:nv_phenom_v2_p0.9 ml_tree_joint b=1.0 val_ap=0.167 {'max_depth': 5, 'min_samples_leaf': 20}
+  ml main:nv_phenom_v2_p0.9 ml_knn_joint b=1.0 val_ap=0.167 {'n_neighbors': 45}
+  ml main:nv_phenom_v2_p0.9 ml_nb_joint b=1.0 val_ap=0.382 {'var_smoothing': 1e-09}
+  ml main:nv_phenom_v2_p0.9 ml_lr_joint_full b=0.05 val_ap=0.169 {'C': 0.01}
+  ml main:nv_phenom_v2_p0.9 ml_tree_joint_full b=0.05 val_ap=0.135 {'max_depth': 8, 'min_samples_leaf': 5}
+  ml main:nv_phenom_v2_p0.9 ml_knn_joint_full b=0.05 val_ap=0.182 {'n_neighbors': 45}
+  ml main:nv_phenom_v2_p0.9 ml_nb_joint_full b=0.05 val_ap=0.264 {'var_smoothing': 0.001}
+  ml main:nv_phenom_v2_p0.9 ml_lr_joint_full b=0.2 val_ap=0.210 {'C': 0.01}
+  ml main:nv_phenom_v2_p0.9 ml_tree_joint_full b=0.2 val_ap=0.100 {'max_depth': 3, 'min_samples_leaf': 20}
+  ml main:nv_phenom_v2_p0.9 ml_knn_joint_full b=0.2 val_ap=0.197 {'n_neighbors': 45}
+  ml main:nv_phenom_v2_p0.9 ml_nb_joint_full b=0.2 val_ap=0.258 {'var_smoothing': 0.001}
+  ml main:nv_phenom_v2_p0.9 ml_lr_joint_full b=1.0 val_ap=0.223 {'C': 0.01}
+  ml main:nv_phenom_v2_p0.9 ml_tree_joint_full b=1.0 val_ap=0.169 {'max_depth': 5, 'min_samples_leaf': 20}
+  ml main:nv_phenom_v2_p0.9 ml_knn_joint_full b=1.0 val_ap=0.236 {'n_neighbors': 45}
+  ml main:nv_phenom_v2_p0.9 ml_nb_joint_full b=1.0 val_ap=0.347 {'var_smoothing': 1e-09}
+  ml main:nv_phenom_v2_p0.9 ml_lr_meta b=0.0 val_ap=0.055 {'C': 1.0}
+  ml main:nv_phenom_v2_p1 ml_lr_endpoint b=0.0 val_ap=0.341 {'C': 0.01}
+  ml main:nv_phenom_v2_p1 ml_tree_endpoint b=0.0 val_ap=0.403 {'max_depth': 8, 'min_samples_leaf': 20}
+  ml main:nv_phenom_v2_p1 ml_knn_endpoint b=0.0 val_ap=0.419 {'n_neighbors': 45}
+  ml main:nv_phenom_v2_p1 ml_nb_endpoint b=0.0 val_ap=0.376 {'var_smoothing': 0.001}
+  ml main:nv_phenom_v2_p1 ml_lr_ctrl_full b=0.0 val_ap=0.452 {'C': 10.0}
+  ml main:nv_phenom_v2_p1 ml_tree_ctrl_full b=0.0 val_ap=0.473 {'max_depth': 8, 'min_samples_leaf': 20}
+  ml main:nv_phenom_v2_p1 ml_knn_ctrl_full b=0.0 val_ap=0.503 {'n_neighbors': 45}
+  ml main:nv_phenom_v2_p1 ml_nb_ctrl_full b=0.0 val_ap=0.427 {'var_smoothing': 1e-09}
+  ml main:nv_phenom_v2_p1 ml_lr_quantum b=0.05 val_ap=0.156 {'C': 0.1}
+  ml main:nv_phenom_v2_p1 ml_tree_quantum b=0.05 val_ap=0.160 {'max_depth': 8, 'min_samples_leaf': 5}
+  ml main:nv_phenom_v2_p1 ml_knn_quantum b=0.05 val_ap=0.155 {'n_neighbors': 15}
+  ml main:nv_phenom_v2_p1 ml_nb_quantum b=0.05 val_ap=0.144 {'var_smoothing': 0.001}
+  ml main:nv_phenom_v2_p1 ml_lr_quantum b=0.2 val_ap=0.166 {'C': 10.0}
+  ml main:nv_phenom_v2_p1 ml_tree_quantum b=0.2 val_ap=0.160 {'max_depth': 5, 'min_samples_leaf': 20}
+  ml main:nv_phenom_v2_p1 ml_knn_quantum b=0.2 val_ap=0.141 {'n_neighbors': 15}
+  ml main:nv_phenom_v2_p1 ml_nb_quantum b=0.2 val_ap=0.181 {'var_smoothing': 0.001}
+  ml main:nv_phenom_v2_p1 ml_lr_quantum b=1.0 val_ap=0.177 {'C': 0.01}
+  ml main:nv_phenom_v2_p1 ml_tree_quantum b=1.0 val_ap=0.196 {'max_depth': 5, 'min_samples_leaf': 20}
+  ml main:nv_phenom_v2_p1 ml_knn_quantum b=1.0 val_ap=0.225 {'n_neighbors': 45}
+  ml main:nv_phenom_v2_p1 ml_nb_quantum b=1.0 val_ap=0.220 {'var_smoothing': 0.001}
+  ml main:nv_phenom_v2_p1 ml_lr_joint b=0.05 val_ap=0.361 {'C': 0.01}
+  ml main:nv_phenom_v2_p1 ml_tree_joint b=0.05 val_ap=0.389 {'max_depth': 5, 'min_samples_leaf': 5}
+  ml main:nv_phenom_v2_p1 ml_knn_joint b=0.05 val_ap=0.294 {'n_neighbors': 45}
+  ml main:nv_phenom_v2_p1 ml_nb_joint b=0.05 val_ap=0.372 {'var_smoothing': 0.001}
+  ml main:nv_phenom_v2_p1 ml_lr_joint b=0.2 val_ap=0.364 {'C': 0.1}
+  ml main:nv_phenom_v2_p1 ml_tree_joint b=0.2 val_ap=0.417 {'max_depth': 8, 'min_samples_leaf': 20}
+  ml main:nv_phenom_v2_p1 ml_knn_joint b=0.2 val_ap=0.405 {'n_neighbors': 45}
+  ml main:nv_phenom_v2_p1 ml_nb_joint b=0.2 val_ap=0.387 {'var_smoothing': 1e-09}
+  ml main:nv_phenom_v2_p1 ml_lr_joint b=1.0 val_ap=0.398 {'C': 0.01}
+  ml main:nv_phenom_v2_p1 ml_tree_joint b=1.0 val_ap=0.429 {'max_depth': 5, 'min_samples_leaf': 20}
+  ml main:nv_phenom_v2_p1 ml_knn_joint b=1.0 val_ap=0.453 {'n_neighbors': 45}
+  ml main:nv_phenom_v2_p1 ml_nb_joint b=1.0 val_ap=0.391 {'var_smoothing': 1e-09}
+  ml main:nv_phenom_v2_p1 ml_lr_joint_full b=0.05 val_ap=0.433 {'C': 10.0}
+  ml main:nv_phenom_v2_p1 ml_tree_joint_full b=0.05 val_ap=0.450 {'max_depth': 5, 'min_samples_leaf': 5}
+  ml main:nv_phenom_v2_p1 ml_knn_joint_full b=0.05 val_ap=0.394 {'n_neighbors': 45}
+  ml main:nv_phenom_v2_p1 ml_nb_joint_full b=0.05 val_ap=0.425 {'var_smoothing': 0.001}
+  ml main:nv_phenom_v2_p1 ml_lr_joint_full b=0.2 val_ap=0.469 {'C': 1.0}
+  ml main:nv_phenom_v2_p1 ml_tree_joint_full b=0.2 val_ap=0.465 {'max_depth': 5, 'min_samples_leaf': 5}
+  ml main:nv_phenom_v2_p1 ml_knn_joint_full b=0.2 val_ap=0.470 {'n_neighbors': 45}
+  ml main:nv_phenom_v2_p1 ml_nb_joint_full b=0.2 val_ap=0.435 {'var_smoothing': 1e-09}
+  ml main:nv_phenom_v2_p1 ml_lr_joint_full b=1.0 val_ap=0.509 {'C': 1.0}
+  ml main:nv_phenom_v2_p1 ml_tree_joint_full b=1.0 val_ap=0.488 {'max_depth': 5, 'min_samples_leaf': 20}
+  ml main:nv_phenom_v2_p1 ml_knn_joint_full b=1.0 val_ap=0.548 {'n_neighbors': 45}
+  ml main:nv_phenom_v2_p1 ml_nb_joint_full b=1.0 val_ap=0.447 {'var_smoothing': 0.001}
+  ml main:nv_phenom_v2_p1 ml_lr_meta b=0.0 val_ap=0.151 {'C': 0.1}
+  ml r1r2:ideal ml_lr_endpoint b=0.0 val_ap=0.417 {'C': 0.01}
+  ml r1r2:ideal ml_tree_endpoint b=0.0 val_ap=0.400 {'max_depth': 8, 'min_samples_leaf': 20}
+  ml r1r2:ideal ml_knn_endpoint b=0.0 val_ap=0.490 {'n_neighbors': 45}
+  ml r1r2:ideal ml_nb_endpoint b=0.0 val_ap=0.403 {'var_smoothing': 1e-09}
+  ml r1r2:ideal ml_lr_ctrl_full b=0.0 val_ap=0.436 {'C': 0.1}
+  ml r1r2:ideal ml_tree_ctrl_full b=0.0 val_ap=0.468 {'max_depth': 8, 'min_samples_leaf': 20}
+  ml r1r2:ideal ml_knn_ctrl_full b=0.0 val_ap=0.523 {'n_neighbors': 15}
+  ml r1r2:ideal ml_nb_ctrl_full b=0.0 val_ap=0.405 {'var_smoothing': 1e-09}
+  ml r1r2:ideal ml_lr_quantum b=0.05 val_ap=0.270 {'C': 0.1}
+  ml r1r2:ideal ml_tree_quantum b=0.05 val_ap=0.293 {'max_depth': 3, 'min_samples_leaf': 5}
+  ml r1r2:ideal ml_knn_quantum b=0.05 val_ap=0.230 {'n_neighbors': 15}
+  ml r1r2:ideal ml_nb_quantum b=0.05 val_ap=0.279 {'var_smoothing': 1e-09}
+  ml r1r2:ideal ml_lr_quantum b=0.2 val_ap=0.368 {'C': 0.1}
+  ml r1r2:ideal ml_tree_quantum b=0.2 val_ap=0.265 {'max_depth': 8, 'min_samples_leaf': 20}
+  ml r1r2:ideal ml_knn_quantum b=0.2 val_ap=0.230 {'n_neighbors': 45}
+  ml r1r2:ideal ml_nb_quantum b=0.2 val_ap=0.347 {'var_smoothing': 0.001}
+  ml r1r2:ideal ml_lr_quantum b=1.0 val_ap=0.557 {'C': 0.1}
+  ml r1r2:ideal ml_tree_quantum b=1.0 val_ap=0.525 {'max_depth': 5, 'min_samples_leaf': 5}
+  ml r1r2:ideal ml_knn_quantum b=1.0 val_ap=0.469 {'n_neighbors': 15}
+  ml r1r2:ideal ml_nb_quantum b=1.0 val_ap=0.464 {'var_smoothing': 1e-09}
+  ml r1r2:ideal ml_lr_joint b=0.05 val_ap=0.520 {'C': 0.1}
+  ml r1r2:ideal ml_tree_joint b=0.05 val_ap=0.451 {'max_depth': 3, 'min_samples_leaf': 20}
+  ml r1r2:ideal ml_knn_joint b=0.05 val_ap=0.576 {'n_neighbors': 45}
+  ml r1r2:ideal ml_nb_joint b=0.05 val_ap=0.431 {'var_smoothing': 1e-09}
+  ml r1r2:ideal ml_lr_joint b=0.2 val_ap=0.591 {'C': 0.01}
+  ml r1r2:ideal ml_tree_joint b=0.2 val_ap=0.515 {'max_depth': 5, 'min_samples_leaf': 20}
+  ml r1r2:ideal ml_knn_joint b=0.2 val_ap=0.569 {'n_neighbors': 45}
+  ml r1r2:ideal ml_nb_joint b=0.2 val_ap=0.485 {'var_smoothing': 1e-09}
+  ml r1r2:ideal ml_lr_joint b=1.0 val_ap=0.761 {'C': 0.01}
+  ml r1r2:ideal ml_tree_joint b=1.0 val_ap=0.660 {'max_depth': 5, 'min_samples_leaf': 20}
+  ml r1r2:ideal ml_knn_joint b=1.0 val_ap=0.714 {'n_neighbors': 45}
+  ml r1r2:ideal ml_nb_joint b=1.0 val_ap=0.538 {'var_smoothing': 1e-09}
+  ml r1r2:ideal ml_lr_joint_full b=0.05 val_ap=0.544 {'C': 0.1}
+  ml r1r2:ideal ml_tree_joint_full b=0.05 val_ap=0.423 {'max_depth': 3, 'min_samples_leaf': 20}
+  ml r1r2:ideal ml_knn_joint_full b=0.05 val_ap=0.610 {'n_neighbors': 45}
+  ml r1r2:ideal ml_nb_joint_full b=0.05 val_ap=0.442 {'var_smoothing': 1e-09}
+  ml r1r2:ideal ml_lr_joint_full b=0.2 val_ap=0.603 {'C': 0.01}
+  ml r1r2:ideal ml_tree_joint_full b=0.2 val_ap=0.505 {'max_depth': 5, 'min_samples_leaf': 20}
+  ml r1r2:ideal ml_knn_joint_full b=0.2 val_ap=0.618 {'n_neighbors': 45}
+  ml r1r2:ideal ml_nb_joint_full b=0.2 val_ap=0.509 {'var_smoothing': 0.001}
+  ml r1r2:ideal ml_lr_joint_full b=1.0 val_ap=0.776 {'C': 0.1}
+  ml r1r2:ideal ml_tree_joint_full b=1.0 val_ap=0.710 {'max_depth': 5, 'min_samples_leaf': 20}
+  ml r1r2:ideal ml_knn_joint_full b=1.0 val_ap=0.759 {'n_neighbors': 45}
+  ml r1r2:ideal ml_nb_joint_full b=1.0 val_ap=0.559 {'var_smoothing': 0.001}
+  ml r1r2:ideal ml_lr_meta b=0.0 val_ap=0.174 {'C': 0.01}
+calibration: fixed detectors on splits ['train', 'val']; learned detectors on [val]
+thresholds: 308
+  eval 00723ef093f98a01 abort ideal
+  eval 018ca8ee83d5440b benign_integ nv_phenom_v2_p1
+  eval 01ca71614c9b3ac5 none ideal
+  eval 01ec0f46e6a4bc0e benign_integ ideal
+  eval 027344fc5e3a60c9 benign_avail ideal
+  eval 02beead42c8c6f12 benign_avail ideal
+  eval 03210ede3ba61d89 benign_avail ideal
+  eval 036aebdbd3809266 abort nv_phenom_v2_p0.9
+  eval 049c5da50eba069c benign_integ ideal
+  eval 054216ed5218445d abort nv_phenom_v2_p0.9
+  eval 07688ae927c0ca29 benign_avail ideal
+  eval 078d28c155c27db8 benign_integ nv_phenom_v2_p1
+  eval 07c795f369326ea3 benign_integ ideal
+  eval 08add4210d0ebe60 abort ideal
+  eval 09471e61879772de benign_avail ideal
+  eval 09932ecb931b1e2d abort nv_phenom_v2_p1
+  eval 0a0c1911fca5ab8d operation_success ideal
+  eval 0b84fb26a7c41b55 operation_success nv_phenom_v2_p1
+  eval 0bf4ccd365551f6b abort nv_phenom_v2_p1
+  eval 0c380c8173fb478f benign_avail ideal
+  eval 0c40b7468aeb73df none nv_phenom_v2_p1
+  eval 0cee52059a6f72fe operation_success ideal
+  eval 0cef791611034772 none ideal
+  eval 0d0c7a70a2dfd344 abort ideal
+  eval 0e65316cce4f5f07 none ideal
+  eval 0ecb22a78e3ec164 benign_integ ideal
+  eval 0f8025a85bc52748 benign_avail nv_phenom_v2_p1
+  eval 0fd8e4a6d57fe0ee abort ideal
+  eval 0ffa0ced4c14df06 operation_success nv_phenom_v2_p1
+  eval 10f6ab5b641df501 abort ideal
+  eval 117d866c6dc7fdfb benign_integ ideal
+  eval 12291248509e28ec benign_integ ideal
+  eval 12692d63a14e6455 none ideal
+  eval 139131d81493d2be operation_success nv_phenom_v2_p1
+  eval 13ace0aa4acc7e57 abort nv_phenom_v2_p0.9
+  eval 140090e7551dc718 operation_success ideal
+  eval 142cd260ff925bd1 operation_success ideal
+  eval 1443f892f26e19fc benign_avail ideal
+  eval 14cbbee7c88bf4f2 benign_integ nv_phenom_v2_p0.9
+  eval 1502f2399038f3c6 none nv_phenom_v2_p1
+  eval 157c72f4b15802fc none nv_phenom_v2_p1
+  eval 158f42e59f0421df benign_integ ideal
+  eval 15cdee133ef208c0 operation_success ideal
+  eval 16c1f54be3bb8268 none ideal
+  eval 16f49d4f04386950 none ideal
+  eval 1761772923f1ec09 none ideal
+  eval 1779a4b6d72a4923 none ideal
+  eval 179ebe61bfe729f8 none ideal
+  eval 19389b4d5595a7fe benign_avail ideal
+  eval 194d15c34132a61a none nv_phenom_v2_p1
+  eval 19d8234e3f093e20 benign_avail ideal
+  eval 1a12f9fe461706db none ideal
+  eval 1b0c64b62c1928d3 benign_integ nv_phenom_v2_p0.9
+  eval 1bf51b89461b3607 none nv_phenom_v2_p1
+  eval 1c22939bdc4c4dab abort nv_phenom_v2_p1
+  eval 1d1589d987c822d8 operation_success nv_phenom_v2_p1
+  eval 1d3277cceeefa9d4 operation_success ideal
+  eval 1f0f7fbac57c282a operation_success ideal
+  eval 200d1e3585c1703f benign_avail ideal
+  eval 21ec2d16ff750c3f benign_integ nv_phenom_v2_p0.9
+  eval 24074ffc161f19e1 none ideal
+  eval 25bf18b1e00f356a none nv_phenom_v2_p1
+  eval 2612019c6308bde6 none ideal
+  eval 26523e8689092162 benign_integ ideal
+  eval 26541235e8c3e88b benign_integ ideal
+  eval 26a30e858588f256 benign_integ ideal
+  eval 27f95d0f20b96fbe benign_integ nv_phenom_v2_p0.9
+  eval 29f4f0ab3b15136a none ideal
+  eval 2a94fe1ba7c82865 benign_avail ideal
+  eval 2b438e2ca8b262fd benign_integ ideal
+  eval 2b9f8c42399ff83f benign_integ ideal
+  eval 2cd02721efbf878b benign_integ ideal
+  eval 2d2240ef8a779fb5 benign_avail ideal
+  eval 2d8b23d23f89910e abort nv_phenom_v2_p1
+  eval 2e39ea996274648b abort ideal
+  eval 2ed5f0c2197a7933 operation_success ideal
+  eval 2ee7ba317f7f1fff abort ideal
+  eval 31d1e4862be72e17 benign_avail ideal
+  eval 32834febe5e331db none nv_phenom_v2_p0.9
+  eval 328fb8ea7d40ff95 operation_success ideal
+  eval 32c723fa9217ef91 benign_avail ideal
+  eval 33c65d6dccdd16fa abort ideal
+  eval 34cfe9640f574b64 abort ideal
+  eval 3597eb17dda7afc0 benign_integ ideal
+  eval 359b67c8897f7708 benign_integ ideal
+  eval 368bab436cc12eed operation_success ideal
+  eval 381b5cc57c6e8e0a benign_avail ideal
+  eval 386915173fc0a1f3 benign_avail ideal
+  eval 38d4b06db4a2e0e0 benign_avail ideal
+  eval 3926ac65b0abdedb benign_avail nv_phenom_v2_p1
+  eval 39fb43e1dd05c74e benign_avail nv_phenom_v2_p1
+  eval 3aad34cddb62a97b benign_integ nv_phenom_v2_p1
+  eval 3baf09bf82db7fb2 benign_integ nv_phenom_v2_p1
+  eval 3bc9ae97499e8e33 benign_integ ideal
+  eval 3be2a85e853aedcd benign_avail nv_phenom_v2_p1
+  eval 3c1f38e353715e78 operation_success nv_phenom_v2_p0.9
+  eval 3e407c26d1f65930 benign_avail ideal
+  eval 3ec42fa85e9ed052 none ideal
+  eval 3f326550edcba4d5 abort ideal
+  eval 3fcc128bd317faa9 none ideal
+  eval 3ffa72e4f7747d56 operation_success ideal
+  eval 435258c8bc1e0db0 benign_avail nv_phenom_v2_p1
+  eval 4406c135d3fe6fdd abort ideal
+  eval 446b755a50e0d30a abort nv_phenom_v2_p0.9
+  eval 4569f1140f1c3c11 operation_success ideal
+  eval 456cf2958ffee178 none ideal
+  eval 45ec8fe956eb9932 benign_integ ideal
+  eval 45fa2bd87726047c none ideal
+  eval 472c063ec4dba028 none ideal
+  eval 473a184016e62ede none nv_phenom_v2_p0.9
+  eval 47860a2c40b77a79 benign_integ ideal
+  eval 47f989d6aca0b582 benign_integ ideal
+  eval 4996fea838c593b0 benign_integ ideal
+  eval 4a3d2bdb9a783689 abort ideal
+  eval 4b17e1f0e54bf041 none ideal
+  eval 4b4a55c25fe18fde benign_avail nv_phenom_v2_p1
+  eval 4b750a429ba7738b benign_integ ideal
+  eval 4beddee39a1f858f abort ideal
+  eval 4c4aad931c85c826 benign_integ ideal
+  eval 4cac714792576ec8 benign_avail nv_phenom_v2_p1
+  eval 4caf2696d8dc0d76 benign_avail nv_phenom_v2_p0.9
+  eval 4efa63765b67023c benign_integ ideal
+  eval 4f35f52baaca164f benign_avail ideal
+  eval 4f512c9d254a8883 operation_success ideal
+  eval 513d5371f704fcda benign_integ ideal
+  eval 51c47fae9cfcda14 benign_avail nv_phenom_v2_p1
+  eval 5244d96fc098818b abort ideal
+  eval 5253eac934a4ad7d operation_success ideal
+  eval 52d0cdf2eb9a42d1 benign_avail nv_phenom_v2_p0.9
+  eval 53e185dce4961044 abort nv_phenom_v2_p0.9
+  eval 53e5ad0970be7330 none nv_phenom_v2_p1
+  eval 53ed5ebdb47c92ef none nv_phenom_v2_p1
+  eval 54b2e88220de1388 abort ideal
+  eval 54da11567010419b operation_success ideal
+  eval 55b35545188f31a6 benign_integ ideal
+  eval 55fd5e0cab2a1e91 none ideal
+  eval 57031e7ad4496eb7 none ideal
+  eval 575897d05d4c7302 benign_integ ideal
+  eval 5761bf088c4a636a benign_avail nv_phenom_v2_p1
+  eval 58023b27e7b40940 none nv_phenom_v2_p1
+  eval 5992f24fa6a9ae2c benign_integ nv_phenom_v2_p0.9
+  eval 59b1061a8cce31aa none ideal
+  eval 59b492c76a05f109 benign_avail ideal
+  eval 59c3856f561aec4e none ideal
+  eval 5a14b8d3e720cade abort ideal
+  eval 5af8ffa87202f0be operation_success ideal
+  eval 5c3f3746ac2c9067 operation_success ideal
+  eval 5d39a29e37d1fa56 operation_success ideal
+  eval 5d8a205f25b54c47 operation_success ideal
+  eval 6018cce8f6a76a23 abort nv_phenom_v2_p0.9
+  eval 6194b112fae4e573 benign_integ ideal
+  eval 61b841184dc3eed3 operation_success ideal
+  eval 625f7a96d1fc9452 benign_integ nv_phenom_v2_p1
+  eval 62dffa486af2af8b benign_integ ideal
+  eval 633111dc6e97bbd5 operation_success ideal
+  eval 6334734a671a5534 abort ideal
+  eval 645ef7788abbf839 none ideal
+  eval 64da0cbbb6dc8e66 benign_avail ideal
+  eval 6583fccb767f6bd9 benign_avail ideal
+  eval 65d0e2b38a8050c2 benign_integ ideal
+  eval 65d86f4b5789f71c benign_integ ideal
+  eval 6642bf63e5f25c04 none ideal
+  eval 66d29f120aec61bb none ideal
+  eval 671cfc6fc22810a7 none nv_phenom_v2_p1
+  eval 672f37e6467a8f56 abort ideal
+  eval 696283d6f529066b none ideal
+  eval 69b22cd28524328e abort ideal
+  eval 69fab97046f77e47 none nv_phenom_v2_p0.9
+  eval 6a06088a8b566c8a benign_avail ideal
+  eval 6b593b87f25bb96c benign_avail nv_phenom_v2_p1
+  eval 6c2d86cf5a479749 operation_success ideal
+  eval 6ce25a0f1448ac2e operation_success ideal
+  eval 6e62dc13d5ad321b benign_integ nv_phenom_v2_p1
+  eval 70600b2117e026d6 none ideal
+  eval 70bc8f09ea9fbea2 abort nv_phenom_v2_p0.9
+  eval 717cba3e94facfa2 benign_integ ideal
+  eval 723d9405228e5638 abort ideal
+  eval 7306884e18e07bb9 none ideal
+  eval 7329cef186f47385 none nv_phenom_v2_p1
+  eval 73abf5bedcaa4b26 abort ideal
+  eval 73b293c579bca8ef operation_success ideal
+  eval 7400800e0162e88a operation_success ideal
+  eval 74360a48431b5e0f none ideal
+  eval 743797b20ecd516a none nv_phenom_v2_p0.9
+  eval 749d192be26684cd operation_success nv_phenom_v2_p1
+  eval 7528cb1e3f48bd15 benign_integ ideal
+  eval 75e879950c0207c2 none nv_phenom_v2_p1
+  eval 768d11c001604dd0 none ideal
+  eval 76ae470c016f890d operation_success ideal
+  eval 77f3b524ab640675 benign_integ nv_phenom_v2_p1
+  eval 77fa42c2a40d7d2e benign_integ ideal
+  eval 78d271268a55ac1b benign_integ ideal
+  eval 78f638a515a17ecd none ideal
+  eval 7ae6a6147b5769cf benign_avail nv_phenom_v2_p0.9
+  eval 7b517eda680db885 benign_avail nv_phenom_v2_p0.9
+  eval 7bbbc5d709eba23c benign_avail ideal
+  eval 7c0420eb8ccf14f4 abort nv_phenom_v2_p1
+  eval 7ca5500ce818573e operation_success nv_phenom_v2_p1
+  eval 7d14ef857d097bd6 abort ideal
+  eval 7da73b88477e91c5 benign_integ ideal
+  eval 7ec07c0bae513e6a operation_success ideal
+  eval 7ee63db20d772d89 abort ideal
+  eval 7eff5287a1704d22 benign_avail ideal
+  eval 8055b03c44ec6ad6 operation_success nv_phenom_v2_p0.9
+  eval 8262f07266c40b74 benign_integ ideal
+  eval 826412cd9b3f921d benign_integ nv_phenom_v2_p1
+  eval 826c2c67cb02c4b0 operation_success ideal
+  eval 836ac2c83be7bafe none nv_phenom_v2_p1
+  eval 844cc9590b2d8d54 operation_success ideal
+  eval 84f6afb6d5b5bd64 operation_success ideal
+  eval 861b059f77a46125 abort ideal
+  eval 86f0106837f50d7e benign_integ ideal
+  eval 87771fd07b9af33c operation_success ideal
+  eval 884dc6bae7f941da operation_success ideal
+  eval 88c71199e1effe23 benign_avail nv_phenom_v2_p0.9
+  eval 88dfb37e50c1f123 abort ideal
+  eval 88efbb9d70f7d370 none ideal
+  eval 89b5240d891a32d3 none ideal
+  eval 8a2d52406af47731 operation_success nv_phenom_v2_p1
+  eval 8b2dc974d766f871 operation_success nv_phenom_v2_p1
+  eval 8b9b85aafbfb45ef operation_success ideal
+  eval 8bb0c04ab4ebe674 operation_success ideal
+  eval 8bf108082578a276 abort ideal
+  eval 8c4d5ec4801ac70f abort ideal
+  eval 8c6f1fd7e7528794 abort ideal
+  eval 8c6f881a026f5f0a benign_avail ideal
+  eval 8d00ad28f04ecb34 benign_avail ideal
+  eval 8e01e78532c5f558 operation_success ideal
+  eval 8e2c2195ae213205 benign_avail ideal
+  eval 8f0d7f59f889aa8f benign_integ ideal
+  eval 912da41a2b552908 none ideal
+  eval 923709cde7b40e52 none ideal
+  eval 93846713a08be9c7 benign_avail nv_phenom_v2_p1
+  eval 94ea1ae00b6c345b operation_success ideal
+  eval 95312db27347817c abort ideal
+  eval 955a425652cee1c3 benign_avail ideal
+  eval 959144ab63494f3c benign_avail nv_phenom_v2_p1
+  eval 95b3c209493b0c99 abort ideal
+  eval 95cf735684b83c04 benign_avail ideal
+  eval 96154ad58083aeb3 benign_integ ideal
+  eval 97b23cf03d83a94e benign_avail ideal
+  eval 97bcbf6139f7050a abort ideal
+  eval 9893fa64fa7f2056 operation_success nv_phenom_v2_p1
+  eval 99acfb643021e6d0 none nv_phenom_v2_p1
+  eval 99b9ba6224e6f80f operation_success nv_phenom_v2_p0.9
+  eval 99c9f192b127026f benign_integ nv_phenom_v2_p1
+  eval 9a00f91c6ccfd103 operation_success ideal
+  eval 9a24e2f777ce7c4d none ideal
+  eval 9a60be9bbc41c82c benign_integ nv_phenom_v2_p0.9
+  eval 9b6fc28d965b9e63 abort nv_phenom_v2_p1
+  eval 9be73565dfec1322 benign_avail ideal
+  eval 9c4679cbfa333af7 none ideal
+  eval 9d91a37e49042f1d benign_integ ideal
+  eval 9ee0ec824459e322 operation_success ideal
+  eval 9ee90e4e99dff38b benign_avail ideal
+  eval a0511bb32d16e7ae benign_integ ideal
+  eval a07c41191745843f abort ideal
+  eval a179cb9cf95267bf abort ideal
+  eval a29e681a3c4365c3 operation_success ideal
+  eval a2f2936007692b55 operation_success nv_phenom_v2_p1
+  eval a3c38146dc2cd7dd operation_success ideal
+  eval a5371710621e7b5e abort ideal
+  eval a53b437bf5db52b6 benign_integ ideal
+  eval a5b361f7cd6e33af abort ideal
+  eval a5e98aff7472c5d2 abort nv_phenom_v2_p1
+  eval a6170b672f82f763 benign_integ nv_phenom_v2_p1
+  eval a664e079790063b4 none nv_phenom_v2_p0.9
+  eval a75b98181bd2dc5e operation_success ideal
+  eval a99016cde172e02f operation_success nv_phenom_v2_p0.9
+  eval a9a18e651d384caf benign_avail ideal
+  eval aaab0481d931e681 none ideal
+  eval ab1f7c0f5ff80105 operation_success ideal
+  eval ab5edaa675ec5487 operation_success ideal
+  eval ad8d864dd02c81ae abort ideal
+  eval ae4b3240d2358e24 benign_avail ideal
+  eval afa0567bca2385bf abort ideal
+  eval afe4c9afe1ac75f7 none nv_phenom_v2_p0.9
+  eval b091e71b35ef6f2f benign_integ ideal
+  eval b1ad8e2fc0089e05 none nv_phenom_v2_p0.9
+  eval b200c056561cb2cb benign_integ ideal
+  eval b272fb97b0d50c50 benign_avail ideal
+  eval b40178be20e82571 benign_avail ideal
+  eval b47f48990ea5efa9 benign_avail nv_phenom_v2_p1
+  eval b62b82b41f4c1e93 benign_integ ideal
+  eval b68bebae2be6f518 operation_success ideal
+  eval b6ea3f96d7a8f814 abort ideal
+  eval b889f6524d9a1b64 none ideal
+  eval ba06f865efeeb4ee none ideal
+  eval ba82e2ad2f20794d benign_integ ideal
+  eval bada08b3f9306f45 benign_avail nv_phenom_v2_p1
+  eval bb1c4ae29c7251a9 operation_success nv_phenom_v2_p1
+  eval bb374de64cf5841d benign_avail ideal
+  eval bb6e63ea89c5ccff operation_success ideal
+  eval bbbd223d11072ae5 benign_integ nv_phenom_v2_p1
+  eval bbc226d959e972af benign_integ ideal
+  eval bc7b7e66d1e9476e benign_integ ideal
+  eval bd02c19133becee0 operation_success nv_phenom_v2_p0.9
+  eval bd08664efb45afa4 abort ideal
+  eval bd214da8b338cc67 abort ideal
+  eval be4bfec9fdc251e9 operation_success nv_phenom_v2_p1
+  eval be8c6f2b84578641 none nv_phenom_v2_p0.9
+  eval c0225ec6d87a58ee abort ideal
+  eval c025881313a06132 benign_integ nv_phenom_v2_p1
+  eval c0300fd6cb192ee9 abort nv_phenom_v2_p1
+  eval c12e6fee6c840b68 benign_avail ideal
+  eval c2085c110f26b3e8 benign_integ nv_phenom_v2_p1
+  eval c20ad5902ea904ba abort ideal
+  eval c30111397c0f9fa8 operation_success ideal
+  eval c39539b3055bbe8d operation_success nv_phenom_v2_p1
+  eval c3e8a575b1c383e0 abort ideal
+  eval c559198ee938ac91 benign_integ ideal
+  eval c57896f1af2ec9f2 none ideal
+  eval c6003d028a8945b5 operation_success ideal
+  eval c6073417e73608c3 benign_integ ideal
+  eval c63d0a77223ac27a benign_integ nv_phenom_v2_p0.9
+  eval c6c1469fafee18ef none ideal
+  eval c72151d7f2d9089e benign_avail nv_phenom_v2_p0.9
+  eval c7587129d02e0c60 benign_integ ideal
+  eval c79a2fdf585ff861 none ideal
+  eval c84dffde3a154a4b abort ideal
+  eval c8c1fe4e9641da28 abort ideal
+  eval c9b5e5e17642efe3 benign_integ nv_phenom_v2_p1
+  eval ca0d046dcadbdda9 benign_integ ideal
+  eval ca5d431fab66e6c4 benign_avail ideal
+  eval caf8365868bf6e21 benign_avail ideal
+  eval cb1051ae4e153fcb operation_success ideal
+  eval cb20f4ffef5c6b29 benign_avail ideal
+  eval cc37eb083dcac1ae benign_avail ideal
+  eval cd7e2866e629fa03 none ideal
+  eval cf335167b66fa5d9 abort ideal
+  eval cf6002e2af20e3ad none ideal
+  eval cff79b5271ae7a03 benign_integ ideal
+  eval d0f07678dabf6ae3 benign_avail ideal
+  eval d16fff9426a1266f operation_success ideal
+  eval d1b2e3b66ca05d57 operation_success nv_phenom_v2_p0.9
+  eval d1cb64b79769d951 benign_avail ideal
+  eval d2c9d30fe0221835 none ideal
+  eval d4c341eff602f1b4 benign_avail nv_phenom_v2_p0.9
+  eval d4d63aaf34520985 benign_integ nv_phenom_v2_p0.9
+  eval d4fcadb6164bd34f operation_success ideal
+  eval d7095d1731c2a05f benign_integ ideal
+  eval d71eac5bcb34c321 abort nv_phenom_v2_p1
+  eval d755bc0764df4fe3 operation_success ideal
+  eval d83a4fbc7d078370 abort ideal
+  eval d95cc8f917092909 benign_integ nv_phenom_v2_p1
+  eval d98802cf033fb8fe none nv_phenom_v2_p1
+  eval d9b26d3de8b2e150 benign_avail ideal
+  eval d9bdd42dbc65d745 operation_success ideal
+  eval d9fd968de700b4fc none ideal
+  eval db32a7415bcdd7ff benign_avail ideal
+  eval dbb6974b9126f8b3 abort ideal
+  eval dbc9b1991ec2b312 operation_success nv_phenom_v2_p0.9
+  eval dd2334f304b8c65a benign_integ ideal
+  eval ddfb2e3faa9aca8f benign_integ ideal
+  eval de0074a18456742d benign_avail ideal
+  eval de5dbd6aa1978bbe none ideal
+  eval de971cbe2774233f abort nv_phenom_v2_p1
+  eval dea9dabf94321c28 none ideal
+  eval df0be2a06c97948a none nv_phenom_v2_p1
+  eval df6fdec2b991e7f2 none ideal
+  eval e11554ca7c01bc93 operation_success ideal
+  eval e25f207e9dc20d2d abort ideal
+  eval e2c528ada84f6e96 abort ideal
+  eval e341ce2bb0039ac4 abort ideal
+  eval e43d9a282a27542a benign_avail ideal
+  eval e444916c16c2c97a benign_avail ideal
+  eval e48fafe95c214752 none ideal
+  eval e511bef2b3b26299 none ideal
+  eval e63e56ca625fae99 benign_avail ideal
+  eval e67109f3c3c2f25f benign_avail ideal
+  eval e6905c0aa4af037e none ideal
+  eval e719ecd29630521a abort nv_phenom_v2_p1
+  eval e7e040f6b819e24d none ideal
+  eval e88b9f13f120c089 benign_avail ideal
+  eval ead1c5e0a1bac57d operation_success ideal
+  eval eb2c8aa1fb2a2822 abort ideal
+  eval eb46d3ca03a37e5e operation_success nv_phenom_v2_p1
+  eval ebc0f3979845f1a3 operation_success ideal
+  eval ed21148de29d1ce3 abort nv_phenom_v2_p1
+  eval ed223adca47e538c benign_avail ideal
+  eval ed88082ebcb598e8 benign_avail ideal
+  eval ed93bf8b4acad562 none ideal
+  eval edaa4b3fa0dd4019 abort ideal
+  eval edc6fbd8c90da9cb abort ideal
+  eval edcaee8b560485d1 operation_success nv_phenom_v2_p1
+  eval ede2062f9a08f2bf abort nv_phenom_v2_p0.9
+  eval ef3dc5b154f24788 benign_avail ideal
+  eval ef63ce2753bb1e21 benign_integ ideal
+  eval f131a314bfd5d0ca none ideal
+  eval f231d79f8b813d2b benign_integ ideal
+  eval f2b017a5e8cadc43 benign_avail nv_phenom_v2_p1
+  eval f31778c7b5dbc143 abort ideal
+  eval f32a9e9b2cab0cdf operation_success ideal
+  eval f40e157cc03e17c5 benign_avail ideal
+  eval f4504113e807337b abort ideal
+  eval f48c80bca1fc1c52 benign_avail nv_phenom_v2_p0.9
+  eval f55bcf85ca4dcb76 abort nv_phenom_v2_p1
+  eval f63c9779554652f5 benign_avail ideal
+  eval f660ce88310642ee operation_success nv_phenom_v2_p0.9
+  eval f781f9a13171697a abort ideal
+  eval f7ef17accddc0b0f abort ideal
+  eval f85b367f67fdad08 abort nv_phenom_v2_p1
+  eval fa2358ab504d7901 operation_success ideal
+  eval fa629965fd84d858 none ideal
+  eval fb04f31d8a8d18d0 operation_success ideal
+  eval fb5c7252c95a17f4 operation_success nv_phenom_v2_p1
+  eval fbed7512b29ded71 abort nv_phenom_v2_p1
+  eval fc1995a634713445 benign_avail nv_phenom_v2_p1
+  eval fc7b4e4881d397b3 abort nv_phenom_v2_p1
+  eval fcd6cc3cd8885347 benign_integ nv_phenom_v2_p1
+rows 31540

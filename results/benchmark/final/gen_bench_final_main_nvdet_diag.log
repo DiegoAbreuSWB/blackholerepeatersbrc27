@@ -1,0 +1,4 @@
+
+### 2026-11-18 09:42:08 C:\Users\diego.abreu\Documents\Desenvolvimento\BlackHoleRepeaters\quantum-repeater-attacks\.venv\Scripts\python.exe scripts/framework_generate.py configs\benchmark\final\bench_final_main_nvdet_diag.yaml --out results\datasets\bench_final_main_nvdet_diag --workers 7
+80 of 80 scenarios pending
+80 scenarios in 1851.5s wall with 7 worker(s): {'ok': 80}

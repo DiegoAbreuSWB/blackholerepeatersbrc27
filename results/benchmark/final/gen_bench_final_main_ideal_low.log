@@ -1,0 +1,10 @@
+
+### 2026-11-17 15:28:29 C:\Users\diego.abreu\Documents\Desenvolvimento\BlackHoleRepeaters\quantum-repeater-attacks\.venv\Scripts\python.exe scripts/framework_generate.py configs\benchmark\final\bench_final_main_ideal_low.yaml --out results\datasets\bench_final_main_ideal_low --workers 7
+120 scenarios in 2526.7s wall with 7 worker(s): {'ok': 105}
+  warning: 9 attacked scenario(s) executed no malicious action: 08916747c85ff397, 0a806c5384f7c1b1, 36f4ccd62370fcd8, 5af8ffa87202f0be, 68a9797e38a20c01, 7f4c7683e8137b88, 85ec95386304dc94, c8c1fe4e9641da28, f32a9e9b2cab0cdf
+  error: shard(s) exited abnormally {0: 3221226505} (see _runs/shard<k>.out)
+  error: 15 scenario(s) without a result (rerun to resume): 1bba7ed225495caa, 52ecb17c1a5da64f, 96154ad58083aeb3, f4504113e807337b, d55a22f3d4fa4d69, a4e4ee9b2532c8ed, 70600b2117e026d6, 59b1061a8cce31aa, 0ac0ddd63fca62a7, ec4ba8f85d443be2, 47860a2c40b77a79, 2e39ea996274648b, 359c6304993003a7, e75d640759a6916b, 84f6afb6d5b5bd64
+
+### 2026-11-17 16:10:59 C:\Users\diego.abreu\Documents\Desenvolvimento\BlackHoleRepeaters\quantum-repeater-attacks\.venv\Scripts\python.exe scripts/framework_generate.py configs\benchmark\final\bench_final_main_ideal_low.yaml --out results\datasets\bench_final_main_ideal_low --workers 7
+120 scenarios in 958.7s wall with 7 worker(s): {'cached': 105, 'ok': 15}
+  warning: 10 attacked scenario(s) executed no malicious action: 08916747c85ff397, 0a806c5384f7c1b1, 2e39ea996274648b, 36f4ccd62370fcd8, 5af8ffa87202f0be, 68a9797e38a20c01, 7f4c7683e8137b88, 85ec95386304dc94, c8c1fe4e9641da28, f32a9e9b2cab0cdf
