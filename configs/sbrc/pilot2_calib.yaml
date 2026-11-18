@@ -1,0 +1,25 @@
+# SBRC PILOT 2a: preliminary calibration hours (seeds 1100+, never used in the final campaign). Monitor, clean.
+campaign: sbrc_pilot2_calib
+base:
+  topology: {family: ba, n: 12, param: 2}
+  profile: configs/nv_phenom_v2.yaml
+  p_fail: 0.1
+  traffic: {n_requests: 600, rate_per_s: 2, window_ps: 1000000000000, target_share: 0.0833333333, target_dest: uniform}
+  attack:
+    condition: none
+    target_mode: source
+    intensity: 1.0
+    placement: relay
+    target_choice: relayed
+    report_policy: honest
+    schedule: {model: onset_range, onset_frac: [0.2, 0.4], duration_frac: [0.4, 0.6]}
+  control: {mode: monitor, view: full, thresholds: {outcome: 1.0e+9, report: 1.0e+9, parity: 1.0e+9}, budget: 0.2,
+            window_s: 60, step_s: 1, diagnose: true}
+levels:
+  p_fail: [0.1, 0.3]
+arms:
+  - {}
+  - {traffic: {target_share: 0.3333333333, target_dest: via_attacker}}
+  - {topology: {family: r1r2, n: 12, param: 0}, attack: {placement: fixed, attacker_node: 1, target_node: 0},
+     traffic: {target_share: 0.3333333333, target_dest: uniform}}
+seeds: [1100, 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108, 1109, 1110, 1111]

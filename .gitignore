@@ -13,3 +13,9 @@ results/audit/repro/
 results/audit/repro_level_a/
 results/audit/stats/scenarios_*.csv
 results/audit/physics/regime_*.csv.gz
+
+# SBRC closed-loop campaign: per-scenario raw outputs are regenerable by content key (scenario.json); versioned by the
+# SHA-256 inventories in results/sbrc/<campaign>/inventory.csv, not by git
+results/sbrc/*/scenario=*/
+results/sbrc/*/_logs/
+results/sbrc/*/_order.json

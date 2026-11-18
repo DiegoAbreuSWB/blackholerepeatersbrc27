@@ -1,0 +1,9 @@
+family,condition,target_mode,n_requests_exposed_planned,n_actions,n_opportunities,matched_prob
+ba,abort,all,11.0,13.0,16.5,0.4027777777777778
+ba,abort,source,2.0,2.5,3.0,0.4027777777777778
+ba,operation_success,all,11.0,3.0,10.0,0.4027777777777778
+ba,operation_success,source,2.0,1.5,2.0,0.4027777777777778
+grid,abort,all,21.0,20.5,28.5,0.378125
+grid,abort,source,5.5,8.0,9.5,0.378125
+grid,operation_success,all,21.0,5.5,29.0,0.378125
+grid,operation_success,source,5.5,5.0,5.0,0.378125

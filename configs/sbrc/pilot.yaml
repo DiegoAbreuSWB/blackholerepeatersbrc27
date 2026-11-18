@@ -1,0 +1,35 @@
+# SBRC closed-loop campaign -- PILOT (docs/sbrc/02_protocol.md). Seeds 1000+ never occur in the final campaign.
+# Monitor mode with thresholds at +inf: every statistic is logged; the pilot sizes runtime, exposure and the
+# calibration (clean hours), and compares the candidate main topologies (grid 3x4, BA(12,2)).
+campaign: sbrc_pilot
+base:
+  topology: {family: grid, n: 12, param: 0}
+  profile: configs/nv_phenom_v2.yaml
+  p_fail: 0.0
+  traffic: {n_requests: 600, rate_per_s: 2, window_ps: 1000000000000, target_share: 0.0833333333, target_dest: uniform}
+  attack:
+    condition: none
+    target_mode: source
+    intensity: 1.0
+    placement: relay
+    target_choice: relayed
+    report_policy: honest
+    schedule: {model: onset_range, onset_frac: [0.2, 0.4], duration_frac: [0.4, 0.6]}
+  control:
+    mode: monitor
+    view: full
+    thresholds: {outcome: 1.0e9, report: 1.0e9, parity: 1.0e9}
+    budget: 0.2
+    window_s: 60
+    step_s: 1
+    diagnose: true
+levels:
+  topology: [{family: grid, n: 12, param: 0}, {family: ba, n: 12, param: 2}]
+  p_fail: [0.0, 0.1, 0.2, 0.3]
+arms:
+  - {attack: {condition: none}}
+  - {attack: {condition: abort, target_mode: source}}
+  - {attack: {condition: operation_success, target_mode: source}}
+  - {attack: {condition: abort, target_mode: all}}
+  - {attack: {condition: operation_success, target_mode: all, intensity: matched}}
+seeds: [1000, 1001]
