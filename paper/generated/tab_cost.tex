@@ -1,0 +1,34 @@
+\begin{table*}[t]\centering\small
+\caption{Direct cost of the evidence from the first action to the alarm (diagnostic arm, detected episodes, medians): requests issued, application pairs consumed by measurement, elementary pairs generated and aggregated Barrett--Kok attempts of the requests issued in that interval.}\label{tab:cost}
+\begin{tabular}{llllrrrrr}\toprule
+profile & variant & view & budget & detected & requests & meas.\ pairs & elem.\ pairs & BK attempts \\\midrule
+ideal & abort & ctrl\_full & -- & 12/12 & 34 & 0 & 90 & 187 \\
+ideal & abort & endpoint & -- & 5/12 & 99 & 0 & 274 & 549 \\
+ideal & abort & joint\_full & b0 & 12/12 & 34 & 0 & 90 & 187 \\
+ideal & abort & joint\_full & b5 & 12/12 & 34 & 1 & 90 & 187 \\
+ideal & abort & joint\_full & b20 & 12/12 & 34 & 4 & 90 & 187 \\
+ideal & abort & joint\_full & b100 & 12/12 & 34 & 21 & 90 & 187 \\
+ideal & op.-success & joint\_full & b20 & 2/12 & 234 & 35 & 520 & 1042 \\
+ideal & op.-success & joint\_full & b100 & 6/12 & 112 & 90 & 236 & 508 \\
+ideal & op.-success & quantum & b5 & 7/12 & 110 & 3 & 232 & 440 \\
+ideal & op.-success & quantum & b20 & 10/12 & 30 & 5 & 66 & 131 \\
+ideal & op.-success & quantum & b100 & 12/12 & 13 & 11 & 26 & 56 \\
+NV $p_\mathrm{swap}{=}0.9$ & abort & ctrl\_full & -- & 4/4 & 23 & 0 & 79 & 61890 \\
+NV $p_\mathrm{swap}{=}0.9$ & abort & endpoint & -- & 4/4 & 81 & 0 & 297 & 227503 \\
+NV $p_\mathrm{swap}{=}0.9$ & abort & joint\_full & b0 & 4/4 & 23 & 0 & 79 & 61890 \\
+NV $p_\mathrm{swap}{=}0.9$ & abort & joint\_full & b5 & 4/4 & 23 & 0 & 79 & 61890 \\
+NV $p_\mathrm{swap}{=}0.9$ & abort & joint\_full & b20 & 4/4 & 23 & 2 & 79 & 61890 \\
+NV $p_\mathrm{swap}{=}0.9$ & abort & joint\_full & b100 & 4/4 & 46 & 30 & 163 & 120907 \\
+NV $p_\mathrm{swap}{=}0.9$ & op.-success & endpoint & -- & 2/4 & 182 & 0 & 582 & 431138 \\
+NV $p_\mathrm{swap}{=}0.9$ & op.-success & joint\_full & b100 & 1/4 & 133 & 111 & 472 & 345859 \\
+NV $p_\mathrm{swap}{=}0.9$ & op.-success & quantum & b100 & 1/4 & 205 & 165 & 767 & 558576 \\
+NV det. & abort & ctrl\_full & -- & 8/8 & 6 & 0 & 19 & 17930 \\
+NV det. & abort & endpoint & -- & 5/8 & 87 & 0 & 314 & 246955 \\
+NV det. & abort & joint\_full & b0 & 8/8 & 6 & 0 & 19 & 17930 \\
+NV det. & abort & joint\_full & b5 & 8/8 & 10 & 0 & 28 & 25539 \\
+NV det. & abort & joint\_full & b20 & 8/8 & 14 & 2 & 48 & 36731 \\
+NV det. & abort & joint\_full & b100 & 8/8 & 26 & 16 & 94 & 65146 \\
+NV det. & op.-success & joint\_full & b20 & 2/8 & 238 & 36 & 604 & 450618 \\
+NV det. & op.-success & quantum & b20 & 2/8 & 238 & 36 & 604 & 450618 \\
+\bottomrule\end{tabular}
+\end{table*}

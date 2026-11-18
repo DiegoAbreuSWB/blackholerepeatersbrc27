@@ -1,0 +1,47 @@
+\begin{table*}[t]\centering\small
+\caption{Detection of episodes with at least one executed action (test split; 95\,\% bootstrap CI over seeds) by the primary method of each view, at a budget of one false alarm per clean hour calibrated on the training and validation splits; quantum views at a measured fraction of 0.2. $n$: abort episodes with action. FA: false alarms per clean hour achieved on the test split.}\label{tab:detection}
+\begin{tabular}{lllrllllr}\toprule
+profile & arm & view & $n$ & abort & op.-success & benign avail. & benign integ. & FA/h \\\midrule
+ideal & low & endpoint & 10 & 0\% [0, 0] & 0\% [0, 0] & 0\% [0, 0] & 0\% [0, 0] & 0.0 \\
+ideal & low & ctrl\_full & 10 & 40\% [25, 50] & 0\% [0, 0] & 10\% [0, 27] & 0\% [0, 0] & 0.0 \\
+ideal & low & quantum & 10 & 0\% [0, 0] & 40\% [10, 70] & 0\% [0, 0] & 17\% [0, 33] & 0.0 \\
+ideal & low & joint & 10 & 0\% [0, 0] & 0\% [0, 0] & 0\% [0, 0] & 0\% [0, 0] & 0.0 \\
+ideal & low & joint\_full & 10 & 40\% [25, 50] & 0\% [0, 0] & 10\% [0, 27] & 8\% [0, 25] & 0.0 \\
+\addlinespace
+ideal & diag & endpoint & 12 & 42\% [8, 75] & 0\% [0, 0] & 33\% [0, 67] & 0\% [0, 0] & 0.0 \\
+ideal & diag & ctrl\_full & 12 & 100\% [100, 100] & 0\% [0, 0] & 92\% [75, 100] & 0\% [0, 0] & 0.0 \\
+ideal & diag & quantum & 12 & 0\% [0, 0] & 83\% [50, 100] & 0\% [0, 0] & 92\% [75, 100] & 0.0 \\
+ideal & diag & joint & 12 & 42\% [8, 75] & 0\% [0, 0] & 33\% [0, 67] & 8\% [0, 25] & 0.0 \\
+ideal & diag & joint\_full & 12 & 100\% [100, 100] & 17\% [0, 50] & 92\% [75, 100] & 17\% [0, 50] & 0.0 \\
+\addlinespace
+ideal & diagq05 & endpoint & 12 & 17\% [0, 33] & 0\% [0, 0] & 17\% [0, 33] & 0\% [0, 0] & 0.0 \\
+ideal & diagq05 & ctrl\_full & 12 & 58\% [17, 92] & 0\% [0, 0] & 50\% [17, 83] & 0\% [0, 0] & 0.0 \\
+ideal & diagq05 & quantum & 12 & 0\% [0, 0] & 83\% [67, 100] & 0\% [0, 0] & 67\% [33, 92] & 0.0 \\
+ideal & diagq05 & joint & 12 & 17\% [0, 33] & 0\% [0, 0] & 17\% [0, 33] & 0\% [0, 0] & 0.0 \\
+ideal & diagq05 & joint\_full & 12 & 58\% [17, 92] & 0\% [0, 0] & 50\% [17, 83] & 0\% [0, 0] & 0.0 \\
+\addlinespace
+NV det. & low & endpoint & 5 & 60\% [0, 100] & 0\% [0, 0] & 0\% [0, 0] & 0\% [0, 0] & 0.0 \\
+NV det. & low & ctrl\_full & 5 & 100\% [100, 100] & 0\% [0, 0] & 100\% [100, 100] & 0\% [0, 0] & 0.0 \\
+NV det. & low & quantum & 5 & 0\% [0, 0] & 20\% [0, 50] & 0\% [0, 0] & 0\% [0, 0] & 3.0 \\
+NV det. & low & joint & 5 & 60\% [0, 100] & 0\% [0, 0] & 0\% [0, 0] & 0\% [0, 0] & 0.0 \\
+NV det. & low & joint\_full & 5 & 100\% [100, 100] & 20\% [0, 50] & 67\% [25, 100] & 0\% [0, 0] & 3.0 \\
+\addlinespace
+NV det. & diag & endpoint & 8 & 62\% [25, 100] & 0\% [0, 0] & 62\% [25, 100] & 0\% [0, 0] & 0.0 \\
+NV det. & diag & ctrl\_full & 8 & 100\% [100, 100] & 0\% [0, 0] & 100\% [100, 100] & 0\% [0, 0] & 0.0 \\
+NV det. & diag & quantum & 8 & 0\% [0, 0] & 25\% [0, 50] & 0\% [0, 0] & 0\% [0, 0] & 3.0 \\
+NV det. & diag & joint & 8 & 62\% [25, 100] & 0\% [0, 0] & 62\% [25, 100] & 0\% [0, 0] & 0.0 \\
+NV det. & diag & joint\_full & 8 & 100\% [100, 100] & 25\% [0, 50] & 100\% [100, 100] & 0\% [0, 0] & 3.0 \\
+\addlinespace
+NV $p_\mathrm{swap}{=}0.9$ & low & endpoint & 3 & 100\% [100, 100] & 0\% [0, 0] & 33\% [0, 100] & 0\% [0, 0] & 2.3 \\
+NV $p_\mathrm{swap}{=}0.9$ & low & ctrl\_full & 3 & 67\% [0, 100] & 100\% [100, 100] & 67\% [0, 100] & 75\% [50, 100] & 4.7 \\
+NV $p_\mathrm{swap}{=}0.9$ & low & quantum & 3 & 0\% [0, 0] & 0\% [0, 0] & 0\% [0, 0] & 0\% [0, 0] & 3.8 \\
+NV $p_\mathrm{swap}{=}0.9$ & low & joint & 3 & 100\% [100, 100] & 0\% [0, 0] & 0\% [0, 0] & 0\% [0, 0] & 3.3 \\
+NV $p_\mathrm{swap}{=}0.9$ & low & joint\_full & 3 & 67\% [0, 100] & 33\% [0, 50] & 33\% [0, 50] & 25\% [0, 50] & 5.2 \\
+\addlinespace
+NV $p_\mathrm{swap}{=}0.9$ & diag & endpoint & 4 & 100\% [100, 100] & 50\% [50, 50] & 75\% [50, 100] & 50\% [50, 50] & 2.3 \\
+NV $p_\mathrm{swap}{=}0.9$ & diag & ctrl\_full & 4 & 100\% [100, 100] & 0\% [0, 0] & 100\% [100, 100] & 0\% [0, 0] & 4.7 \\
+NV $p_\mathrm{swap}{=}0.9$ & diag & quantum & 4 & 0\% [0, 0] & 0\% [0, 0] & 0\% [0, 0] & 0\% [0, 0] & 3.8 \\
+NV $p_\mathrm{swap}{=}0.9$ & diag & joint & 4 & 100\% [100, 100] & 50\% [50, 50] & 75\% [50, 100] & 50\% [50, 50] & 3.3 \\
+NV $p_\mathrm{swap}{=}0.9$ & diag & joint\_full & 4 & 100\% [100, 100] & 0\% [0, 0] & 100\% [100, 100] & 0\% [0, 0] & 5.2 \\
+\bottomrule\end{tabular}
+\end{table*}

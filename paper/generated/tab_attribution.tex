@@ -1,0 +1,27 @@
+\begin{table}[t]\centering\small
+\caption{Attack vs.\ magnitude-matched benign episodes (with action, test split): share with an alarm in the episode, and share attributed as selective (GLR selective minus non-selective $\ge3.84$, evidence accumulated 120\,s after the alarm) among detected episodes.}\label{tab:attribution}
+\begin{tabular}{lllrrrr}\toprule
+profile & arm & view & alarm att. & alarm ben. & selective att. & selective ben. \\\midrule
+ideal & diag & ctrl\_full & 50\% & 46\% & 75\% & 0\% \\
+ideal & diag & endpoint & 21\% & 17\% & 60\% & 0\% \\
+ideal & diag & joint\_full & 58\% & 54\% & 71\% & 0\% \\
+ideal & diagq05 & ctrl\_full & 29\% & 25\% & 43\% & 0\% \\
+ideal & diagq05 & endpoint & 8\% & 8\% & 0\% & 0\% \\
+ideal & diagq05 & joint\_full & 29\% & 25\% & 43\% & 0\% \\
+ideal & low & ctrl\_full & 20\% & 5\% & 50\% & 0\% \\
+ideal & low & endpoint & 0\% & 0\% & -- & -- \\
+ideal & low & joint\_full & 20\% & 9\% & 50\% & 0\% \\
+NV $p_\mathrm{swap}{=}0.9$ & diag & ctrl\_full & 50\% & 50\% & 100\% & 0\% \\
+NV $p_\mathrm{swap}{=}0.9$ & diag & endpoint & 75\% & 62\% & 33\% & 20\% \\
+NV $p_\mathrm{swap}{=}0.9$ & diag & joint\_full & 50\% & 50\% & 100\% & 0\% \\
+NV $p_\mathrm{swap}{=}0.9$ & low & ctrl\_full & 83\% & 71\% & 40\% & 0\% \\
+NV $p_\mathrm{swap}{=}0.9$ & low & endpoint & 50\% & 14\% & 67\% & 0\% \\
+NV $p_\mathrm{swap}{=}0.9$ & low & joint\_full & 50\% & 29\% & 67\% & 0\% \\
+NV det. & diag & ctrl\_full & 50\% & 50\% & 88\% & 0\% \\
+NV det. & diag & endpoint & 31\% & 31\% & 40\% & 0\% \\
+NV det. & diag & joint\_full & 62\% & 50\% & 70\% & 0\% \\
+NV det. & low & ctrl\_full & 50\% & 43\% & 100\% & 50\% \\
+NV det. & low & endpoint & 30\% & 0\% & 67\% & -- \\
+NV det. & low & joint\_full & 60\% & 29\% & 83\% & 50\% \\
+\bottomrule\end{tabular}
+\end{table}

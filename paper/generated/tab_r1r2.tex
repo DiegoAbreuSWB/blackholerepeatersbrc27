@@ -1,0 +1,30 @@
+\begin{table*}[t]\centering\small
+\caption{Controlled ambiguity case R1/R2 (ideal profile, attack episodes with action, all splits): share of episodes whose (R1,S) and (R2,S) membership columns are identical over the evidence accumulated since the onset, median incidence rank, share resolved (stable $\Delta G\ge3.84$ with the right repeater on top, oracle onset), and median time, separating requests and measured pairs to resolution.}\label{tab:r1r2}
+\begin{tabular}{lllrrrrrrrr}\toprule
+variant & routing & view & budget & $n$ & identical & rank & resolved & time (s) & sep.\ req. & pairs \\\midrule
+abort & diverse & ctrl\_full & -- & 16 & 0\% & 2 & 100\% & 5 & 1 & 0 \\
+abort & diverse & endpoint & -- & 16 & 0\% & 2 & 69\% & 29 & 4 & 0 \\
+abort & diverse & joint & b100 & 16 & 0\% & 2 & 69\% & 29 & 4 & 29 \\
+abort & diverse & joint & b20 & 16 & 0\% & 2 & 69\% & 29 & 4 & 4 \\
+abort & diverse & quantum & b100 & 16 & 0\% & 2 & 0\% & -- & -- & -- \\
+abort & diverse & quantum & b20 & 16 & 31\% & 2 & 0\% & -- & -- & -- \\
+abort & shortest & ctrl\_full & -- & 16 & 0\% & 2 & 94\% & 5 & 0 & 0 \\
+abort & shortest & endpoint & -- & 16 & 100\% & 1 & 0\% & -- & -- & -- \\
+abort & shortest & joint & b100 & 16 & 100\% & 1 & 0\% & -- & -- & -- \\
+abort & shortest & joint & b20 & 16 & 100\% & 1 & 0\% & -- & -- & -- \\
+abort & shortest & quantum & b100 & 16 & 100\% & 1 & 0\% & -- & -- & -- \\
+abort & shortest & quantum & b20 & 16 & 100\% & 1 & 0\% & -- & -- & -- \\
+op.-success & diverse & ctrl\_full & -- & 16 & 0\% & 2 & 0\% & -- & -- & -- \\
+op.-success & diverse & endpoint & -- & 16 & 0\% & 2 & 0\% & -- & -- & -- \\
+op.-success & diverse & joint & b100 & 16 & 0\% & 2 & 44\% & 30 & 6 & 42 \\
+op.-success & diverse & joint & b20 & 16 & 0\% & 2 & 0\% & -- & -- & -- \\
+op.-success & diverse & quantum & b100 & 16 & 0\% & 2 & 44\% & 30 & 6 & 42 \\
+op.-success & diverse & quantum & b20 & 16 & 6\% & 2 & 0\% & -- & -- & -- \\
+op.-success & shortest & ctrl\_full & -- & 16 & 0\% & 2 & 0\% & -- & -- & -- \\
+op.-success & shortest & endpoint & -- & 16 & 100\% & 1 & 0\% & -- & -- & -- \\
+op.-success & shortest & joint & b100 & 16 & 100\% & 1 & 0\% & -- & -- & -- \\
+op.-success & shortest & joint & b20 & 16 & 100\% & 1 & 0\% & -- & -- & -- \\
+op.-success & shortest & quantum & b100 & 16 & 100\% & 1 & 0\% & -- & -- & -- \\
+op.-success & shortest & quantum & b20 & 16 & 100\% & 1 & 0\% & -- & -- & -- \\
+\bottomrule\end{tabular}
+\end{table*}
