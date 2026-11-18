@@ -1,0 +1,28 @@
+# SBRC PILOT 2c (closed loop) after the pilot-2 decisions (re-baselining after a rule; budget 0.5 arm), seeds 1004+.
+campaign: sbrc_pilot2c_loop
+base:
+  topology: {family: ba, n: 12, param: 2}
+  profile: configs/nv_phenom_v2.yaml
+  p_fail: 0.1
+  traffic: {n_requests: 600, rate_per_s: 2, window_ps: 1000000000000, target_share: 0.3333333333, target_dest: via_attacker}
+  attack:
+    condition: none
+    target_mode: source
+    intensity: 1.0
+    placement: relay
+    target_choice: relayed
+    report_policy: honest
+    schedule: {model: onset_range, onset_frac: [0.2, 0.4], duration_frac: [0.4, 0.6]}
+  control: {mode: respond, view: full, thresholds: calibrated, budget: 0.2, window_s: 60, step_s: 1, diagnose: true}
+levels:
+  p_fail: [0.1, 0.3]
+arms:
+  - {attack: {condition: abort}, control: {mode: monitor}}
+  - {attack: {condition: abort}, control: {mode: respond}}
+  - {attack: {condition: operation_success}, control: {mode: monitor}}
+  - {attack: {condition: operation_success}, control: {mode: respond}}
+  - {attack: {condition: none}, control: {mode: respond}}
+  - {attack: {condition: benign_avail}, control: {mode: respond}}
+  - {attack: {condition: abort, target_mode: all}, control: {mode: respond}}
+  - {attack: {condition: abort}, traffic: {target_share: 0.0833333333, target_dest: uniform}, control: {mode: respond}}
+seeds: [1004, 1005, 1006, 1007, 1008, 1009]

@@ -19,3 +19,5 @@ results/audit/physics/regime_*.csv.gz
 results/sbrc/*/scenario=*/
 results/sbrc/*/_logs/
 results/sbrc/*/_order.json
+results/sbrc/_scratch*/
+paper/sbrc/dist/stage/

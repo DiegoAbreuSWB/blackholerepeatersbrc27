@@ -1,0 +1,68 @@
+{
+ "_meta": {
+  "fa_per_h": 1.0,
+  "groups": {
+   "ba|pfail0.10|share0.3333_via_attacker_b0.50|e2e": {
+    "budget": 0,
+    "clean_h": 0.9991666666666666,
+    "fa_per_h": 0.0,
+    "k": 0,
+    "n_runs": 12,
+    "union_alarms": 0
+   },
+   "ba|pfail0.10|share0.3333_via_attacker_b0.50|full": {
+    "budget": 0,
+    "clean_h": 0.9991666666666666,
+    "fa_per_h": 0.0,
+    "k": 0,
+    "n_runs": 12,
+    "union_alarms": 0
+   },
+   "ba|pfail0.10|share0.3333_via_attacker_b0.50|norep": {
+    "budget": 0,
+    "clean_h": 0.9991666666666666,
+    "fa_per_h": 0.0,
+    "k": 0,
+    "n_runs": 12,
+    "union_alarms": 0
+   },
+   "ba|pfail0.10|share0.3333_via_attacker_b0.50|qnt": {
+    "budget": 0,
+    "clean_h": 0.9991666666666666,
+    "fa_per_h": 0.0,
+    "k": 0,
+    "n_runs": 12,
+    "union_alarms": 0
+   },
+   "ba|pfail0.10|share0.3333_via_attacker_b0.50|rep": {
+    "budget": 0,
+    "clean_h": 0.9991666666666666,
+    "fa_per_h": 0.0,
+    "k": 0,
+    "n_runs": 12,
+    "union_alarms": 0
+   }
+  },
+  "roots": [
+   "results/sbrc/pilot2c_calib"
+  ]
+ },
+ "ba|pfail0.10|share0.3333_via_attacker_b0.50|e2e": {
+  "outcome": 27.309817858125545
+ },
+ "ba|pfail0.10|share0.3333_via_attacker_b0.50|full": {
+  "outcome": 27.309817858125545,
+  "parity": 21.757398311827664,
+  "report": 17.573174211206698
+ },
+ "ba|pfail0.10|share0.3333_via_attacker_b0.50|norep": {
+  "outcome": 27.309817858125545,
+  "parity": 21.757398311827664
+ },
+ "ba|pfail0.10|share0.3333_via_attacker_b0.50|qnt": {
+  "parity": 21.757398311827664
+ },
+ "ba|pfail0.10|share0.3333_via_attacker_b0.50|rep": {
+  "report": 17.573174211206698
+ }
+}

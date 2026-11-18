@@ -138,6 +138,13 @@ def closed_loop(row) -> dict:
     else:
         out.update(t_loc_first=np.nan, loc_first_node=None, loc_first_scope=None, loc_first_stream=None,
                    loc_first_selectivity=np.nan, t_loc_correct=np.nan)
+    first_dec = acts[acts.action.isin(["localized", "diagnose"])] if len(acts) else pd.DataFrame()
+    if len(first_dec):
+        sus = [int(v) for v in str(first_dec.iloc[0].suspects).split(",") if v not in ("", "nan", "None")]
+        out.update(first_suspects=",".join(map(str, sus)), first_set_size=len(sus), first_covered=a in sus,
+                   t_first_decision=float(first_dec.iloc[0].t_ps))
+    else:
+        out.update(first_suspects=None, first_set_size=np.nan, first_covered=False, t_first_decision=np.nan)
     diags = acts[acts.action == "diagnose"] if len(acts) else pd.DataFrame()
     out["n_diag"] = len(diags)
     out["t_diag_first"] = float(diags.t_ps.min()) if len(diags) else np.nan
@@ -211,21 +218,6 @@ def service(rq: pd.DataFrame, row, lo: float, hi: float) -> dict:
 # ---------------------------------------------------------------------------------------------
 # Offline replay of a view on a monitor run
 # ---------------------------------------------------------------------------------------------
-class _StatProxy:
-    """Evidence store whose trailing-window statistic is read from the online log (identical by construction,
-    ``tests/test_control_plane.py::test_offline_replay_reproduces_online_statistics``)."""
-
-    def __init__(self, store, epochs: pd.DataFrame):
-        self._store = store
-        self._stats = {s: dict(zip(epochs.t_ps.astype(np.int64), epochs[f"stat_{s}"])) for s in detector.STREAMS}
-
-    def stat(self, stream, t, window_ps):
-        return float(self._stats[stream][int(t)])
-
-    def __getattr__(self, k):
-        return getattr(self._store, k)
-
-
 def replay_view(row, view: str, thresholds: dict, graph=None) -> dict:
     """Detection, localization and would-be rule of ``view`` on a monitor scenario (same policy code, offline)."""
     d = Path(row.dir)
@@ -239,16 +231,15 @@ def replay_view(row, view: str, thresholds: dict, graph=None) -> dict:
                        window_ps=int(c.get("window_s", 60) * PS), step_ps=int(c.get("step_s", 1) * PS),
                        diagnose=bool(c.get("diagnose", True)))
     sent = []
-    pol = Policy(cfg, _StatProxy(store, ep), graph, lambda k, r, p: sent.append((k, r, p)))
+    # statistics recomputed from the store: each view re-baselines after its own rules (never after another view's)
+    pol = Policy(cfg, store, graph, lambda k, r, p: sent.append((k, r, p)))
     for t in ep.t_ps.to_numpy(np.int64):
         pol.step(int(t))
     acts = pd.DataFrame(pol.actions)
     alarms = acts[acts.action == "alarm"].t_ps.to_numpy() if len(acts) else np.array([])
     # union alarm series (rising edges over the whole run) for false-alarm accounting
-    on = np.zeros(len(ep), bool)
-    for s in VIEWS[view]:
-        on |= ep[f"stat_{s}"].to_numpy(float) >= float(thresholds[s])
-    t = ep.t_ps.to_numpy(np.int64)
+    on = np.array([bool(r["alarm"]) for r in pol.epochs], bool)
+    t = np.array([r["t_ps"] for r in pol.epochs], np.int64)
     rise = t[np.r_[on[:1], on[1:] & ~on[:-1]]]
     out = dict(sid=row.sid, view=view, rises=rise.tolist(), n_rises=len(rise), clean_s=len(ep))
     t_act = row.t_first_action
@@ -265,6 +256,14 @@ def replay_view(row, view: str, thresholds: dict, graph=None) -> dict:
         first = after.iloc[0] if len(after) else None
     else:
         first = None
+    dec = acts[acts.action.isin(["localized", "relocalized", "diagnose"])] if len(acts) else pd.DataFrame()
+    if pd.notna(out["t_detect"]) and len(dec):
+        d0 = dec[dec.t_ps >= out["t_detect"]]
+        sus = [int(v) for v in str(d0.iloc[0].suspects).split(",") if v not in ("", "nan", "None")] if len(d0) else []
+        out.update(set_size=len(sus) if len(d0) else np.nan, covered=row.attacker in sus,
+                   first_decision=str(d0.iloc[0].action) if len(d0) else None)
+    else:
+        out.update(set_size=np.nan, covered=False, first_decision=None)
     if first is not None:
         out.update(t_loc=float(first.t_ps), loc_node=int(first.node), loc_correct=bool(first.node == row.attacker),
                    loc_scope=str(first.scope), loc_stream=str(first.stream), loc_suspects=str(first.suspects))

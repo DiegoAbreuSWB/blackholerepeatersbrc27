@@ -1,0 +1,59 @@
+\section{Plano de controle proposto}\label{sec:control}
+
+O controlador é logicamente centralizado e co-localizado com o nó de menor excentricidade. O ciclo observação--inferência--atuação--verificação roda em eventos do SeQUeNCe (Figura~\ref{fig:arch}): cada mensagem sai do emissor num instante e só é entregue após o atraso de propagação na fibra (saltos$\times L/c$, 10~$\mu$s por salto, derivado da topologia simulada) mais um atraso de processamento configurado (10~ms de coleta para telemetria; 1~ms para comandos e confirmações; 1~ms para instalar uma regra). Uma decisão no instante $t$ usa só mensagens que chegaram \emph{antes} de $t$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize\sffamily, >=Stealth, node distance=4mm]
+\tikzset{lane/.style={draw=black!40, thick}, box/.style={draw=black!60, rounded corners=1pt, fill=black!4, inner sep=2pt, align=center},
+ msg/.style={->, thick, draw=black!75}, cmd/.style={->, thick, draw=blue!65!black}, note/.style={align=left, text=black!70}}
+\def\H{6.3}
+\foreach \x/\n/\l in {0/S/{origem S}, 2.2/R/{repetidor R\\(possivelmente\\ comprometido)}, 4.4/D/{destino D}, 7.6/C/{controlador C}} {
+  \node[box, minimum width=17mm] (\n) at (\x,0) {\l};
+  \draw[lane] (\x,-0.45) -- (\x,-\H);
+}
+\draw[msg] (0,-0.8) -- node[above, pos=0.62, sloped] {\texttt{REQ\_ISSUED} (rota, versão, prazo)} (7.6,-1.05);
+\draw[msg, black!45] (0,-1.15) -- node[above, pos=0.5] {RSVP} (4.4,-1.15);
+\draw[msg] (0,-1.45) -- node[above, pos=0.7, sloped] {\texttt{PATH\_CONFIRMED}} (7.6,-1.7);
+\draw[msg, red!70!black] (2.2,-2.0) -- node[above, pos=0.55, sloped] {\texttt{SWAP\_REPORT} (pode mentir)} (7.6,-2.3);
+\draw[msg, black!45] (2.2,-2.05) -- node[below, pos=0.5] {bits da BSM} (4.4,-2.25);
+\draw[msg] (0,-2.65) -- node[above, pos=0.75, sloped] {\texttt{OUTCOME}} (7.6,-2.9);
+\draw[msg] (4.4,-3.1) -- node[above, pos=0.5, sloped] {\texttt{MEAS\_RESULT} (base, bit)} (7.6,-3.3);
+\draw[msg] (0,-3.15) -- (7.6,-3.45);
+\node[note, anchor=west] at (7.75,-3.35) {paridade só após\\ os dois resultados};
+\node[box, fill=blue!6, anchor=west] (inf) at (7.75,-4.05) {GLR por fluxo, $\Delta=1$\,s,\\ suspeitos ($\chi^2_1$), escopo};
+\draw[cmd] (7.6,-4.6) -- node[above, pos=0.3, sloped] {\texttt{ROUTE\_RULE}(evitar R, escopo) / \texttt{ROUTE\_DIAG}} (0,-4.95);
+\draw[cmd] (0,-5.15) -- node[below, pos=0.7, sloped] {\texttt{RULE\_ACK}(versão)} (7.6,-5.4);
+\draw[msg, black!45] (0,-5.75) -- node[above, pos=0.5] {nova requisição por rota sem R} (4.4,-5.75);
+\draw[msg] (0,-5.95) -- node[below, pos=0.75, sloped] {\texttt{PATH\_CONFIRMED} sem R $\Rightarrow$ regra verificada} (7.6,-6.2);
+\end{tikzpicture}
+\caption{Sequência de mensagens do plano de controle. Setas pretas: telemetria (coleta de 10\,ms); azuis: comandos e confirmações (1\,ms); cinza: sinalização do plano de dados. Atrasos medidos na campanha: \res{lat/summary}.}\label{fig:arch}
+\end{figure}
+
+\textbf{Telemetria} (Tabela~\ref{tab:msgs}). Para cada requisição distinguimos a rota \emph{solicitada} (escolhida pela origem), o caminho \emph{confirmado} (registro devolvido pelo RSVP) e o caminho \emph{real}, conhecido só pela instrumentação; o simulador verifica que o reservado é o solicitado. Apenas \texttt{SWAP\_REPORT} é escrito pelo próprio repetidor e pode ser falso; a visão sem relatos (\emph{norep}) é a comparação explícita.
+
+\begin{table}[t]
+\centering
+\caption{Mensagens do plano de controle (proposta deste trabalho).}\label{tab:msgs}
+\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+mensagem & de $\rightarrow$ para & campos principais & confiança \\
+\midrule
+\texttt{REQ\_ISSUED} & origem $\rightarrow$ C & id, origem, destino, versão de rota, rota, prazo & extremo \\
+\texttt{PATH\_CONFIRMED} & origem $\rightarrow$ C & id, aprovada, caminho confirmado & operacional \\
+\texttt{OUTCOME} & origem $\rightarrow$ C & id, desfecho, instante conhecido & extremo \\
+\texttt{SWAP\_REPORT} & repetidor $\rightarrow$ C & id, nó, sucesso anunciado & comprometível \\
+\texttt{MEAS\_RESULT} & extremo $\rightarrow$ C & id do par, medidor, base, bit & extremo \\
+\texttt{ROUTE\_RULE} & C $\rightarrow$ origem & regra, nó evitado, escopo & controlador \\
+\texttt{ROUTE\_DIAG} & C $\rightarrow$ origem & candidatos, rotas separadoras, orçamento & controlador \\
+\texttt{RULE\_ACK} & origem $\rightarrow$ C & regra, versão instalada, instante & extremo \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Pares de verificação (QNT).} Antes de emitir, a origem decide, com gerador independente do atacante, se o par será de verificação (probabilidade $b=0{,}2$) e em qual base ($XX$, $YY$ ou $ZZ$); a decisão segue cifrada entre os extremos. Ao receber o par, cada extremo mede seu qubit uma vez e o par é consumido; ele nunca conta como entrega à aplicação. O resultado conjunto é amostrado da matriz densidade entregue; o controlador recebe só os bits. Como o swap aplica as correções de Pauli no destino, a referência é $|\Phi^+\rangle$, com $\langle XX\rangle=+1$, $\langle YY\rangle=-1$, $\langle ZZ\rangle=+1$; uma paridade existe quando os dois resultados chegaram. Requisição sem entrega gera só evidência de disponibilidade.
+
+\textbf{Inferência.} Três fluxos de evidência: desfechos fim a fim (falha/sucesso por rota com $\ge 2$ saltos), relatos de swap (por nó e origem) e paridades. Para cada fluxo, a estatística é a maior GLR sobre todas as hipóteses (nó, origem), (nó, $*$) e (enlace) numa janela de 60~s, contra uma referência causal (itens anteriores à janela). Pelo modelo direto, um componente afetado multiplica por $\kappa$ os autovalores de Pauli das rotas que o contêm (paridades) ou eleva a probabilidade de falha $p_0+(1-p_0)\delta$ (desfechos, relatos). O alerta é a união dos fluxos, com limiares calibrados \emph{em conjunto} para no máximo 1 alarme por hora limpa.
+
+\textbf{Atuação.} Após o alerta, cada fluxo acumula evidência desde $t_\mathrm{alerta}-60$~s. A localização é \emph{acionável} quando o conjunto de suspeitos (hipóteses a menos de $\chi^2_1(0{,}95)=3{,}84$ da máxima GLR) tem um único nó e sua GLR supera o limiar do fluxo. Se a melhor hipótese é seletiva, (R, s) com GLR(R, s)$-$GLR(R, $*$)$\ge 3{,}84$, a regra vale só para a origem s; senão, para todas. A origem instala a regra, confirma e passa a rotear \emph{novas} requisições pelo caminho mínimo que evita R; reservas já feitas seguem seu caminho (em trânsito); sem caminho viável, a requisição segue a rota padrão e é marcada como \emph{sem alternativa}. Com 2--3 suspeitos e hipótese seletiva, o controlador pede um \textbf{diagnóstico por rota}: as próximas requisições da origem implicada alternam rotas que contêm exatamente um dos dois líderes (até 30 requisições ou 120~s, sem tráfego extra). Sem evidência suficiente, o incidente continua aberto com o motivo registrado e é encerrado após 240~s. Uma regra muda o padrão de tráfego (o desvio carrega outros repetidores); por isso, depois dela todas as estatísticas passam a usar só evidência posterior (janela e referência), e cada fluxo só volta a dar evidência quando tiver 30 itens de referência pós-regra. Nos pilotos, comparar desfechos pós-regra com a referência anterior acusou repetidores inocentes. Uma nova regra só sai de um novo incidente (no máximo três por execução).

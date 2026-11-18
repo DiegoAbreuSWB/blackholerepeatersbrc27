@@ -1,0 +1,23 @@
+# SBRC FINAL -- calibration hours (docs/sbrc/02_protocol.md §5). Clean traffic, monitor mode, seeds 3000+ only.
+campaign: sbrc_final_calib
+base:
+  topology: {family: ba, n: 12, param: 2}
+  profile: configs/nv_phenom_v2.yaml
+  p_fail: 0.0
+  traffic: {n_requests: 600, rate_per_s: 2, window_ps: 1000000000000, target_share: 0.0833333333, target_dest: uniform}
+  attack:
+    condition: none
+    target_mode: source
+    intensity: 1.0
+    placement: relay
+    target_choice: relayed
+    report_policy: honest
+    schedule: {model: onset_range, onset_frac: [0.2, 0.4], duration_frac: [0.4, 0.6]}
+  control: {mode: monitor, view: full, thresholds: {outcome: 1.0e+9, report: 1.0e+9, parity: 1.0e+9}, budget: 0.2,
+            window_s: 60, step_s: 1, diagnose: true}
+levels:
+  p_fail: [0.0, 0.1, 0.2, 0.3]
+arms:
+  - {}
+  - {traffic: {target_share: 0.3333333333, target_dest: via_attacker}}
+seeds: [3000, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010, 3011, 3012, 3013, 3014, 3015, 3016, 3017, 3018, 3019, 3020, 3021, 3022, 3023, 3024, 3025, 3026, 3027, 3028, 3029, 3030, 3031, 3032, 3033, 3034, 3035, 3036, 3037, 3038, 3039, 3040, 3041, 3042, 3043, 3044, 3045, 3046, 3047, 3048, 3049, 3050, 3051, 3052, 3053, 3054, 3055, 3056, 3057, 3058, 3059]

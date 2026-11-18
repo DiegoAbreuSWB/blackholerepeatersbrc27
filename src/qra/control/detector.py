@@ -175,20 +175,29 @@ class EvidenceStore:
                                       memb=self._report_row(node, src))
 
     # -- GLR scans ---------------------------------------------------------------------------------
-    def glr(self, stream: str, lo: int, t: int):
-        """(glr per candidate, theta per candidate, n items) of ``stream`` on items with lo < t_avail < t."""
+    def glr(self, stream: str, lo: int, t: int, ref_from: int | None = None):
+        """(glr per candidate, theta per candidate, n items) of ``stream`` on items with lo < t_avail < t.
+
+        ``ref_from`` (a routing change, e.g. the last rule the controller issued): only items available after it are
+        used, both in the window and in the reference, so evidence from before a change of the traffic pattern is not
+        compared with evidence after it; until >= 30 such items precede the window the stream gives no evidence
+        (settling), instead of comparing the window with itself."""
         st = self.streams[stream]
         zero = np.zeros(self.C)
         if not len(st):
             return zero, (np.ones(self.C) if stream == "parity" else zero.copy()), 0
         A = st.arrays()
         ta = A["t"]
-        a = int(np.searchsorted(ta, lo, side="right"))
+        r0 = int(np.searchsorted(ta, ref_from, side="right")) if ref_from is not None else 0
+        a = max(int(np.searchsorted(ta, lo, side="right")), r0)
         b = int(np.searchsorted(ta, t, side="left"))
         if b <= a:
             return zero, (np.ones(self.C) if stream == "parity" else zero.copy()), 0
-        n_pre = int(np.searchsorted(ta, lo, side="right"))
-        ref = slice(0, n_pre) if n_pre >= MIN_REFERENCE else slice(0, b)
+        n_pre = max(int(np.searchsorted(ta, lo, side="right")) - r0, 0)
+        if ref_from is not None and n_pre < MIN_REFERENCE:
+            # settling after a routing change: no statistic until the new reference holds >= 30 items
+            return zero, (np.ones(self.C) if stream == "parity" else zero.copy()), 0
+        ref = slice(r0, r0 + n_pre) if n_pre >= MIN_REFERENCE else slice(r0, b)
         win = slice(a, b)
         memb = A["memb"][win]
         if stream == "parity":
@@ -204,13 +213,13 @@ class EvidenceStore:
             g, th = inf.glr_failure(A["y"][win].astype(float), p0, memb)
         return g, th, b - a
 
-    def stat(self, stream: str, t: int, window_ps: int) -> float:
-        g, _, _ = self.glr(stream, t - window_ps, t)
+    def stat(self, stream: str, t: int, window_ps: int, ref_from: int | None = None) -> float:
+        g, _, _ = self.glr(stream, t - window_ps, t, ref_from)
         return float(g.max()) if len(g) else 0.0
 
     def localize(self, stream: str, lo: int, t: int, threshold: float, margin: float = inf.CHI2_1_95,
-                 max_set: int = 3) -> tuple[inf.Localization, np.ndarray]:
-        g, _, _ = self.glr(stream, lo, t)
+                 max_set: int = 3, ref_from: int | None = None) -> tuple[inf.Localization, np.ndarray]:
+        g, _, _ = self.glr(stream, lo, t, ref_from)
         return inf.localize(g, self.cands, threshold, margin, max_set), g
 
     def selectivity(self, g: np.ndarray, node) -> tuple[float, object]:

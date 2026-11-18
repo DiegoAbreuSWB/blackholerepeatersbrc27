@@ -107,6 +107,9 @@ def threshold_key(sc: dict) -> str:
     """Calibration group: topology family, NV failure level, exposure arm (traffic) and view."""
     tr = sc["traffic"]
     expo = f"share{float(tr['target_share']):.4f}_{tr.get('target_dest', 'uniform')}"
+    b = float(sc["control"].get("budget", 0.2))
+    if abs(b - 0.2) > 1e-12:          # the parity statistic depends on the verification budget
+        expo += f"_b{b:.2f}"
     return f"{sc['topology']['family']}|pfail{float(sc['p_fail']):.2f}|{expo}|{sc['control']['view']}"
 
 
@@ -242,6 +245,17 @@ def received_table(plane) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=["seq", "msg_id", "kind", "sender", "t_sent", "t_arrival", "payload"])
 
 
+def _uniform_objects(df: pd.DataFrame) -> pd.DataFrame:
+    """Object columns mixing types (e.g. a rule scope that is a node or "all") are written as text (None kept)."""
+    df = df.copy()
+    for c in df.columns:
+        if df[c].dtype == object:
+            types = {type(v) for v in df[c] if v is not None and not (isinstance(v, float) and np.isnan(v))}
+            if len(types) > 1 or (types and not types <= {str}):
+                df[c] = [None if v is None or (isinstance(v, float) and np.isnan(v)) else str(v) for v in df[c]]
+    return df
+
+
 def _jsonable(o):
     if isinstance(o, (np.integer,)):
         return int(o)
@@ -357,6 +371,7 @@ def run_scenario(sc: dict, root, reuse: bool = True) -> dict:
               "epochs.parquet": pd.DataFrame(plane.policy.epochs), "actions.parquet": pd.DataFrame(plane.policy.actions)}
     files = {}
     for name, df in tables.items():
+        df = _uniform_objects(df)
         tmp = out / (name + ".tmp")
         df.to_parquet(tmp, index=False)
         os.replace(tmp, out / name)

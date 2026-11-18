@@ -22,9 +22,14 @@ strictly before t) and runs the incident state machine below. Every transition i
   on the shortest path that avoids every avoided node (requests already reserved keep their path) and answers
   ``RULE_ACK``. The rule is *verified* when a PATH_CONFIRMED of a request issued under the rule, from a source in
   scope, shows a path without v.
-* **Verification.** After the rule, the incident stays open ``verify_hold_ps``; evidence accumulated after the
-  rule installation may localize another node (wrong first suspect), giving another rule (at most ``max_rules``
-  per run).
+* **Verification.** After the rule, the incident stays open ``verify_hold_ps`` and then closes; a wrong first
+  suspect can only be corrected by a later incident, after re-baselining (at most ``max_rules`` rules per run).
+* **Re-baselining.** A rule changes the traffic pattern (rerouted requests load other repeaters), so every statistic
+  and localization after a rule uses only evidence available after the last rule was issued, window and reference
+  alike (``ref_from``), and a stream gives no evidence until >= 30 post-rule items precede its window (settling).
+  Decided in pilots 2b/2c, where post-rule outcomes compared with the pre-rule reference, and then post-rule windows
+  compared with a too short reference, accused innocent repeaters. A diagnosis by route does not re-baseline (its
+  purpose is to compare the separating routes against the healthy reference).
 * **Give-up.** An incident without an actionable localization after ``incident_timeout_ps`` is closed with reason
   ``no_actionable_localization``.
 
@@ -106,6 +111,7 @@ class Policy:
         self.prev_alarm = False
         self.avoided: dict = {}           # (node, scope) -> rule_id for rules already issued
         self.n_rules = 0
+        self.t_reset: int | None = None   # last rule issued: references restart there (re-baselining)
         self.epochs: list[dict] = []
         self.actions: list[dict] = []
         self._next_rule = 0
@@ -119,7 +125,7 @@ class Policy:
     # -- main step ---------------------------------------------------------------------------------
     def step(self, t: int) -> None:
         cfg = self.cfg
-        stats = {s: self.store.stat(s, t, cfg.window_ps) for s in cfg.streams}
+        stats = {s: self.store.stat(s, t, cfg.window_ps, self.t_reset) for s in cfg.streams}
         flags = {s: stats[s] >= cfg.thresholds[s] for s in cfg.streams}
         alarm = any(flags.values())
         rising = alarm and not self.prev_alarm
@@ -150,7 +156,8 @@ class Policy:
     def _localizations(self, lo: int, t: int) -> list:
         out = []
         for s in self.cfg.streams:
-            loc, g = self.store.localize(s, lo, t, self.cfg.thresholds[s], self.cfg.margin, self.cfg.max_set)
+            loc, g = self.store.localize(s, lo, t, self.cfg.thresholds[s], self.cfg.margin, self.cfg.max_set,
+                                         ref_from=self.t_reset)
             out.append((s, loc, g))
         return out
 
@@ -257,6 +264,7 @@ class Policy:
         inc.rules.append(rid)
         inc.t_rule = int(t)
         inc.lo_after_rule = int(t)
+        self.t_reset = int(t)
         inc.state = "ACTED"
         sources = sorted(v for v in self.graph.nodes if v != node) if scope == "all" else [scope]
         self._act(t, "rule", node=node, scope=scope, stream=stream, rule_id=rid, glr=loc.max_glr,
@@ -265,24 +273,10 @@ class Policy:
             self.send("ROUTE_RULE", s, dict(rule_id=rid, avoid=node, scope=scope))
 
     def _after_rule(self, t: int, inc: Incident) -> None:
-        cfg = self.cfg
-        if t - inc.t_rule >= cfg.verify_hold_ps:
+        """Verification hold: the incident stays open ``verify_hold_ps`` after its rule, then closes and re-arms. A
+        further rule can only come from a new incident, once the statistics have re-baselined (settling)."""
+        if t - inc.t_rule >= self.cfg.verify_hold_ps:
             self._close(t, inc, "verified_hold_elapsed")
-            return
-        if self.n_rules >= cfg.max_rules:
-            return
-        # evidence after the rule: another actionable node means the first suspect was not (the only) culprit
-        locs = self._localizations(inc.lo_after_rule, t)
-        for s, loc, g in sorted(locs, key=lambda x: -x[1].max_glr / cfg.thresholds[x[0]]):
-            if not loc.abstain and len(loc.suspects) == 1 and loc.max_glr >= cfg.thresholds[s]:
-                node = loc.top_node
-                scope, sel = self._scope(g, node)
-                if (node, scope) in self.avoided or (node, "all") in self.avoided:
-                    continue
-                self._act(t, "relocalized", stream=s, node=node, scope=scope, selectivity=sel, glr=loc.max_glr,
-                          suspects=_fmt(loc.suspects))
-                self._issue_rule(t, inc, node, scope, s, loc)
-                return
 
     def _close(self, t, inc: Incident, reason: str) -> None:
         inc.state = "CLOSED"

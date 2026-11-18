@@ -1,0 +1,14 @@
+\section{Introdução}\label{sec:intro}
+
+Redes quânticas baseadas em entrelaçamento dependem de repetidores intermediários que executam \emph{entanglement swapping} em nome dos usuários finais~\cite{briegel1998repeaters,rfc9340}. Um repetidor comprometido pode sabotar essa operação sem derrubar a rede~\cite{suzuki2015classification,satoh2018hijacking,satoh2021attacking}. Em trabalho anterior apresentamos o ataque \emph{Black Hole} a repetidores quânticos (QBHA): o nó malicioso aborta o swap ou mede na base errada e anuncia sucesso, de forma seletiva ou não, e degrada taxa de sucesso e uso de recursos~\cite{smith2025blackhole,smith2025ataques}. Aquele estudo mostrou o impacto do ataque; não mostrou como uma rede o detecta, aponta o culpado e protege o tráfego.
+
+Este artigo dá esse passo. Propomos e avaliamos um \textbf{plano de controle em malha fechada} que (i)~detecta a sabotagem de swapping a partir de desfechos fim a fim, relatos dos repetidores e paridades de pares de verificação (tomografia de rede quântica, QNT~\cite{deandrade2022qnt,deandrade2024qnt}); (ii)~localiza o repetidor por inferência de verossimilhança sobre as rotas, com abstenção explícita quando a evidência não distingue candidatos; e (iii)~interrompe o efeito do ataque sobre o tráfego afetado instalando, nas origens, regras de rota que evitam o suspeito, com confirmação e verificação no caminho normal de reserva. Todo o ciclo roda \emph{dentro} do simulador SeQUeNCe~\cite{wu2021sequence}, em tempo simulado, com mensagens que levam tempo para chegar e sem acesso do controlador a estados, rótulos ou início do ataque.
+
+As contribuições são:
+\begin{itemize}
+\item a arquitetura e os contratos do plano de controle (mensagens, premissas de confiança, verificação de pares com quadro de Pauli explícito, política de alerta, localização, diagnóstico por rota e atuação), como proposta apoiada nos princípios do RFC~9340~\cite{rfc9340};
+\item uma avaliação causal em malha fechada com perfil NV fenomenológico auditado contra experimentos~\cite{rozpedek2019nearterm,pompili2021multinode,hermans2022teleport}, quatro níveis de falha honesta de swap, ataques com e sem alvo, controles benignos de mesma magnitude, braços pareados com e sem resposta e um oráculo rotulado;
+\item a medida, com denominadores completos, de quando a mitigação acontece antes do fim do ataque, quanto serviço é recuperado e quantas intervenções atingem nós inocentes, incluindo resultados negativos (baixa exposição, empates estruturais, ausência de rota alternativa).
+\end{itemize}
+
+Em síntese (Seção~\ref{sec:results}): \res{summary/intro}

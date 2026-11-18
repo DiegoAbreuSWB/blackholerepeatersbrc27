@@ -284,3 +284,18 @@ def test_legacy_generation_never_imports_the_control_package():
             "print(any(m.startswith('qra.control') for m in sys.modules))")
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
     assert out.stdout.strip() == "False"
+
+
+def test_offline_policy_replay_reproduces_online_decisions(closed_loop):
+    """The monitor run's decisions (alarm, localization, would-be rule, re-baselining) are reproduced offline from its
+    received messages by the same policy code: the view replays of the analysis are the online controller."""
+    from qra.control.policy import Policy
+    _, _, out = closed_loop
+    _, plane, _ = out["monitor"]
+    st = detector.replay(plane.graph, plane.received)
+    pol = Policy(plane.cfg.policy, st, plane.graph, lambda *a: None)
+    for row in plane.policy.epochs:
+        pol.step(row["t_ps"])
+    assert pol.actions == plane.policy.actions
+    assert [r["alarm"] for r in pol.epochs] == [r["alarm"] for r in plane.policy.epochs]
+    assert plane.policy.t_reset is not None        # the would-be rule re-baselined the statistics

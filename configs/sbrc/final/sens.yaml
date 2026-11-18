@@ -1,0 +1,33 @@
+# SBRC FINAL -- sensitivity subset (docs/sbrc/02_protocol.md §3): BA high exposure, p_fail 0.1, targeted attacks:
+# suppressed repeater reports; variable delay + loss on the control channel; controller view without reports (norep);
+# verification budget 0.5 for operation_success (pilot 2: budget 0.2 detected no wrong-basis episode).
+campaign: sbrc_final_sens
+base:
+  topology: {family: ba, n: 12, param: 2}
+  profile: configs/nv_phenom_v2.yaml
+  p_fail: 0.0
+  traffic: {n_requests: 600, rate_per_s: 2, window_ps: 1000000000000, target_share: 0.0833333333, target_dest: uniform}
+  attack:
+    condition: none
+    target_mode: source
+    intensity: 1.0
+    placement: relay
+    target_choice: relayed
+    report_policy: honest
+    schedule: {model: onset_range, onset_frac: [0.2, 0.4], duration_frac: [0.4, 0.6]}
+  p_fail: 0.1
+  traffic: {n_requests: 600, rate_per_s: 2, window_ps: 1000000000000, target_share: 0.3333333333, target_dest: via_attacker}
+  control: {mode: respond, view: full, thresholds: calibrated, budget: 0.2, window_s: 60, step_s: 1, diagnose: true}
+arms:
+  - {attack: {condition: abort, report_policy: suppress}, control: {mode: monitor}}
+  - {attack: {condition: abort, report_policy: suppress}, control: {mode: respond}}
+  - {attack: {condition: abort}, control: {channel: {jitter_ms: 50, loss: 0.05}}}
+  - {attack: {condition: operation_success}, control: {channel: {jitter_ms: 50, loss: 0.05}}}
+  - {attack: {condition: none}, control: {channel: {jitter_ms: 50, loss: 0.05}}}
+  - {attack: {condition: abort}, control: {view: norep}}
+  - {attack: {condition: operation_success}, control: {view: norep}}
+  - {attack: {condition: none}, control: {view: norep}}
+  - {attack: {condition: operation_success}, control: {mode: monitor, budget: 0.5}}
+  - {attack: {condition: operation_success}, control: {mode: respond, budget: 0.5}}
+  - {attack: {condition: none}, control: {mode: respond, budget: 0.5}}
+seeds: [2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019]
