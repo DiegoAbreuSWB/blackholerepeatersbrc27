@@ -1,0 +1,81 @@
+\section{Resultados}\label{sec:results}
+
+Salvo indicação, os números são da visão completa, com orçamento de verificação $b=0{,}2$, relatos honestos e canal nominal. Cada célula de ataque tem de 15 a 20 episódios com pelo menos uma ação maliciosa (o $n$ de cada célula está no artefato). Os intervalos são de 95\,\% por \emph{bootstrap} de sementes.
+
+\subsection{Falsos alarmes e intervenções em tráfego limpo}
+
+Nas horas limpas de teste, com sementes nunca usadas na calibração, a visão completa gerou \res{fa/low/alarms} alarmes em \res{fa/low/hours}~h na baixa exposição (\res{fa/low/rate} por hora) e \res{fa/diag/alarms} em \res{fa/diag/hours}~h na alta (\res{fa/diag/rate} por hora). Com cerca de 1,6~h por grupo, a estimativa por grupo é grosseira: \res{fa/low/over} dos \res{fa/low/groups} grupos de baixa exposição e \res{fa/diag/over} dos \res{fa/diag/groups} de alta ficaram acima de 1 por hora (Figura~\ref{fig:det}, à direita). Comparações de poder nesses grupos são inconclusivas. Com resposta, o tráfego limpo recebeu \res{itv/low/none/innocent} regras contra nós inocentes em \res{itv/low/none/hours}~h na baixa exposição e \res{itv/diag/none/innocent} em \res{itv/diag/none/hours}~h na alta. Esse valor é compatível com a hipótese H4: falso alarme vezes a chance de uma localização acionável. Cada regra indevida desvia o tráfego por um caminho em média \res{itv/diag/none/extrahops} salto mais longo até o fim da execução. Na falha benigna de disponibilidade em alta exposição, a política instalou regra contra o nó defeituoso em \res{itv/diag/benign_avail/onfaulty} das execuções.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/detection.pdf}
+\caption{Detecção (linhas cheias) e localização correta da visão completa (tracejado, marcador vazado) de ataques com alvo, por nível de falha honesta, com IC de 95\,\% por semente. Os episódios por ponto são \res{detn/low/abort/T/full/pf1} (abort, baixa), \res{detn/low/op/T/full/pf1} (op, baixa) e \res{detn/diag/abort/T/full/pf1} (alta). À direita: falsos alarmes por hora limpa de teste da visão completa (cheio: baixa exposição; vazado: alta).}\label{fig:det}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Resultados principais: episódios detectados sem resposta / episódios mitigados antes do fim do ataque com resposta (\%), por nível de falha honesta $p_f$; falsos alarmes e regras contra nós inocentes por hora limpa de teste.}\label{tab:main}
+\footnotesize
+\input{generated/tab_main}
+\end{table}
+
+\subsection{Detecção (Q1)}
+
+\textbf{Abort.} Em baixa exposição e com $p_f=0$, qualquer falha anunciada é anômala, e todos os episódios de abort com alvo são detectados (\res{det/low/abort/T/full/pf0}). Com falha honesta, o alvo sofre poucas ações por episódio (mediana de \res{act/low/abort/T/monitor/pf1} com $p_f=0{,}1$), e a detecção cai para \res{det/low/abort/T/full/pf1}, \res{det/low/abort/T/full/pf2} e \res{det/low/abort/T/full/pf3} (Tabela~\ref{tab:main}, Figura~\ref{fig:det}). Na mesma intensidade, o ataque sem alvo age sobre todas as origens (mediana de \res{act/low/abort/U/monitor/pf1} ações) e é detectado em \res{det/low/abort/U/full/pf1}, \res{det/low/abort/U/full/pf2} e \res{det/low/abort/U/full/pf3}. Com ações esperadas equiparadas (U$^=$), a detecção do ataque sem alvo (\res{det/low/abort/U=/full/pf1} com $p_f=0{,}1$) fica no nível da falha benigna de mesma magnitude (\res{det/low/benign_avail/-/full/pf1}). Portanto, a vantagem do ataque sem alvo vem do número de ações, não da seletividade. Em alta exposição, o abort é detectado em todos os episódios e em todos os níveis, com atraso mediano entre \res{delay/diag/abort/T/full/pf0}~s ($p_f=0$) e \res{delay/diag/abort/T/full/pf3}~s ($p_f=0{,}3$).
+
+\textbf{Fontes de evidência.} Em baixa exposição, os relatos sozinhos detectam mais que a união (\res{det/low/abort/T/rep/pf1} contra \res{det/low/abort/T/full/pf1} com $p_f=0{,}1$). Isso acontece porque, na união, cada fluxo recebe só parte do orçamento de falso alarme. Os desfechos fim a fim detectam \res{det/low/abort/T/e2e/pf1}. As paridades não veem o abort, pois o par sabotado não é entregue.
+
+\textbf{Operação com sucesso anunciado.} Relatos e desfechos não veem esse ataque, já que os swaps sabotados anunciam sucesso e entregam o par; só as paridades carregam evidência. Com $b=0{,}2$, um episódio típico de alta exposição tem só \res{qnt/diag/op/xy_pairs} pares de verificação medidos em $X$ ou $Y$ pelo atacante enquanto ele está ativo. A detecção (\res{det/diag/op/T/full/pf0} a \res{det/diag/op/T/full/pf3}) não se separa da do controle despolarizante benigno (\res{det/diag/benign_integ/-/full/pf1} com $p_f=0{,}1$) nem da linha de base de paridade por rota (\res{det/diag/op/T/route_parity/pf1}). Em baixa exposição, a detecção fica entre \res{det/low/op/T/full/pf0} e \res{det/low/op/T/full/pf3}. A hipótese H1 se confirma para o abort e falha para a operação com sucesso anunciado com $b=0{,}2$. Com $b=0{,}5$ (sensibilidade, \res{qnt/diag/op-b50/xy_pairs} pares em $X$/$Y$), a detecção sobe para \res{det/diag/op/T/full-b50/pf1}.
+
+\textbf{Atribuição.} Seletividade é o que separa sabotagem de defeito. Com $p_f=0$ em baixa exposição, a hipótese seletiva (nó, origem) venceu em \res{attr/low/pf0/abort/T/selective} dos episódios com alvo, contra \res{attr/low/pf0/abort/U=/selective} no ataque sem alvo equiparado e \res{attr/low/pf0/benign_avail/selective} na falha benigna. Com falha honesta e em alta exposição, a seletividade quase nunca é estabelecida (\res{attr/diag/pf1/abort/T/selective} contra \res{attr/diag/pf1/benign_avail/selective} com $p_f=0{,}1$). Nesses casos o plano de controle desvia do nó sem afirmar se ele é malicioso ou defeituoso.
+
+\subsection{Localização (Q2)}
+
+Quando há alerta de abort, o nó acusado é quase sempre o atacante. Em alta exposição com $p_f=0{,}1$, a localização correta ocorre em \res{loc/diag/abort/T/full/pf1} dos episódios e a errada em \res{locwrong/diag/abort/T/full/pf1}. Os relatos localizam diretamente (\res{loc/diag/abort/T/rep/pf1}). Sem relatos, os desfechos localizam \res{loc/diag/abort/T/e2e/pf1}: rotas que contêm o atacante compartilham outros nós, e o conjunto de suspeitos nem sempre se reduz a um nó.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/r1r2.pdf}
+\caption{Caso R1/R2. Toda rota mínima de S passa por R1 e R2 (empate); as rotas separadoras contêm só um dos dois. Com o atacante em H, os destinos 4--6 não têm alternativa.}\label{fig:r1r2}
+\end{figure}
+
+\textbf{R1/R2 (Figura~\ref{fig:r1r2}).} Com relatos honestos, o empate não se formou no abort. O atacante anuncia as falhas que provoca, e o primeiro conjunto de suspeitos teve um só nó. Todos os episódios foram mitigados (\res{r1r2k/1/abort/respond/mitigated} com o atacante em R1 e \res{r1r2k/2/abort/respond/mitigated} em R2), com ou sem diagnóstico, que nem chegou a ser acionado. Sem os relatos, o empate aparece: no \emph{replay} só com desfechos e paridades, R1 e R2 ficaram juntos no conjunto de suspeitos em \res{r1r2v/1/abort/norep/ambiguous} (R1) e \res{r1r2v/2/abort/norep/ambiguous} (R2) dos episódios. \res{summary/tie} Com o atacante em H, o abort foi detectado e localizado em todos os episódios, mas nenhum foi mitigado: as requisições de S para 4--6 não têm alternativa e seguiram pela rota padrão, marcadas como tal. A operação com sucesso anunciado não foi detectada no R1/R2 (\res{r1r2k/1/op/monitor/detected} e \res{r1r2k/2/op/monitor/detected}).
+
+\subsection{Mitigação (Q3)}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/timeline.pdf}
+\caption{Episódio representativo: abort com alvo, alta exposição, $p_f=0{,}1$, semente \res{tl/seed}. Critério declarado: entre os \res{tl/n} episódios mitigados, o de tempo até a mitigação mais próximo da mediana (menor semente no empate). Acima: estatística de cada fluxo dividida pelo limiar. Abaixo: requisições do fluxo protegido no braço sem resposta e no braço com resposta (mesma semente). O alerta, a localização e a instalação ocorrem \res{tl/alarm}~s após a primeira ação, e a primeira requisição protegida sai \res{tl/protected}~s após ela.}\label{fig:timeline}
+\end{figure}
+
+\textbf{Alta exposição.} A resposta protegeu antes do fim do ataque todos os episódios de abort com alvo (\res{mitk/diag/abort/T/respond/pf0} com $p_f=0$; \res{mitk/diag/abort/T/respond/pf3} com $p_f=0{,}3$). O tempo mediano desde a primeira ação foi de \res{mitmed/diag/abort/T/respond/pf0}, \res{mitmed/diag/abort/T/respond/pf1}, \res{mitmed/diag/abort/T/respond/pf2} e \res{mitmed/diag/abort/T/respond/pf3}~s nos quatro níveis (Figuras~\ref{fig:timeline} e~\ref{fig:mit}). Nos \res{lat/n} episódios mitigados com resposta nominal (todas as células), o tempo é dominado pela detecção: o alerta responde, na mediana, por \res{lat/alarm_share} do tempo até a mitigação. Localização e comando saem na mesma época de decisão do alerta. A regra é instalada \res{lat/install_ms}~ms após o comando e confirmada \res{lat/ack_ms}~ms depois. A primeira requisição protegida sai \res{lat/first_use_s}~s após a instalação, à espera do próximo pedido do fluxo. Comparado ao gêmeo sem resposta, o fluxo protegido sofreu \res{actred/diag/abort/T/respond/pf1} menos ações maliciosas com $p_f=0{,}1$ (mediana de \res{act/diag/abort/T/respond/pf1} contra \res{act/diag/abort/T/monitor/pf1}). O oráculo, que instala a regra no início do ataque, evitou \res{actred/diag/abort/T/oracle/pf1}; a diferença é o custo da espera pela evidência. A operação com sucesso anunciado, não detectada, quase nunca foi mitigada (\res{mitk/diag/op/T/respond/pf1}).
+
+\textbf{Baixa exposição.} No abort com alvo, a mitigação acompanha a detecção: \res{mitk/low/abort/T/respond/pf0} episódios com $p_f=0$ e \res{mitk/low/abort/T/respond/pf1}, \res{mitk/low/abort/T/respond/pf2} e \res{mitk/low/abort/T/respond/pf3} com falha honesta. Entre os mitigados, o tempo mediano foi de \res{mitcond/low/abort/T/respond/pf1}~s com $p_f=0{,}1$. No abort sem alvo, foram mitigados \res{mitk/low/abort/U/respond/pf1} episódios com $p_f=0{,}1$, e as ações sofridas caíram \res{actred/low/abort/U/respond/pf1}. Com $p_f=0$, a primeira falha basta para agir, e o escopo é decidido com essa evidência escassa. A primeira regra costuma valer só para a origem que apareceu primeiro, e a redução cai para \res{actred/low/abort/U/respond/pf0}. A hipótese H3 se confirma para a alta exposição. Na baixa, o resultado se divide: o ataque com alvo raramente é mitigado quando há falha honesta, e o sem alvo, em geral, é. Nos ataques com resposta, \res{itv/low/attack/fracruns} (baixa) e \res{itv/diag/attack/fracruns} (alta) das execuções tiveram ao menos uma regra contra nó inocente.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/mitigation.pdf}
+\caption{Fração acumulada dos episódios (com pelo menos uma ação) mitigados até $\tau$ segundos após a primeira ação, braço com resposta, por nível de falha honesta. Um episódio não mitigado antes do fim do ataque conta como não mitigado em todo $\tau$.}\label{fig:mit}
+\end{figure}
+
+\textbf{Serviço (H5).} A Tabela~\ref{tab:service} compara o fluxo protegido entre a instalação da regra e o fim do ataque nos três braços da mesma semente. O efeito do ataque desaparece: sem resposta, o fluxo-alvo do abort não recebe nenhum par; com resposta, recebe quase tantos pares por requisição quanto o gêmeo limpo. A qualidade, porém, não se recupera na mesma medida. As rotas desviadas têm em média \res{srv/diag/abort/T/respond/pf1/resp_hops} saltos, contra \res{srv/diag/abort/T/respond/pf1/mon_hops} na rota padrão, e cada swap extra reduz a fidelidade. Por isso, a fração de pares bons ($F>0{,}5$) fica bem abaixo da do gêmeo limpo. O oráculo tem o mesmo serviço por requisição após o desvio (\res{srv/diag/abort/T/oracle/pf1/resp_avail} disponíveis e \res{srv/diag/abort/T/oracle/pf1/resp_good} bons com $p_f=0{,}1$): a perda vem da rota, não do atraso da resposta.
+
+\begin{table}[t]
+\centering
+\caption{Serviço do fluxo protegido entre a instalação da regra e o fim do ataque (episódios com regra instalada): pares disponíveis à aplicação e pares bons ($F(\Phi^+)>0{,}5$, auditado) por requisição, em \%, sem resposta (gêmeo pareado), com resposta e no gêmeo limpo, mesma janela.}\label{tab:service}
+\footnotesize
+\input{generated/tab_service}
+\end{table}
+
+\subsection{Sensibilidades}
+
+As sensibilidades usam alta exposição com $p_f=0{,}1$ e abort com alvo, salvo indicação; a referência nominal é \res{mitk/diag/abort/T/respond/pf1} episódios mitigados, com mediana de \res{mitmed/diag/abort/T/respond/pf1}~s.
+
+\textbf{Atacante que omite relatos.} A detecção se manteve (\res{det/diag/abort/T/full-supp/pf1}), porque os desfechos ainda carregam as falhas. A localização correta caiu de \res{loc/diag/abort/T/full/pf1} para \res{loc/diag/abort/T/full-supp/pf1}. Foram mitigados \res{mitk/diag/abort/T/respond-supp/pf1} episódios, com mediana de \res{mitmed/diag/abort/T/respond-supp/pf1}~s, e \res{mitwrong/diag/abort/T/respond-supp/pf1} deles tiveram regra contra nó inocente.
+
+\textbf{Controlador sem relatos.} Foram mitigados \res{mitk/diag/abort/T/respond-norep/pf1} episódios (\res{mitmed/diag/abort/T/respond-norep/pf1}~s), com regra contra inocente em \res{mitwrong/diag/abort/T/respond-norep/pf1}.
+
+\textbf{Canal com atraso e perda.} Com atraso exponencial de 50~ms em média e 5\,\% de perda em cada mensagem, as retransmissões mantiveram \res{mitk/diag/abort/T/respond-jitter/pf1} episódios mitigados (\res{mitmed/diag/abort/T/respond-jitter/pf1}~s). Houve \res{itvx/diag/none/full-jitter/pf1} execuções limpas com regra indevida. O tempo continua dominado pela detecção.
+
+\textbf{Mais verificação contra a operação com sucesso anunciado.} Com $b=0{,}5$, o atacante fica exposto a \res{qnt/diag/op-b50/xy_pairs} pares em $X$/$Y$ por episódio, contra \res{qnt/diag/op/xy_pairs} com $b=0{,}2$. Ainda assim, nenhum episódio foi mitigado (\res{mitk/diag/op/T/respond-b50/pf1}), porque o limiar calibrado de paridade cresceu junto: na visão completa, passou de \res{thr/diag/pf1/b20/full/parity} para \res{thr/diag/pf1/b50/full/parity}. A causa provável é a referência do detector, que agrupa as paridades só por número de saltos e base. Diferenças honestas entre rotas de mesmo comprimento passam a parecer evidência quando há mais amostras. Ganhar poder contra esse ataque exige uma referência por rota ou verificação concentrada nas rotas suspeitas, não só mais pares.

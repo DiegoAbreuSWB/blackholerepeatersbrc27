@@ -238,11 +238,12 @@ def service_table(ix, loop):
 def intervention_table(ix, loop):
     r = ix[ix["mode"] == "respond"].merge(loop, on="sid")
     rows = []
-    keys = ["exposure", "p_fail", "condition", "budget", "channel", "view"]
-    for (exp, pf, cond, bud, chan, view), g in r[r.kind.isin(["none", "benign"])].groupby(keys):
+    keys = ["exposure", "p_fail", "condition", "budget", "channel", "view", "report_policy"]
+    for (exp, pf, cond, bud, chan, view, rp), g in r[r.kind.isin(["none", "benign"])].groupby(keys):
         hours = (g.horizon / PS).sum() / 3600
         on_faulty = (g.kind == "benign") & (g.n_rules > g.n_rules_innocent)
-        rows.append(dict(exposure=exp, p_fail=pf, condition=cond, budget=bud, channel=chan, view=view, n=len(g), hours=hours,
+        rows.append(dict(exposure=exp, p_fail=pf, condition=cond, budget=bud, channel=chan, view=view, report_policy=rp,
+                         n=len(g), hours=hours,
                          rules=int(g.n_rules.sum()), innocent_rules=int(g.n_rules_innocent.sum()),
                          innocent_per_h=g.n_rules_innocent.sum() / hours if hours else np.nan,
                          frac_runs_innocent=float((g.n_rules_innocent > 0).mean()),
@@ -251,8 +252,10 @@ def intervention_table(ix, loop):
                          extra_hops=float(g.extra_hops_rerouted[g.n_rerouted > 0].mean()) if (g.n_rerouted > 0).any()
                          else 0.0))
     att = r[r.kind == "attack"]
-    for (exp, pf, bud, chan, view), g in att.groupby(["exposure", "p_fail", "budget", "channel", "view"]):
-        rows.append(dict(exposure=exp, p_fail=pf, condition="attack", budget=bud, channel=chan, view=view, n=len(g),
+    for (exp, pf, bud, chan, view, rp), g in att.groupby(["exposure", "p_fail", "budget", "channel", "view",
+                                                         "report_policy"]):
+        rows.append(dict(exposure=exp, p_fail=pf, condition="attack", budget=bud, channel=chan, view=view,
+                         report_policy=rp, n=len(g),
                          hours=(g.horizon / PS).sum() / 3600,
                          rules=int(g.n_rules.sum()), innocent_rules=int(g.n_rules_innocent.sum()),
                          innocent_per_h=np.nan, frac_runs_innocent=float((g.n_rules_innocent > 0).mean()),
@@ -294,9 +297,9 @@ def swap_coin(ix):
 def r1r2_table(ix, loop, vdet):
     r = ix[ix.exposure == "r1r2"].merge(loop, on="sid")
     rows = []
-    for (att, var, mode, diag), g in r[r.kind == "attack"].groupby(["attacker", "variant", "mode", "diagnose"]):
+    for (att, var, mode, diag, view, rp), g in r[r.kind == "attack"].groupby(["attacker", "variant", "mode", "diagnose", "view", "report_policy"]):
         act = g[g.n_actions > 0]
-        rows.append(dict(attacker=att, variant=var, mode=mode, diagnose=diag, n=len(act),
+        rows.append(dict(attacker=att, variant=var, mode=mode, diagnose=diag, view=view, report_policy=rp, n=len(act),
                          detected=float(act.t_alarm_ep.notna().mean()) if len(act) else np.nan,
                          loc_correct=float(act.t_loc_correct.notna().mean()) if len(act) else np.nan,
                          loc_first_correct=float((act.loc_first_node == act.attacker).mean()) if len(act) else np.nan,
@@ -310,11 +313,13 @@ def r1r2_table(ix, loop, vdet):
                          first_covered=float(act.first_covered.mean()) if len(act) else np.nan,
                          loc_delay_med_s=censored_median(((act.t_loc_correct - act.t_first_action) / PS).to_numpy())
                          if len(act) else np.nan,
+                         mitig_cond_s=float(((act.t_protected - act.t_first_action) / PS)[
+                             act.t_protected.notna() & (act.t_protected < act.t_off)].median()) if len(act) else np.nan,
                          last_wait=",".join(sorted(set(map(str, act.last_wait_reason.dropna()))))))
     out = pd.DataFrame(rows)
     # per-view replay (monitor): suspects and ties
     vv = vdet[(vdet.exposure == "r1r2") & vdet.has_action]
-    tie = vv.groupby(["attacker", "variant", "view"]).agg(n=("sid", "count"), ambiguous=("ambiguous", "mean"),
+    tie = vv.groupby(["attacker", "variant", "report_policy", "view"]).agg(n=("sid", "count"), ambiguous=("ambiguous", "mean"),
                                                           loc_top1=("loc_ok", "mean"), detected=("detected", "mean"),
                                                           loc_wrong=("loc_wrong", "mean"), set_size=("set_size", "mean"),
                                                           covered=("covered", "mean")).reset_index()
@@ -322,6 +327,16 @@ def r1r2_table(ix, loop, vdet):
 
 
 # ---------------------------------------------------------------------------------------------
+def _reusable(prev_dir, name, sids) -> pd.DataFrame:
+    """Records of a previous analysis for scenario ids still present (ids are content keys, so the scenario and the
+    generator source are identical); scenarios with an error record are recomputed."""
+    if not prev_dir or not (Path(prev_dir) / name).exists():
+        return pd.DataFrame()
+    df = pd.read_pickle(Path(prev_dir) / name)
+    bad = set(df.sid[df["error"].notna()]) if "error" in df else set()
+    return df[df.sid.isin(sids - bad)].reset_index(drop=True)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--roots", nargs="+", required=True)
@@ -330,6 +345,8 @@ def main() -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--workers", type=int, default=7)
     ap.add_argument("--steps", default="index,loop,views,tables")
+    ap.add_argument("--reuse", help="previous analysis dir: closed-loop/view records and route thresholds of "
+                    "identical scenario ids (content keys) are reused instead of recomputed")
     args = ap.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -343,23 +360,34 @@ def main() -> int:
     ix = pd.read_pickle(out / "scenarios.pkl")
     print(f"{len(ix)} scenarios", flush=True)
     if "loop" in steps:
-        recs = run_pool(_loop_one, ix.to_dict("records"), args.workers)
-        loop = pd.DataFrame(recs)
+        prev = _reusable(args.reuse, "closed_loop.pkl", set(ix.sid))
+        todo = ix[~ix.sid.isin(set(prev.sid))] if len(prev) else ix
+        recs = run_pool(_loop_one, todo.to_dict("records"), args.workers)
+        loop = pd.concat([prev, pd.DataFrame(recs)], ignore_index=True) if len(prev) else pd.DataFrame(recs)
+        print(f"closed-loop: {len(prev)} reused, {len(todo)} computed", flush=True)
         loop.to_pickle(out / "closed_loop.pkl")
         print("closed-loop records:", len(loop), "errors:", int(loop.get("error", pd.Series(dtype=object)).notna().sum()),
               flush=True)
     if "views" in steps:
         mon = ix[ix["mode"] == "monitor"]
+        prev = _reusable(args.reuse, "views.pkl", set(mon.sid))
+        mon = mon[~mon.sid.isin(set(prev.sid))] if len(prev) else mon
         items = [(r, {v: thr[f"{r['group']}|{v}"] for v in VIEWS}) for r in mon.to_dict("records")]
         res = run_pool(_views_one, items, args.workers)
         views = pd.DataFrame([x for lst in res for x in lst])
+        views = pd.concat([prev, views], ignore_index=True) if len(prev) else views
+        print(f"views: {prev.sid.nunique() if len(prev) else 0} scenarios reused, {len(mon)} computed", flush=True)
         views.to_pickle(out / "views.pkl")
         print("view replays:", len(views), "errors:", int((views.view == "error").sum()), flush=True)
     if "tables" in steps:
         loop = pd.read_pickle(out / "closed_loop.pkl")
         views = pd.read_pickle(out / "views.pkl")
         # route-parity baseline thresholds from the calibration roots (same rule: <= 1 rise per clean hour)
-        route_thr = calibrate_route(args.calib, thr, args.workers) if args.calib else {}
+        reuse_thr = Path(args.reuse) / "route_thresholds.json" if args.reuse else None
+        if reuse_thr is not None and reuse_thr.exists():
+            route_thr = json.loads(reuse_thr.read_text(encoding="utf-8"))  # same calibration roots and thresholds
+        else:
+            route_thr = calibrate_route(args.calib, thr, args.workers) if args.calib else {}
         (out / "route_thresholds.json").write_text(json.dumps(route_thr, indent=1), encoding="utf-8")
         fa = fa_table(ix, views, route_thr)
         fa.to_csv(out / "fa.csv", index=False)

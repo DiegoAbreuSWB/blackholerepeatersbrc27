@@ -3,7 +3,7 @@
     python scripts/sbrc/run_final.py [--workers 7] [--only calib,core,...]
 
 Order: calibration (calib, calib_r1r2, calib_b05) -> thresholds (scripts/sbrc/calibrate.py, written once and then
-frozen: an existing thresholds file is never recomputed) -> core -> diag -> r1r2 -> sens. Each block is
+frozen: an existing thresholds file is never recomputed) -> core -> diag -> r1r2 -> sens (-> r1r2_tie, D-final-1). Each block is
 ``scripts/sbrc/run_campaign.py`` (content-keyed: finished scenarios are skipped). Status: results/sbrc/final/_status.json.
 """
 from __future__ import annotations
@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CFG = ROOT / "configs" / "sbrc" / "final"
 OUT = ROOT / "results" / "sbrc" / "final"
 CALIB = ("calib", "calib_r1r2", "calib_b05")
-BLOCKS = ("core", "diag", "r1r2", "sens")
+BLOCKS = ("core", "diag", "r1r2", "sens", "r1r2_tie")  # r1r2_tie: additional arm (deviation D-final-1)
 
 
 def run(cmd: list[str]) -> int:

@@ -107,3 +107,17 @@ Prioridade: `calib` → `core` → `diag` → `r1r2` → `sens`. Em bloqueio té
 ## Registro de desvios e mudanças
 
 (vazio na congelação)
+
+- **D-final-0 (execução, 2026-11-19).** O passo de calibração ficou lento (laços Python O(candidatos × execuções)) e o
+  notebook suspendeu durante ele; `calibrate.py` foi vetorizado (mesmo resultado, teste `rising_counts`) antes de abrir o
+  teste. Durante a campanha o notebook hibernou por bateria crítica (10:58--14:18); os processos retomaram sem erro. Nenhum
+  efeito sobre resultados (chaves de conteúdo e sementes inalteradas).
+- **D-final-1 (braço adicional após abrir o teste, 2026-11-19).** No bloco R1/R2 congelado, a visão completa nunca enfrentou
+  o empate R1/R2 no abort: o relato do próprio atacante aponta o nó (conjunto de suspeitos unitário em todos os episódios),
+  e o diagnóstico por rota nunca foi acionado. Para exercitá-lo, `configs/sbrc/final/r1r2_tie.yaml` (120 cenários) remove
+  os relatos da evidência pelos dois mecanismos já previstos no protocolo -- atacante que omite os relatos dos swaps
+  sabotados (`report_policy: suppress`) e controlador sem relatos (`view: norep`) --, com e sem diagnóstico, nas mesmas
+  sementes, limiares e código. Nenhum limiar ou regra da política mudou; o resultado é reportado como braço adicional.
+- **D-final-2 (análise).** `analyze.py --reuse` reaproveita registros de análises anteriores com a mesma chave de conteúdo
+  (mesmo cenário e mesmo código); a tabela de intervenções passou a separar `report_policy` (antes, os braços com relatos
+  suprimidos entravam no grupo nominal de alta exposição).

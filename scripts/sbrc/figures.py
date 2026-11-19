@@ -9,7 +9,7 @@
                       mitigation closest to the median of those episodes; lowest seed on ties): statistics / threshold,
                       alarm, localization, rule installation, protected requests, malicious actions in both paired arms;
 * ``mitigation.pdf``  cumulative probability of effective mitigation since the first action (denominator: every
-                      episode with an action), per NV level, with the oracle; protected-flow service in the paired arms.
+                      episode with an action), per NV level (service and the oracle: table/text via paper_numbers.py).
 
 Palette (validated with the dataviz validator, light surface): categorical #2a78d6 #eb6834 #1baf7a #eda100 (aqua and
 yellow carry direct labels / markers); ordinal NV levels #86b6ef #3987e5 #1c5cab #0d366b. Text in neutral ink.
@@ -39,6 +39,7 @@ ORD = ["#86b6ef", "#3987e5", "#1c5cab", "#0d366b"]
 MARK = ["o", "s", "^", "D", "v"]
 VIEW_LABEL = {"e2e": "fim a fim", "rep": "relatos", "qnt": "QNT (paridades)", "full": "completa (união)",
               "norep": "sem relatos", "route_parity": "paridade por rota"}
+SHORT = {"e2e": "fim a fim", "rep": "relatos", "qnt": "QNT (paridades)", "full": "completa (união)"}
 PF = [0.0, 0.1, 0.2, 0.3]
 
 
@@ -104,10 +105,13 @@ def fig_r1r2(out: Path):
 
 # ---------------------------------------------------------------------------------------------
 def fig_detection(an: Path, out: Path):
+    """Detection (solid) per observation source and correct localization of the complete view (dashed, open marker),
+    per NV level; false alarms per clean test hour of the complete view, low (filled) and high (open) exposure.
+    The n of every cell is given in the caption (keys detn/...)."""
     det = pd.read_csv(an / "detection.csv")
     fa = read_csv(an / "fa.csv")
     views = ["e2e", "rep", "qnt", "full"]
-    fig, axes = plt.subplots(1, 5, figsize=(6.3, 2.05), gridspec_kw=dict(width_ratios=[1, 1, 1, 1, 0.9]))
+    fig, axes = plt.subplots(1, 5, figsize=(6.3, 2.1), gridspec_kw=dict(width_ratios=[1, 1, 1, 1, 0.8]))
     panels = [("low", "abort", "abort, baixa exp."), ("low", "op", "op, baixa exp."),
               ("diag", "abort", "abort, alta exp."), ("diag", "op", "op, alta exp.")]
     for ax, (exp, var, title) in zip(axes, panels):
@@ -119,40 +123,42 @@ def fig_detection(an: Path, out: Path):
                 continue
             x = dv.p_fail.to_numpy() + (i - 1.5) * 0.012
             ax.errorbar(x, dv.det, yerr=[dv.det - dv.det_lo, dv.det_hi - dv.det], fmt=MARK[i] + "-", ms=3, lw=0.9,
-                        elinewidth=0.6, capsize=0, color=CAT[i], label=VIEW_LABEL[v])
-        nn = d[d.view == "full"].n
+                        elinewidth=0.6, capsize=0, color=CAT[i], label=SHORT[v])
+            if v == "full" and "loc_top1" in dv:
+                ax.plot(x + 0.006, dv.loc_top1, MARK[i] + "--", ms=3.4, lw=0.8, color=CAT[i], mfc="white", mew=0.8,
+                        label="completa: nó certo")
         ax.set_title(title, pad=3)
-        if len(nn):
-            ax.text(0.02, 0.98, f"n = {int(nn.min())}–{int(nn.max())}" if nn.min() != nn.max() else f"n = {int(nn.min())}",
-                    transform=ax.transAxes, fontsize=5.6, color=INK2, va="top")
         ax.set_ylim(-0.03, 1.08)
         ax.set_xlim(-0.04, 0.34)
         ax.set_xticks(PF)
         ax.set_xticklabels(["0", ".1", ".2", ".3"])
         ax.set_xlabel("falha honesta $p_f$")
         _grid(ax)
-    axes[0].set_ylabel("episódios detectados")
+    axes[0].set_ylabel("fração dos episódios")
     for ax in axes[1:4]:
         ax.set_yticklabels([])
     ax = axes[4]
-    f = fa[fa.view.isin(views)].copy()
+    f = fa[fa.view == "full"].copy()
     f["p_fail"] = f.group.str.extract(r"pfail([0-9.]+)").astype(float)
     f["exp"] = np.where(f.group.str.contains("via_attacker"), "diag", np.where(f.group.str.startswith("r1r2"), "r1r2",
                                                                                "low"))
-    f = f[f.exp == "low"]
-    for i, v in enumerate(views):
-        fv = f[f.view == v].sort_values("p_fail")
-        ax.plot(fv.p_fail + (i - 1.5) * 0.012, fv.fa_per_h, MARK[i], ms=3, color=CAT[i], lw=0)
+    f = f[~f.group.str.contains("_b0.50", regex=False)]
+    for exp, mfc, lbl, dx in (("low", CAT[3], "baixa", -0.01), ("diag", "white", "alta", 0.01)):
+        fv = f[f.exp == exp].sort_values("p_fail")
+        ax.plot(fv.p_fail + dx, fv.fa_per_h, "D", ms=3.4, color=CAT[3], mfc=mfc, mew=0.8, lw=0)
     ax.axhline(1.0, color=INK2, lw=0.6, ls="--")
-    ax.text(0.31, 1.05, "meta", fontsize=5.6, color=INK2, ha="right", va="bottom")
-    ax.set_title("falso alarme/h limpa\n(baixa exp., teste)", pad=3)
+    ax.text(0.33, 1.04, "meta", fontsize=5.8, color=INK2, ha="right", va="bottom")
+    ax.set_title("falso alarme/h", pad=3)
     ax.set_xticks(PF)
     ax.set_xticklabels(["0", ".1", ".2", ".3"])
+    ax.set_xlim(-0.04, 0.34)
+    ax.set_ylim(-0.05, max(2.0, float(f.fa_per_h.max()) * 1.15) if len(f) else 2.0)
     ax.set_xlabel("$p_f$")
     _grid(ax)
     h, lbl = axes[0].get_legend_handles_labels()
-    fig.legend(h, lbl, loc="lower center", ncol=4, frameon=False, bbox_to_anchor=(0.45, -0.04))
-    fig.tight_layout(rect=(0, 0.1, 1, 1), pad=0.3, w_pad=0.6)
+    fig.legend(h, lbl, loc="lower center", ncol=5, frameon=False, bbox_to_anchor=(0.5, -0.02), fontsize=6.6,
+               handlelength=2.2, columnspacing=1.2)
+    fig.tight_layout(rect=(0, 0.09, 1, 1), pad=0.3, w_pad=0.6)
     _save(fig, out, "detection")
     plt.close(fig)
 
@@ -225,52 +231,31 @@ def fig_timeline(an: Path, out: Path):
 
 # ---------------------------------------------------------------------------------------------
 def fig_mitigation(an: Path, out: Path):
+    """Cumulative probability of effective mitigation since the first action, per NV level (denominator: every episode
+    with an action, response arm). The oracle protects at the onset by construction and is reported in the text;
+    service is reported in a table."""
     cur = pd.read_csv(an / "mitigation_curve.csv")
-    srv = pd.read_csv(an / "service.csv")
-    base = (cur.view == "full") & (cur.channel == "nominal") & (cur.report_policy == "honest") & (cur.target == "T")         & (cur.budget == 0.2)
-    fig, axes = plt.subplots(1, 4, figsize=(6.3, 1.95), gridspec_kw=dict(width_ratios=[1, 1, 1, 1.15]))
-    panels = [("diag", "abort", "abort, alta exp."), ("diag", "op", "op, alta exp."), ("low", "abort", "abort, baixa exp.")]
-    for ax, (exp, var, title) in zip(axes, panels):
+    base = (cur.view == "full") & (cur.channel == "nominal") & (cur.report_policy == "honest") & (cur.budget == 0.2) \
+        & (cur["mode"] == "respond") & cur.diagnose
+    fig, axes = plt.subplots(1, 4, figsize=(6.3, 1.85))
+    panels = [("diag", "abort", "T", "abort, alta exp."), ("diag", "op", "T", "op, alta exp."),
+              ("low", "abort", "T", "abort com alvo, baixa"), ("low", "abort", "U", "abort sem alvo, baixa")]
+    for ax, (exp, var, tgt, title) in zip(axes, panels):
         for i, pf in enumerate(PF):
-            c = cur[base & (cur.exposure == exp) & (cur.variant == var) & (cur.p_fail == pf) & (cur["mode"] == "respond")
-                    & cur.diagnose]
+            c = cur[base & (cur.exposure == exp) & (cur.variant == var) & (cur.target == tgt) & (cur.p_fail == pf)]
             if len(c):
-                ax.step(c.tau_s, c.p, where="post", color=ORD[i], lw=1.0, label=f"$p_f$={pf:g}")
-        o = cur[base & (cur.exposure == exp) & (cur.variant == var) & (cur["mode"] == "oracle")]
-        if len(o):
-            oo = o.groupby("tau_s").p.mean()
-            ax.step(oo.index, oo.values, where="post", color=INK2, lw=0.8, ls="--", label="oráculo (média)")
-        n = int(cur[base & (cur.exposure == exp) & (cur.variant == var) & (cur["mode"] == "respond")].n.max()) \
-            if len(cur[base & (cur.exposure == exp) & (cur.variant == var)]) else 0
-        ax.set_title(f"{title} (n={n}/nível)", pad=3)
+                ax.step(c.tau_s, c.p, where="post", color=ORD[i], lw=1.0, label=f"$p_f$ = {pf:g}".replace(".", ","))
+        ax.set_title(title, pad=3)
         ax.set_ylim(-0.02, 1.02)
         ax.set_xlim(0, 240)
+        ax.set_xticks([0, 60, 120, 180, 240])
         ax.set_xlabel("s desde a 1ª ação")
         _grid(ax)
-    axes[0].set_ylabel("P(mitigado até $\\tau$)")
-    for ax in axes[1:3]:
+    axes[0].set_ylabel("fração mitigada")
+    for ax in axes[1:]:
         ax.set_yticklabels([])
     h, lbl = axes[0].get_legend_handles_labels()
-    ax = axes[3]
-    sv = srv[(srv.exposure == "diag") & (srv.variant == "abort") & (srv.target == "T") & (srv["mode"] == "respond")
-             & (srv.view == "full") & (srv.channel == "nominal") & (srv.report_policy == "honest") & srv.diagnose
-             & (srv.budget == 0.2)]
-    sv = sv.sort_values("p_fail")
-    w = 0.022
-    for j, (col, blbl, colr) in enumerate((("mon_avail_rate", "sem resposta", CAT[1]),
-                                           ("resp_avail_rate", "com resposta", CAT[0]),
-                                           ("clean_avail_rate", "gêmeo limpo", CAT[2]))):
-        if col not in sv:
-            continue
-        ax.bar(sv.p_fail + (j - 1) * w, sv[col], width=w * 0.9, color=colr, label=blbl)
-    ax.set_xticks(PF)
-    ax.set_xticklabels(["0", ".1", ".2", ".3"])
-    ax.set_xlabel("$p_f$")
-    ax.set_ylim(0, 1)
-    ax.set_title("fluxo protegido, abort, alta exp.:\npares disponíveis/requisição", pad=3)
-    ax.legend(frameon=False, loc="lower left", fontsize=5.8)
-    _grid(ax)
-    fig.legend(h, lbl, loc="lower center", ncol=5, frameon=False, bbox_to_anchor=(0.38, -0.04))
+    fig.legend(h, lbl, loc="lower center", ncol=4, frameon=False, bbox_to_anchor=(0.5, -0.03))
     fig.tight_layout(rect=(0, 0.1, 1, 1), pad=0.3, w_pad=0.6)
     _save(fig, out, "mitigation")
     plt.close(fig)

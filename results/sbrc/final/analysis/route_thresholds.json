@@ -1,0 +1,12 @@
+{
+ "ba|pfail0.00|share0.3333_via_attacker": 6.54217089351845,
+ "ba|pfail0.10|share0.3333_via_attacker": 5.649273025291461,
+ "ba|pfail0.30|share0.3333_via_attacker": 5.5742916386503545,
+ "ba|pfail0.00|share0.0833_uniform": 8.58292879305582,
+ "ba|pfail0.20|share0.0833_uniform": 7.118988692223074,
+ "ba|pfail0.10|share0.0833_uniform": 6.737952211169204,
+ "r1r2|pfail0.10|share0.3333_uniform": 5.142229247660065,
+ "ba|pfail0.10|share0.3333_via_attacker_b0.50": 5.031829865962607,
+ "ba|pfail0.30|share0.0833_uniform": 8.660254037844393,
+ "ba|pfail0.20|share0.3333_via_attacker": 5.695612346359256
+}

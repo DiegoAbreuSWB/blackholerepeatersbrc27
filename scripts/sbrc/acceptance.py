@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from qra.control import campaign as cp  # noqa: E402
 
 BLOCKS = {"calib": ("calib", "calib_r1r2", "calib_b05"), "core": ("core",), "diag": ("diag",), "r1r2": ("r1r2",),
-          "sens": ("sens",)}
+          "sens": ("sens",), "r1r2_tie": ("r1r2_tie",)}  # r1r2_tie: additional arm (deviation D-final-1)
 
 
 def run(cmd):
