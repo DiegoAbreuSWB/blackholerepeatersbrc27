@@ -18,18 +18,20 @@ def strip_comments(s: str) -> str:
     return re.sub(r"(?<!\\)%.*", "", s)
 
 
-def expand(path: Path, seen: set) -> str:
+def expand(path: Path, seen: set, root: Path | None = None) -> str:
+    """Inline the input files; their paths are relative to the directory of the main file, as in LaTeX."""
+    root = root or path.parent
     s = strip_comments(path.read_text(encoding="utf-8"))
     def repl(m):
         name = m.group(1)
-        q = (path.parent / name).with_suffix(".tex") if not name.endswith(".tex") else path.parent / name
+        q = (root / name).with_suffix(".tex") if not name.endswith(".tex") else root / name
         if not q.exists():
             PROBLEMS.append(f"missing \\input file {q}")
             return ""
         if q in seen:
             return ""
         seen.add(q)
-        return expand(q, seen)
+        return expand(q, seen, root)
     return re.sub(r"\\input\{([^}]*)\}", repl, s)
 
 
@@ -79,13 +81,15 @@ def main() -> int:
         if not (root / f).exists():
             PROBLEMS.append(f"missing figure {f}")
     # tabular columns
-    for m in re.finditer(r"\\begin\{tabular\}\{([^}]*)\}(.*?)\\end\{tabular\}", s, re.S):
+    for m in re.finditer(r"\\begin\{tabular\}\{((?:[^{}]|\{[^{}]*\})*)\}(.*?)\\end\{tabular\}", s, re.S):
         ncol = len(re.findall(r"[lcrp]", re.sub(r"\{[^}]*\}", "", m.group(1))))
         for row in re.split(r"\\\\", m.group(2)):
-            row = re.sub(r"\\(toprule|midrule|bottomrule|addlinespace)", "", row).strip()
+            row = re.sub(r"\\(toprule|midrule|bottomrule|addlinespace)", "", row)
+            row = re.sub(r"\\cmidrule(\([^)]*\))?\{[^}]*\}", "", row).strip()
             if not row:
                 continue
             n = len(re.findall(r"(?<!\\)&", row)) + 1
+            n += sum(int(k) - 1 for k in re.findall(r"\\multicolumn\{(\d+)\}", row))
             if n != ncol:
                 PROBLEMS.append(f"tabular row with {n} cells (spec {ncol}): {row[:80]!r}")
     print(f"checked {main_tex} (+{len(seen) - 1} inputs): {len(labels)} labels; problems: {len(PROBLEMS)}")

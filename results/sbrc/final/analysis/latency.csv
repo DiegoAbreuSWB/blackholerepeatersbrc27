@@ -31,4 +31,8 @@ low,0.3,abort,T,0.2,honest,respond,True,nominal,full,43.127156619763,0.0,0.0,2.0
 low,0.3,abort,U,0.2,honest,respond,True,nominal,full,28.063976233233,0.0,0.0,2.01,1.01,5.052141832337
 low,0.3,abort,U=,0.2,honest,respond,True,nominal,full,40.251164369699,0.0,0.0,2.0,1.0,0.153591965051
 r1r2,0.1,abort,T,0.2,honest,respond,False,nominal,full,13.709952430668,0.0,0.0,2.01,1.01,1.7504715949165002
+r1r2,0.1,abort,T,0.2,honest,respond,False,nominal,norep,20.891937625293,16.5,0.0,2.01,1.01,1.2712806495055
 r1r2,0.1,abort,T,0.2,honest,respond,True,nominal,full,13.709952430668,0.0,0.0,2.01,1.01,1.7504715949165002
+r1r2,0.1,abort,T,0.2,honest,respond,True,nominal,norep,41.010086649737,4.5,0.0,2.01,1.01,-1.0003234313965
+r1r2,0.1,abort,T,0.2,suppress,respond,False,nominal,full,38.084896796031,35.0,0.0,2.01,1.01,1.538432500867
+r1r2,0.1,abort,T,0.2,suppress,respond,True,nominal,full,41.010086649737,5.0,0.0,2.01,1.01,-0.6819445640345
