@@ -55,18 +55,47 @@ def clean_runs(roots) -> dict:
     return out
 
 
-def stream_threshold(series: list[np.ndarray], k: int) -> float:
-    """Smallest tau with <= k rising edges for tau and every larger candidate (candidates: observed values)."""
-    allv = np.concatenate(series)
-    # a budget of a few alarms per hour sits far in the upper tail: candidates above the 80th percentile
-    vals = np.unique(allv[allv >= np.quantile(allv, 0.8)]) if len(allv) else allv
-    cand = np.append(vals, vals.max() + EPS) if len(vals) else np.array([EPS])
-    counts = np.array([sum(rising(s >= c) for s in series) for c in cand])
-    ok = counts <= k
-    # monotone: the first index from which every larger candidate is ok
-    bad = np.flatnonzero(~ok)
+def rising_counts(series: list[np.ndarray], cand: np.ndarray) -> np.ndarray:
+    """Rising-edge count of ``s >= c`` summed over the series, for every candidate c at once.
+
+    A rise at step k happens exactly for thresholds in (s[k-1], s[k]] (with s[-1] = -inf), so
+    N(c) = #{steps: s[k] >= c} - #{steps: s[k-1] >= c} over the upward steps. Equals :func:`rising` per candidate
+    (``tests/test_control_plane.py::test_vectorized_rising_counts``)."""
+    hi_all, lo_all = [], []
+    for s in series:
+        s = np.asarray(s, float)
+        if not len(s):
+            continue
+        prev = np.r_[-np.inf, s[:-1]]
+        up = s > prev
+        hi_all.append(s[up])
+        lo_all.append(prev[up])
+    if not hi_all:
+        return np.zeros(len(cand), int)
+    hi = np.sort(np.concatenate(hi_all))
+    lo = np.sort(np.concatenate(lo_all))
+    n_hi = len(hi) - np.searchsorted(hi, cand, side="left")      # s[k] >= c
+    n_lo = len(lo) - np.searchsorted(lo, cand, side="left")      # s[k-1] >= c
+    return (n_hi - n_lo).astype(int)
+
+
+def _candidates(series: list[np.ndarray]) -> np.ndarray:
+    allv = np.concatenate(series) if series else np.zeros(0)
+    vals = np.unique(allv)
+    return np.append(vals, vals.max() + EPS) if len(vals) else np.array([EPS])
+
+
+def threshold_from_counts(cand: np.ndarray, counts: np.ndarray, k: int) -> float:
+    """Smallest candidate with <= k rising edges for it and every larger candidate."""
+    bad = np.flatnonzero(counts > k)
     i = bad[-1] + 1 if len(bad) else 0
     return float(cand[min(i, len(cand) - 1)])
+
+
+def stream_threshold(series: list[np.ndarray], k: int) -> float:
+    """Smallest tau with <= k rising edges for tau and every larger candidate (candidates: observed values)."""
+    cand = _candidates(series)
+    return threshold_from_counts(cand, rising_counts(series, cand), k)
 
 
 def calibrate_group(runs: list[pd.DataFrame], fa_per_h: float) -> tuple[dict, dict]:
@@ -75,9 +104,13 @@ def calibrate_group(runs: list[pd.DataFrame], fa_per_h: float) -> tuple[dict, di
     out, meta = {}, {}
     for view, streams in VIEWS.items():
         ser = {s: [r[f"stat_{s}"].to_numpy(float) for r in runs] for s in streams}
+        cc = {}
+        for st in streams:
+            cand = _candidates(ser[st])
+            cc[st] = (cand, rising_counts(ser[st], cand))
         best = None
         for k in range(0, budget + 1):
-            tau = {s: stream_threshold(ser[s], k) for s in streams}
+            tau = {st: threshold_from_counts(*cc[st], k) for st in streams}
             union = sum(rising(np.any([r[f"stat_{s}"].to_numpy(float) >= tau[s] for s in streams], axis=0))
                         for r in runs)
             if union <= budget:

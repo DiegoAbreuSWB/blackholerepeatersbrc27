@@ -299,3 +299,20 @@ def test_offline_policy_replay_reproduces_online_decisions(closed_loop):
     assert pol.actions == plane.policy.actions
     assert [r["alarm"] for r in pol.epochs] == [r["alarm"] for r in plane.policy.epochs]
     assert plane.policy.t_reset is not None        # the would-be rule re-baselined the statistics
+
+
+def test_vectorized_rising_counts():
+    """The calibration's vectorized rising-edge counts equal the direct count for every candidate threshold."""
+    import importlib.util
+    from pathlib import Path
+    spec = importlib.util.spec_from_file_location("calibrate", Path(__file__).resolve().parents[1] / "scripts" / "sbrc"
+                                                  / "calibrate.py")
+    cal = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cal)
+    rng = np.random.default_rng(3)
+    series = [np.round(np.cumsum(rng.normal(0, 1, 200)).clip(0), 1) for _ in range(5)] + [np.zeros(10)]
+    cand = cal._candidates(series)
+    fast = cal.rising_counts(series, cand)
+    slow = np.array([sum(cal.rising(s >= c) for s in series) for c in cand])
+    assert (fast == slow).all()
+

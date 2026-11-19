@@ -35,6 +35,10 @@ def main() -> int:
     only = set(args.only.split(",")) if args.only else None
     py = sys.executable
     status = {}
+    import os
+    # hold off Windows idle sleep for the whole pipeline (calibration step included; the first final run lost
+    # ~10 h when the laptop slept during the threshold computation)
+    awake = subprocess.Popen([py, str(ROOT / "scripts" / "benchmark" / "keep_awake.py"), str(os.getpid())])         if os.name == "nt" else None
     for c in CALIB:
         if only and c not in only:
             continue
@@ -45,7 +49,9 @@ def main() -> int:
         if any(status.get(c, 0) for c in CALIB) or (only and not set(CALIB) <= only):
             print("calibration incomplete: thresholds not written", flush=True)
             return 1
-        run([py, "scripts/sbrc/calibrate.py", str(OUT / "calib"), "--out", str(thr)])
+        if run([py, "scripts/sbrc/calibrate.py", str(OUT / "calib"), "--out", str(thr)]) or not thr.exists():
+            print("calibration failed: thresholds not written", flush=True)
+            return 1
     for b in BLOCKS:
         if only and b not in only:
             continue
