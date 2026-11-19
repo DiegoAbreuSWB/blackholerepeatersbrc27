@@ -4,28 +4,28 @@ O controlador é logicamente centralizado e co-localizado com o nó de menor exc
 
 \begin{figure}[t]
 \centering
-\begin{tikzpicture}[font=\scriptsize\sffamily, >=Stealth, node distance=4mm]
-\tikzset{lane/.style={draw=black!40, thick}, box/.style={draw=black!60, rounded corners=1pt, fill=black!4, inner sep=2pt, align=center},
- msg/.style={->, thick, draw=black!75}, cmd/.style={->, thick, draw=blue!65!black}, note/.style={align=left, text=black!70}}
-\def\H{6.3}
-\foreach \x/\n/\l in {0/S/{origem S}, 2.2/R/{repetidor R\\(possivelmente\\ comprometido)}, 4.4/D/{destino D}, 7.6/C/{controlador C}} {
-  \node[box, minimum width=17mm] (\n) at (\x,0) {\l};
-  \draw[lane] (\x,-0.45) -- (\x,-\H);
+\begin{tikzpicture}[font=\scriptsize\sffamily, >=Stealth, x=1cm, y=0.5cm]
+\tikzset{lane/.style={draw=black!35, thick}, box/.style={draw=black!60, rounded corners=1pt, fill=black!4, inner sep=2pt, align=center, minimum width=19mm},
+ msg/.style={->, thick, draw=black!80}, cmd/.style={->, thick, draw=blue!65!black}, dat/.style={->, thick, draw=black!40},
+ lab/.style={fill=white, inner sep=1pt}, note/.style={align=left, text=black!75, font=\scriptsize\sffamily}}
+\foreach \x/\n/\l in {0/S/{origem S}, 2.7/R/{repetidor R\\(pode estar\\comprometido)}, 5.4/D/{destino D}, 9.0/C/{controlador C}} {
+  \node[box] (\n) at (\x,0.3) {\l};
+  \draw[lane] (\x,-0.9) -- (\x,-12.6);
 }
-\draw[msg] (0,-0.8) -- node[above, pos=0.62, sloped] {\texttt{REQ\_ISSUED} (rota, versão, prazo)} (7.6,-1.05);
-\draw[msg, black!45] (0,-1.15) -- node[above, pos=0.5] {RSVP} (4.4,-1.15);
-\draw[msg] (0,-1.45) -- node[above, pos=0.7, sloped] {\texttt{PATH\_CONFIRMED}} (7.6,-1.7);
-\draw[msg, red!70!black] (2.2,-2.0) -- node[above, pos=0.55, sloped] {\texttt{SWAP\_REPORT} (pode mentir)} (7.6,-2.3);
-\draw[msg, black!45] (2.2,-2.05) -- node[below, pos=0.5] {bits da BSM} (4.4,-2.25);
-\draw[msg] (0,-2.65) -- node[above, pos=0.75, sloped] {\texttt{OUTCOME}} (7.6,-2.9);
-\draw[msg] (4.4,-3.1) -- node[above, pos=0.5, sloped] {\texttt{MEAS\_RESULT} (base, bit)} (7.6,-3.3);
-\draw[msg] (0,-3.15) -- (7.6,-3.45);
-\node[note, anchor=west] at (7.75,-3.35) {paridade só após\\ os dois resultados};
-\node[box, fill=blue!6, anchor=west] (inf) at (7.75,-4.05) {GLR por fluxo, $\Delta=1$\,s,\\ suspeitos ($\chi^2_1$), escopo};
-\draw[cmd] (7.6,-4.6) -- node[above, pos=0.3, sloped] {\texttt{ROUTE\_RULE}(evitar R, escopo) / \texttt{ROUTE\_DIAG}} (0,-4.95);
-\draw[cmd] (0,-5.15) -- node[below, pos=0.7, sloped] {\texttt{RULE\_ACK}(versão)} (7.6,-5.4);
-\draw[msg, black!45] (0,-5.75) -- node[above, pos=0.5] {nova requisição por rota sem R} (4.4,-5.75);
-\draw[msg] (0,-5.95) -- node[below, pos=0.75, sloped] {\texttt{PATH\_CONFIRMED} sem R $\Rightarrow$ regra verificada} (7.6,-6.2);
+\draw[msg] (0,-1.5) -- node[lab, above, pos=0.45] {\texttt{REQ\_ISSUED} (rota, versão, prazo)} (9,-1.5);
+\draw[dat] (0,-2.5) -- node[lab, above, pos=0.5] {reserva RSVP pela rota} (5.4,-2.5);
+\draw[msg] (0,-3.5) -- node[lab, above, pos=0.45] {\texttt{PATH\_CONFIRMED} (caminho)} (9,-3.5);
+\draw[dat] (2.7,-4.5) -- node[lab, above, pos=0.5] {bits da BSM} (5.4,-4.5);
+\draw[msg, red!70!black] (2.7,-5.5) -- node[lab, above, pos=0.5] {\texttt{SWAP\_REPORT} (pode mentir)} (9,-5.5);
+\draw[msg] (0,-6.5) -- node[lab, above, pos=0.45] {\texttt{OUTCOME} (desfecho)} (9,-6.5);
+\draw[msg] (0,-7.5) -- node[lab, above, pos=0.3] {\texttt{MEAS\_RESULT} (base, bit)} (9,-7.5);
+\draw[msg] (5.4,-8.1) -- (9,-8.1);
+\node[note, anchor=west] at (9.15,-7.8) {paridade só com\\os dois resultados};
+\node[box, fill=blue!6, anchor=west, minimum width=0pt] at (9.15,-9.3) {GLR por fluxo ($\Delta=1$\,s),\\suspeitos, escopo};
+\draw[cmd] (9,-9.7) -- node[lab, above, pos=0.5] {\texttt{ROUTE\_RULE} (evitar R, escopo) ou \texttt{ROUTE\_DIAG}} (0,-9.7);
+\draw[cmd] (0,-10.7) -- node[lab, above, pos=0.45] {\texttt{RULE\_ACK} (versão instalada)} (9,-10.7);
+\draw[dat] (0,-11.6) -- node[lab, above, pos=0.5] {nova requisição por rota sem R} (5.4,-11.6);
+\draw[msg] (0,-12.4) -- node[lab, above, pos=0.62] {\texttt{PATH\_CONFIRMED} sem R: regra verificada} (9,-12.4);
 \end{tikzpicture}
 \caption{Sequência de mensagens do plano de controle. Setas pretas: telemetria (coleta de 10\,ms); azuis: comandos e confirmações (1\,ms); cinza: sinalização do plano de dados. Atrasos medidos na campanha: \res{lat/summary}.}\label{fig:arch}
 \end{figure}
