@@ -28,3 +28,11 @@ results/sbrc/final/*/_order.json
 results/sbrc/final/*/_status.json
 # large analysis intermediates (regenerable by scripts/sbrc/analyze.py from the raw outputs)
 results/sbrc/final/analysis/*.pkl
+
+# SBRC audit 2026-11-20 (audit/sbrc_fc84c99): regenerable records, staging copies and the byte-identical reproduction
+audit/*/baseline_repro/
+audit/*/analysis_v2/*.pkl
+audit/*/tables/_*.pkl
+audit/*/dist/stage/
+audit/*/paper/figures/preview/
+audit/*/analysis_v2/scenarios.csv

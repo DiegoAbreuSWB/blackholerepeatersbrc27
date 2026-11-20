@@ -27,6 +27,12 @@ from qra.control.policy import VIEWS, Policy, PolicyConfig  # noqa: E402
 
 PS = 10**12
 GRACE_PS = 60 * PS          # detection window extends to t_off + 60 s (benchmark rule)
+# Version of the closed-loop record (``analyze.py --reuse`` recomputes records of another version).
+#   1: fc84c99 (protected request = any rerouted request of F that avoided the attacker);
+#   2: audit 2026-11-20: protected request as defined in docs/sbrc/02_protocol.md §6 ("usa rota instalada pela regra
+#      contra o atacante"): diagnosis routes and detours caused by rules against other nodes no longer count. The
+#      version-1 time is kept as ``t_protected_v1`` (with ``protected_v1_kind``) for the audit comparison.
+LOOP_VERSION = 2
 LABEL = {"abort": "abort", "operation_success": "op", "none": "clean", "benign_avail": "benign_avail",
          "benign_integ": "benign_integ"}
 
@@ -102,10 +108,21 @@ def _crosses(path, node) -> bool:
     return str(node) in path.split("-")[1:-1]
 
 
+def _nodes(csv) -> set:
+    """Nodes of a comma-separated list (the request's ``avoid`` field)."""
+    if not isinstance(csv, str) or not csv:
+        return set()
+    return {int(v) for v in csv.split(",") if v.strip() not in ("", "nan", "None")}
+
+
 def protected_mask(rq: pd.DataFrame, row) -> pd.Series:
     """Protected flow F: requests whose default route has the faulty/malicious node as interior node, from the target
-    only for a targeted attack."""
-    m = rq.default_crosses_attacker.astype(bool)
+    only for a targeted attack.
+
+    The crossing is recomputed from ``default_route`` with ``row.attacker`` (audit 2026-11-20): the request table's own
+    ``default_crosses_attacker`` refers to the attacker drawn for *that* run, which differs from the attack row's in the
+    R1/R2 clean twin (placement drawn there, fixed at R1/R2/H in the attack runs). Identical for every other use."""
+    m = pd.Series([_crosses(p, row.attacker) for p in rq.default_route], index=rq.index, dtype=bool)
     if row.kind == "attack" and row.targeted:
         m &= rq.src == row.target_node
     return m
@@ -176,9 +193,19 @@ def closed_loop(row) -> dict:
     # protected flow
     rqF = rq[F].copy()
     rqF["crossed"] = [_crosses(p, a) for p in rqF.path]
-    prot = rqF[rqF.rerouted.astype(bool) & rqF.approved.fillna(False).astype(bool) & ~rqF.crossed]
+    rqF["avoids_att"] = [a in _nodes(s) for s in rqF.avoid]
+    ok = rqF.rerouted.astype(bool) & rqF.approved.fillna(False).astype(bool) & ~rqF.crossed
+    diag_rq = rqF.diag.fillna(False).astype(bool)
+    # protocol §6: the source had a rule against the attacker installed when it issued the request (``avoid``), the
+    # request is not a diagnosis probe and its reserved path does not contain the attacker
+    prot = rqF[ok & ~diag_rq & rqF.avoids_att]
     out["t_protected"] = float(prot.t_issue.min()) if len(prot) else np.nan
     out["protected_rid"] = int(prot.sort_values("t_issue").request_id.iloc[0]) if len(prot) else None
+    v1 = rqF[ok].sort_values("t_issue")           # version-1 definition (kept for the audit)
+    out["t_protected_v1"] = float(v1.t_issue.iloc[0]) if len(v1) else np.nan
+    out["protected_v1_kind"] = (("diag" if bool(v1.diag.iloc[0]) else "rule_attacker" if bool(v1.avoids_att.iloc[0])
+                                 else "rule_other") if len(v1) else None)
+    out["loop_version"] = LOOP_VERSION
     t_inst = out["t_rule_install"]
     if pd.notna(t_inst):
         after = rqF[rqF.t_issue > t_inst]

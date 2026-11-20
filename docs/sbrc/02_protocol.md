@@ -121,3 +121,13 @@ Prioridade: `calib` → `core` → `diag` → `r1r2` → `sens`. Em bloqueio té
 - **D-final-2 (análise).** `analyze.py --reuse` reaproveita registros de análises anteriores com a mesma chave de conteúdo
   (mesmo cenário e mesmo código); a tabela de intervenções passou a separar `report_policy` (antes, os braços com relatos
   suprimidos entravam no grupo nominal de alta exposição).
+- **D-audit-1 (auditoria da análise, 2026-11-20; `audit/sbrc_fc84c99/RELATORIO_AUDITORIA_SBRC.md`).** Nenhuma simulação
+  nova, nenhum limiar ou regra da política alterados. Correções de análise na origem, regeneradas em
+  `audit/sbrc_fc84c99/analysis_v2/` (a análise original fica preservada): (1) `sbrc_lib.closed_loop` passou a seguir a
+  definição de mitigação efetiva deste protocolo (rota instalada pela regra contra o atacante): rotas de diagnóstico e
+  desvios causados por regras contra outros nós não contam mais (4 de 403 episódios deixam de ser mitigados; 32 têm o
+  tempo aumentado); (2) o gêmeo limpo do serviço R1/R2 usava o "atacante" sorteado na execução limpa (sempre R1); o
+  fluxo protegido passou a ser recalculado com o atacante da execução com ataque; (3) o agregado de falsos alarmes de
+  "baixa exposição" incluía o grupo R1/R2; (4) a coluna $n$ da tabela de serviço passou a ser o número de episódios que
+  entram nas taxas. A versão do registro de malha fechada (`LOOP_VERSION = 2`) impede o reaproveitamento de registros
+  antigos por `--reuse`.

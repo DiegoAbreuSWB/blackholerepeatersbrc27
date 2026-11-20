@@ -208,6 +208,9 @@ def service_table(ix, loop):
                    & (clean.family == x.family)]
         s_c = L.service(pd.read_parquet(Path(ct.iloc[0].dir) / "requests.parquet"), x, lo, hi) if len(ct) else {}
         row = {c: x[c] for c in CELL + ["mode", "seed", "sid", "diagnose", "channel", "view"]}
+        # audit 2026-11-20: whether the episode had an effectively protected request before t_off (protocol §6)
+        row["has_action"] = bool(x.n_actions > 0)
+        row["confirmed"] = bool(pd.notna(x.t_protected) and x.t_protected < x.t_off)
         for tag, s in (("resp", s_r), ("mon", s_m), ("clean", s_c)):
             for k, val in s.items():
                 row[f"{tag}_{k}"] = val
@@ -221,10 +224,18 @@ def service_table(ix, loop):
             df[f"{tag}_good_rate"] = df[f"{tag}_good"] / df[f"{tag}_n"].replace(0, np.nan)
     df["d_avail"] = df.resp_avail_rate - df.mon_avail_rate
     df["d_good"] = df.resp_good_rate - df.mon_good_rate
+    return df, service_summary(df)
+
+
+def service_summary(df: pd.DataFrame) -> pd.DataFrame:
+    """Per-cell means (seed bootstrap) of the paired service rows. ``n`` = episodes with a rule installed before t_off;
+    ``n_req`` = those with at least one request of the protected flow in the window (the rates are averaged over these:
+    an episode with no request in the window has no rate); ``n_confirmed`` = those with a protected request."""
     summ = []
     by = CELL + ["mode", "diagnose", "channel", "view"]
     for key, g in df.groupby(by):
-        r = dict(zip(by, key), n=len(g))
+        r = dict(zip(by, key), n=len(g), n_req=int((g.resp_n > 0).sum()),
+                 n_confirmed=int(g.confirmed.sum()) if "confirmed" in g else np.nan)
         for col in ("resp_avail_rate", "mon_avail_rate", "clean_avail_rate", "resp_good_rate", "mon_good_rate",
                     "clean_good_rate", "d_avail", "d_good", "resp_actions", "mon_actions", "resp_F_mean",
                     "mon_F_mean", "clean_F_mean", "resp_hops_mean", "mon_hops_mean"):
@@ -232,7 +243,7 @@ def service_table(ix, loop):
                 est, lo, hi = L.boot_ci(g.groupby("seed")[col].mean())
                 r.update({col: est, f"{col}_lo": lo, f"{col}_hi": hi})
         summ.append(r)
-    return df, pd.DataFrame(summ)
+    return pd.DataFrame(summ)
 
 
 def intervention_table(ix, loop):
@@ -334,6 +345,9 @@ def _reusable(prev_dir, name, sids) -> pd.DataFrame:
         return pd.DataFrame()
     df = pd.read_pickle(Path(prev_dir) / name)
     bad = set(df.sid[df["error"].notna()]) if "error" in df else set()
+    if name == "closed_loop.pkl":     # records of another version of sbrc_lib.closed_loop are recomputed
+        ver = df["loop_version"] if "loop_version" in df else pd.Series(1, index=df.index)
+        bad |= set(df.sid[ver != L.LOOP_VERSION])
     return df[df.sid.isin(sids - bad)].reset_index(drop=True)
 
 
@@ -402,6 +416,9 @@ def main() -> int:
         srv, srv_sum = service_table(ix, loop)
         srv.to_csv(out / "service_pairs.csv", index=False)
         srv_sum.to_csv(out / "service.csv", index=False)
+        # complementary: only episodes with an effectively protected request before t_off (audit 2026-11-20)
+        if len(srv):
+            service_summary(srv[srv.confirmed]).to_csv(out / "service_confirmed.csv", index=False)
         intervention_table(ix, loop).to_csv(out / "interventions.csv", index=False)
         attribution_table(vdet).to_csv(out / "attribution.csv", index=False)
         swap_coin(ix).to_csv(out / "swap_coin.csv", index=False)

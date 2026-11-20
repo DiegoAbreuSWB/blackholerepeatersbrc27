@@ -17,6 +17,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy import stats
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -192,7 +193,9 @@ def build(an: Path, thresholds: Path | None = None) -> dict:
         R[f"qnt/{exp_}/op{tag}/through"] = num(float(np.median(tot)), 0)
     # ---- false alarms aggregated over the NV levels (view full, clean test hours)
     full = fa[fa.view == "full"]
-    sels = (("low", full.group.str.contains("uniform", regex=False)),
+    # audit 2026-11-20: "low" is the BA uniform-destination arm only (the R1/R2 group, also "uniform", was counted
+    # here in fc84c99: 4 alarms in 7.6 h and 5 groups instead of 3 in 6.6 h and 4 groups)
+    sels = (("low", full.group.str.startswith("ba|") & full.group.str.contains("uniform", regex=False)),
             ("diag", full.group.str.contains("via_attacker", regex=False) & ~full.group.str.contains("_b0.50", regex=False)),
             ("r1r2", full.group.str.startswith("r1r2")))
     for exp_, sel in sels:
@@ -203,6 +206,20 @@ def build(an: Path, thresholds: Path | None = None) -> dict:
             R[f"fa/{exp_}/rate"] = num(float(g.alarms.sum() / g.clean_h.sum()), 2)
             R[f"fa/{exp_}/over"] = str(int(g.over_budget.sum()))
             R[f"fa/{exp_}/groups"] = str(len(g))
+            # exact Poisson 95 % intervals of the per-group rates (audit 2026-11-20)
+            hi = [stats.chi2.ppf(0.975, 2 * int(k) + 2) / 2 / h for k, h in zip(g.alarms, g.clean_h)]
+            lo = [stats.chi2.ppf(0.025, 2 * int(k)) / 2 / h if k > 0 else 0.0 for k, h in zip(g.alarms, g.clean_h)]
+            R[f"fa/{exp_}/ci_hi_min"] = num(float(min(hi)), 1)
+            R[f"fa/{exp_}/ci_hi_max"] = num(float(max(hi)), 1)
+            R[f"fa/{exp_}/ci_lo_max"] = num(float(max(lo)), 1)
+    # matched controls (U= and benign_avail): mean malicious/faulty actions relative to the targeted attack, low
+    # exposure, monitor arm, all episodes (the matching equalizes planned first-attempt swaps, not retries)
+    lowm = ixa[(ixa.exposure == "low") & (ixa["mode"] == "monitor") & (ixa.budget == 0.2)]
+    mean_act = lowm.groupby(["variant", "target", "p_fail"]).n_actions.mean()
+    for tag, (v, t) in (("ueq", ("abort", "U=")), ("bavail", ("benign_avail", "-"))):
+        r = [mean_act[(v, t, p)] / mean_act[("abort", "T", p)] for p in sorted(lowm.p_fail.unique())]
+        R[f"match/low/{tag}/min"] = pct(float(min(r)))
+        R[f"match/low/{tag}/max"] = pct(float(max(r)))
     # ---- interventions (response arms)
     itv = read_csv(an / "interventions.csv", ("exposure", "p_fail", "condition", "budget", "channel", "view",
                                                 "innocent_per_h"))
@@ -295,6 +312,51 @@ def build(an: Path, thresholds: Path | None = None) -> dict:
     return R
 
 
+def audit_keys(R: dict, an: Path, tb: Path) -> None:
+    """Keys from the audit tables (audit 2026-11-20; scripts/sbrc/audit_qnt.py, audit_tables.py)."""
+    ex = pd.read_csv(tb / "qnt_excursions.csv")
+    for tag in ("b20", "b50"):
+        e = ex[ex.group == tag].sort_values("peak", ascending=False)
+        top = e.iloc[0]
+        R[f"qnta/{tag}/seed"] = str(int(top.seed))
+        R[f"qnta/{tag}/peak"] = num(float(top.peak), 1)
+        R[f"qnta/{tag}/nref"] = str(int(top.n_ref))
+        R[f"qnta/{tag}/refagree"] = pct(float(top.ref_agree))
+        R[f"qnta/{tag}/t"] = num(float(top.t_s), 0)
+        R[f"qnta/{tag}/refdis"] = num(float(top.ref_expected_disagree), 1)
+        R[f"qnta/{tag}/truedis"] = num(float(top.true_expected_disagree), 1)
+    R["qnta/peak/min"] = num(float(ex.peak.min()), 1)
+    R["qnta/peak/max"] = num(float(ex.peak.max()), 1)
+    R["qnta/glrtrue/min"] = num(float(ex.glr_true_ref.min()), 1)
+    R["qnta/glrtrue/max"] = num(float(ex.glr_true_ref.max()), 1)
+    cf = pd.read_csv(tb / "qnt_threshold_counterfactual.csv")
+    for skip in (120, 180):
+        x = cf[(cf.group == "b50") & (cf.k == 1) & (cf.skip_s == skip)]
+        if len(x):
+            R[f"qnta/cf/b50/skip{skip}"] = num(float(x.tau_parity.iloc[0]), 1)
+    het = pd.read_csv(tb / "qnt_route_heterogeneity.csv")
+    het = het[(het.group == "b50") & (het.n >= 30) & (het.hops >= 2)]
+    R["qnta/het/maxdev"] = num(float((het.exp_agree - het.group_exp_agree).abs().max()), 3)
+    rc = pd.read_csv(tb / "alcance_mitigacao.csv")
+    u0 = rc[(rc.exposure == "low") & (rc.target == "U") & (rc.p_fail == 0.0) & (rc["mode"] == "respond")].iloc[0]
+    R["reach/low/U/pf0/single"] = str(int(u0.primeira_regra_escopo_unico))
+    R["reach/low/U/pf0/n"] = str(int(u0.N_com_acao))
+    R["reach/low/U/pf0/cross"] = str(int(u0.req_F_apos_protecao_atravessam))
+    R["reach/low/U/pf0/approved"] = str(int(u0.req_F_apos_protecao_atravessam + u0.req_F_apos_protecao_evitam))
+    t3 = pd.read_csv(tb / "tabela3_reconciliacao.csv")
+    pre = t3[(t3.exposure == "diag") & (t3.variant == "abort") & (t3.target == "T") & (t3.p_fail == 0.2)].iloc[0]
+    R["t3/diag/pf2/pre"] = str(int(pre.resp_sem_acao_gemeo_com_acao))
+    # service: largest change (percentage points) of the Table-4 rates when restricted to confirmed protection
+    s1, s2 = pd.read_csv(an / "service.csv"), pd.read_csv(an / "service_confirmed.csv")
+    k = ["exposure", "variant", "target", "p_fail", "mode", "diagnose", "view", "channel", "report_policy", "budget"]
+    j = s1.merge(s2, on=k, suffixes=("", "_c"))
+    j = j[(j["mode"] == "respond") & (j.view == "full") & (j.channel == "nominal") & j.diagnose
+          & (j.report_policy == "honest") & (j.budget == 0.2) & (j.variant == "abort")
+          & (((j.exposure == "diag") & (j.target == "T")) | ((j.exposure == "low") & j.target.isin(["T", "U"])))]
+    cols = [f"{a}_{b}_rate" for a in ("resp", "mon", "clean") for b in ("avail", "good")]
+    R["srv/confirmed/maxdiff"] = num(float(max((100 * (j[c] - j[c + "_c"]).abs()).max() for c in cols)), 0)
+
+
 ROW_LABEL = {("low", "abort", "T"): "abort, com alvo", ("low", "abort", "U"): "abort, sem alvo",
              ("low", "abort", "U="): "abort, sem alvo equiparado", ("low", "op", "T"): "op, com alvo",
              ("low", "op", "U"): "op, sem alvo", ("low", "op", "U="): "op, sem alvo equiparado",
@@ -340,8 +402,10 @@ def table_main(an: Path, out: Path) -> None:
             v = itv[(itv.exposure == exp) & (itv.p_fail == pf) & (itv.condition == "none") & (itv.budget == 0.2)
                     & (itv.channel == "nominal") & (itv.view == "full")
                     & ((itv.report_policy == "honest") if "report_policy" in itv else True)]
-            fa_row.append(num(f.fa_per_h.iloc[0], 1) if len(f) else "---")
-            iv_row.append(num(v.innocent_per_h.iloc[0], 1) if len(v) else "---")
+            # audit 2026-11-20: a dagger marks a rate above the 1/h target of the calibration
+            dag = lambda x: num(x, 1) + ("$^\\dagger$" if x > 1.0 else "")  # noqa: E731
+            fa_row.append(dag(f.fa_per_h.iloc[0]) if len(f) else "---")
+            iv_row.append(dag(v.innocent_per_h.iloc[0]) if len(v) else "---")
         lines.append(" & falso alarme / h limpa & " + " & ".join(fa_row) + " " + NL)
         lines.append(" & regras indevidas / h limpa & " + " & ".join(iv_row) + " " + NL)
         lines.append(BS + ("midrule" if exp == "low" else "bottomrule"))
@@ -371,7 +435,10 @@ def table_service(an: Path, out: Path) -> None:
             first = BS + "multirow{" + str(len(g)) + "}{*}{" + name + "}" if i == 0 else ""
             cells = [_cellpct(r[c]) for c in ("mon_avail_rate", "resp_avail_rate", "clean_avail_rate",
                                                "mon_good_rate", "resp_good_rate", "clean_good_rate")]
-            lines.append(f"{first} & {r.p_fail:g}".replace(".", "{,}") + f" & {int(r.n)} & " + " & ".join(cells) + " " + NL)
+            # audit 2026-11-20: n = episodes that enter the rates (rule installed before t_off and >= 1 request of
+            # the protected flow in the window); fc84c99 printed every episode with a rule (``n``)
+            n_shown = int(r.n_req) if "n_req" in r and not pd.isna(r.n_req) else int(r.n)
+            lines.append(f"{first} & {r.p_fail:g}".replace(".", "{,}") + f" & {n_shown} & " + " & ".join(cells) + " " + NL)
         lines.append(BS + "midrule" if (exp, var, tgt) != rows[-1][:3] else BS + "bottomrule")
     lines.append(BS + "end{tabular}")
     out.write_text("% generated by scripts/sbrc/paper_numbers.py -- do not edit\n" + "\n".join(lines) + "\n",
@@ -404,8 +471,11 @@ def main() -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--check")
     ap.add_argument("--thresholds")
+    ap.add_argument("--audit", help="audit tables dir (audit 2026-11-20): adds the qnta/, reach/, t3/ and srv/confirmed keys")
     args = ap.parse_args()
     R = build(Path(args.analysis), Path(args.thresholds) if args.thresholds else None)
+    if args.audit:
+        audit_keys(R, Path(args.analysis), Path(args.audit))
     write(R, Path(args.out))
     table_main(Path(args.analysis), Path(args.out).parent / "tab_main.tex")
     table_service(Path(args.analysis), Path(args.out).parent / "tab_service.tex")
