@@ -1,0 +1,16 @@
+2956 scenarios
+tables written to audit\sbrc_fc84c99\baseline_repro
+detection (318, 19) IDENTICAL
+mitigation (54, 18) IDENTICAL
+fa (54, 8) IDENTICAL
+interventions (43, 16) IDENTICAL
+service (37, 56) IDENTICAL
+<string>:4: Pandas4Warning: 'int' is not supported as a fill value for str dtype. In a future version, calling fillna with an incompatible value will raise. Explicitly cast to a common dtype before filling.
+<string>:4: Pandas4Warning: 'int' is not supported as a fill value for str dtype. In a future version, calling fillna with an incompatible value will raise. Explicitly cast to a common dtype before filling.
+r1r2 (26, 20) IDENTICAL
+r1r2_views (40, 11) IDENTICAL
+latency (37, 16) IDENTICAL
+attribution (50, 10) IDENTICAL
+swap_coin (9, 5) IDENTICAL
+
+[exited with code 0]

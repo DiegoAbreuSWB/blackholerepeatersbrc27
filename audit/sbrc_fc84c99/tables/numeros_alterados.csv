@@ -1,0 +1,12 @@
+key,antes,depois
+fa/low/alarms,4,3
+fa/low/groups,5,4
+fa/low/hours,"7,6","6,6"
+fa/low/over,2,1
+fa/low/rate,"0,53","0,46"
+lat/alarm_share,"81\,\%","82\,\%"
+lat/n,227,225
+mitmed/diag/abort/T/respond-norep/pf1,17,18
+r1r2/1/abort/respond-norep/mitig_cond_s,43,45
+r1r2k/2/abort/respond-norep/mitigated,9/12,8/12
+r1r2k/2/abort/respond-supp/mitigated,9/12,8/12

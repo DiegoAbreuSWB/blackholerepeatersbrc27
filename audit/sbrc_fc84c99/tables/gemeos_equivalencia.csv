@@ -1,0 +1,11 @@
+campaign,mode,channel,view,report_policy,pares,sem_comando,req_concluidas_antes_diferem,req_emitidas_antes_diferem,mensagens_recebidas_antes_diferem,estatisticas_antes_diferem,primeira_acao_antes_intervencao,primeira_acao_igual
+sbrc_final_core,respond,nominal,full,honest,720,541,0,0,0,0,581,581
+sbrc_final_diag,oracle,nominal,full,honest,160,0,0,0,134,0,0,0
+sbrc_final_diag,respond,nominal,full,honest,400,210,0,2,0,0,312,312
+sbrc_final_r1r2,respond,nominal,full,honest,132,66,0,2,0,0,110,110
+sbrc_final_r1r2_tie,respond,nominal,full,suppress,48,5,0,0,0,0,44,44
+sbrc_final_r1r2_tie,respond,nominal,norep,honest,48,19,0,0,0,48,48,48
+sbrc_final_sens,respond,jitter,full,honest,60,39,0,0,60,60,40,40
+sbrc_final_sens,respond,nominal,full,honest,20,20,0,0,0,0,20,20
+sbrc_final_sens,respond,nominal,full,suppress,20,0,0,1,0,0,20,20
+sbrc_final_sens,respond,nominal,norep,honest,60,38,0,0,0,60,40,40

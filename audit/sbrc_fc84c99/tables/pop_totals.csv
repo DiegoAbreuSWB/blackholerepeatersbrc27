@@ -1,0 +1,9 @@
+split,campaign,n
+calibração,sbrc_final_calib,480
+calibração,sbrc_final_calib_b05,60
+calibração,sbrc_final_calib_r1r2,30
+exploratório (D-final-1),sbrc_final_r1r2_tie,120
+teste,sbrc_final_core,1440
+teste,sbrc_final_diag,960
+teste,sbrc_final_r1r2,216
+teste,sbrc_final_sens,220

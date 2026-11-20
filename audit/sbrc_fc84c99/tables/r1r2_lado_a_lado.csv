@@ -1,0 +1,27 @@
+campaign,variant,report_policy,view,mode,diagnose,attacker,bloco,N_com_acao,detectados,loc_correta,diagnostico,mitigados,mitigados_fc84c99,regra_inocente,sem_rota,mediana_condicional_s
+sbrc_final_r1r2,abort,honest,full,monitor,True,1,planejado,12,12,12,0,-,-,1/12,0,
+sbrc_final_r1r2,abort,honest,full,monitor,True,2,planejado,12,12,12,0,-,-,1/12,0,
+sbrc_final_r1r2,abort,honest,full,monitor,True,3,planejado,12,12,12,0,-,-,0/12,0,
+sbrc_final_r1r2,abort,honest,full,respond,False,1,planejado,12,12,12,0,12/12,12/12,1/12,1,15.4678658983245
+sbrc_final_r1r2,abort,honest,full,respond,False,2,planejado,12,12,12,0,12/12,12/12,1/12,1,15.4196433983245
+sbrc_final_r1r2,abort,honest,full,respond,True,1,planejado,12,12,12,0,12/12,12/12,1/12,1,15.4678658983245
+sbrc_final_r1r2,abort,honest,full,respond,True,2,planejado,12,12,12,0,12/12,12/12,1/12,1,15.4196433983245
+sbrc_final_r1r2,abort,honest,full,respond,True,3,planejado,12,12,12,0,0/12,0/12,0/12,12,
+sbrc_final_r1r2,op,honest,full,monitor,True,1,planejado,12,0,0,0,-,-,1/12,0,
+sbrc_final_r1r2,op,honest,full,monitor,True,2,planejado,12,0,0,0,-,-,1/12,0,
+sbrc_final_r1r2,op,honest,full,monitor,True,3,planejado,12,0,0,0,-,-,0/12,0,
+sbrc_final_r1r2,op,honest,full,respond,False,1,planejado,12,0,0,0,0/12,0/12,1/12,0,
+sbrc_final_r1r2,op,honest,full,respond,False,2,planejado,12,0,0,0,0/12,0/12,1/12,0,
+sbrc_final_r1r2,op,honest,full,respond,True,1,planejado,12,0,0,0,0/12,0/12,1/12,0,
+sbrc_final_r1r2,op,honest,full,respond,True,2,planejado,12,0,0,0,0/12,0/12,1/12,0,
+sbrc_final_r1r2,op,honest,full,respond,True,3,planejado,12,0,0,0,0/12,0/12,0/12,1,
+sbrc_final_r1r2_tie,abort,honest,norep,respond,False,1,exploratório (D-final-1),12,12,2,0,2/12,2/12,0/12,0,38.6652282747985
+sbrc_final_r1r2_tie,abort,honest,norep,respond,False,2,exploratório (D-final-1),12,12,0,0,0/12,0/12,3/12,0,
+sbrc_final_r1r2_tie,abort,honest,norep,respond,True,1,exploratório (D-final-1),12,12,12,10,12/12,12/12,0/12,0,44.6598688938585
+sbrc_final_r1r2_tie,abort,honest,norep,respond,True,2,exploratório (D-final-1),12,12,8,9,8/12,9/12,4/12,0,49.597712663199005
+sbrc_final_r1r2_tie,abort,suppress,full,monitor,True,1,exploratório (D-final-1),12,12,10,9,-,-,1/12,0,
+sbrc_final_r1r2_tie,abort,suppress,full,monitor,True,2,exploratório (D-final-1),12,12,6,9,-,-,4/12,0,
+sbrc_final_r1r2_tie,abort,suppress,full,respond,False,1,exploratório (D-final-1),12,12,10,0,10/12,10/12,1/12,1,75.386026605458
+sbrc_final_r1r2_tie,abort,suppress,full,respond,False,2,exploratório (D-final-1),12,12,6,0,5/12,5/12,4/12,1,101.598993520778
+sbrc_final_r1r2_tie,abort,suppress,full,respond,True,1,exploratório (D-final-1),12,12,12,10,12/12,12/12,1/12,1,44.6598688938585
+sbrc_final_r1r2_tie,abort,suppress,full,respond,True,2,exploratório (D-final-1),12,12,8,9,8/12,9/12,5/12,1,49.597712663199005

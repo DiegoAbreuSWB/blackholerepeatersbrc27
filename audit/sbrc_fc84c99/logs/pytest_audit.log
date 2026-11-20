@@ -1,0 +1,42 @@
+........................................................................ [ 13%]
+........................................................................ [ 27%]
+........................................................................ [ 41%]
+........................................................................ [ 55%]
+........................................................................ [ 69%]
+........................................................................ [ 83%]
+........................................................................ [ 97%]
+...............                                                          [100%]
+============================== warnings summary ===============================
+tests/framework/test_labels_features.py::test_feature_values_and_causal_cut
+  C:\Users\diego.abreu\Documents\Desenvolvimento\BlackHoleRepeaters\quantum-repeater-attacks\tests\framework\test_labels_features.py:201: UserWarning: G1 rows delayed by more than the window width fall in no event-time window; consider time_basis='available'
+    f = window_features(g1, make_windows(2000, 1000, 1000)).set_index("window_id")
+
+tests/framework/test_labels_features.py::test_features_ignore_g0_columns
+  C:\Users\diego.abreu\Documents\Desenvolvimento\BlackHoleRepeaters\quantum-repeater-attacks\tests\framework\test_labels_features.py:237: UserWarning: G1 rows delayed by more than the window width fall in no event-time window; consider time_basis='available'
+    base = window_features(g1, windows)
+
+tests/framework/test_labels_features.py::test_features_ignore_g0_columns
+  C:\Users\diego.abreu\Documents\Desenvolvimento\BlackHoleRepeaters\quantum-repeater-attacks\tests\framework\test_labels_features.py:241: UserWarning: G1 rows delayed by more than the window width fall in no event-time window; consider time_basis='available'
+    pd.testing.assert_frame_equal(base, window_features(poisoned, windows))
+
+tests/framework/test_labels_features.py::test_features_extra_columns_and_determinism
+  C:\Users\diego.abreu\Documents\Desenvolvimento\BlackHoleRepeaters\quantum-repeater-attacks\tests\framework\test_labels_features.py:250: UserWarning: G1 rows delayed by more than the window width fall in no event-time window; consider time_basis='available'
+    f = window_features(g1, windows, extra_columns=["latency_ps"])
+
+tests/framework/test_labels_features.py::test_features_extra_columns_and_determinism
+  C:\Users\diego.abreu\Documents\Desenvolvimento\BlackHoleRepeaters\quantum-repeater-attacks\tests\framework\test_labels_features.py:252: UserWarning: G1 rows delayed by more than the window width fall in no event-time window; consider time_basis='available'
+    pd.testing.assert_frame_equal(f, window_features(g1, windows, extra_columns=["latency_ps"]))
+
+tests/framework/test_labels_features.py::test_features_extra_columns_and_determinism
+  C:\Users\diego.abreu\Documents\Desenvolvimento\BlackHoleRepeaters\quantum-repeater-attacks\tests\framework\test_labels_features.py:254: UserWarning: G1 rows delayed by more than the window width fall in no event-time window; consider time_basis='available'
+    pd.testing.assert_frame_equal(f, window_features(shuffled, windows, extra_columns=["latency_ps"]))
+
+tests/framework/test_labels_features.py::test_failure_rate_is_found_by_threshold_baseline
+  C:\Users\diego.abreu\Documents\Desenvolvimento\BlackHoleRepeaters\quantum-repeater-attacks\tests\framework\test_labels_features.py:288: UserWarning: G1 rows delayed by more than the window width fall in no event-time window; consider time_basis='available'
+    f = window_features(g1, make_windows(2000, 1000, 1000))
+
+tests/test_black_hole_attack.py: 10 warnings
+  C:\Users\diego.abreu\Documents\Desenvolvimento\BlackHoleRepeaters\quantum-repeater-attacks\.venv\Lib\site-packages\pandas\core\internals\blocks.py:354: DeprecationWarning: Bitwise inversion '~' on bool is deprecated and will be removed in Python 3.16. This returns the bitwise inversion of the underlying int object and is usually not what you expect from negating a bool. Use the 'not' operator for boolean negation or ~int(x) if you really want the bitwise inversion of the underlying int.
+    result = func(self.values, **kwargs)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html

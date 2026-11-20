@@ -1,0 +1,6 @@
+set,runs,designated,measured,two_results_same_basis,parity_items_replayed,items_not_at_later_arrival
+calib_b20,60,7245,5837,5837,5837,0
+calib_b50,60,17934,14515,14515,14515,0
+test_op_diag_monitor,80,9856,7541,7541,1935,0
+test_op_b50_monitor,20,6028,4839,4839,4839,0
+test_op_low_monitor,80,9856,8152,8152,2014,0

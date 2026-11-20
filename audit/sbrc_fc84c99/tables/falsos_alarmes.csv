@@ -1,0 +1,67 @@
+fonte,group,view,calib_h,calib_meta_alarmes,calib_alarmes,calib_taxa,teste_h,teste_alarmes,teste_taxa,ic95_lo,ic95_hi,acima_1_por_h,ic_exclui_1,regras_inocentes,execucoes,execucoes_com_regra_inocente
+replay monitor (subidas da união),ba|pfail0.00|share0.0833_uniform,e2e,4.9927777777777775,4.0,4.0,0.8011572271058196,1.645,1.0,0.60790273556231,0.01539076473209111,3.387017258929421,False,False,,,
+replay monitor (subidas da união),ba|pfail0.00|share0.0833_uniform,full,4.9927777777777775,4.0,4.0,0.8011572271058196,1.645,0.0,0.0,0.0,2.242479911315462,False,False,,,
+replay monitor (subidas da união),ba|pfail0.00|share0.0833_uniform,norep,4.9927777777777775,4.0,4.0,0.8011572271058196,1.645,0.0,0.0,0.0,2.242479911315462,False,False,,,
+replay monitor (subidas da união),ba|pfail0.00|share0.0833_uniform,qnt,4.9927777777777775,4.0,4.0,0.8011572271058196,1.645,1.0,0.60790273556231,0.01539076473209111,3.387017258929421,False,False,,,
+replay monitor (subidas da união),ba|pfail0.00|share0.0833_uniform,rep,4.9927777777777775,4.0,0.0,0.0,1.645,0.0,0.0,0.0,2.242479911315462,False,False,,,
+replay monitor (subidas da união),ba|pfail0.00|share0.3333_via_attacker,e2e,4.9927777777777775,4.0,4.0,0.8011572271058196,1.645,2.0,1.21580547112462,0.14723968300544982,4.391907396792681,True,False,,,
+replay monitor (subidas da união),ba|pfail0.00|share0.3333_via_attacker,full,4.9927777777777775,4.0,4.0,0.8011572271058196,1.645,3.0,1.8237082066869301,0.3760924759243777,5.32964928251813,True,False,,,
+replay monitor (subidas da união),ba|pfail0.00|share0.3333_via_attacker,norep,4.9927777777777775,4.0,4.0,0.8011572271058196,1.645,3.0,1.8237082066869301,0.3760924759243777,5.32964928251813,True,False,,,
+replay monitor (subidas da união),ba|pfail0.00|share0.3333_via_attacker,qnt,4.9927777777777775,4.0,4.0,0.8011572271058196,1.645,1.0,0.60790273556231,0.01539076473209111,3.387017258929421,False,False,,,
+replay monitor (subidas da união),ba|pfail0.00|share0.3333_via_attacker,rep,4.9927777777777775,4.0,0.0,0.0,1.645,0.0,0.0,0.0,2.242479911315462,False,False,,,
+replay monitor (subidas da união),ba|pfail0.10|share0.0833_uniform,e2e,4.9927777777777775,4.0,4.0,0.8011572271058196,1.645,2.0,1.21580547112462,0.14723968300544982,4.391907396792681,True,False,,,
+replay monitor (subidas da união),ba|pfail0.10|share0.0833_uniform,full,4.9927777777777775,4.0,3.0,0.6008679203293646,1.645,1.0,0.60790273556231,0.01539076473209111,3.387017258929421,False,False,,,
+replay monitor (subidas da união),ba|pfail0.10|share0.0833_uniform,norep,4.9927777777777775,4.0,4.0,0.8011572271058196,1.645,1.0,0.60790273556231,0.01539076473209111,3.387017258929421,False,False,,,
+replay monitor (subidas da união),ba|pfail0.10|share0.0833_uniform,qnt,4.9927777777777775,4.0,4.0,0.8011572271058196,1.645,1.0,0.60790273556231,0.01539076473209111,3.387017258929421,False,False,,,
+replay monitor (subidas da união),ba|pfail0.10|share0.0833_uniform,rep,4.9927777777777775,4.0,4.0,0.8011572271058196,1.645,0.0,0.0,0.0,2.242479911315462,False,False,,,
+replay monitor (subidas da união),ba|pfail0.10|share0.3333_via_attacker,e2e,4.9927777777777775,4.0,4.0,0.8011572271058196,1.645,1.0,0.60790273556231,0.01539076473209111,3.387017258929421,False,False,,,
+replay monitor (subidas da união),ba|pfail0.10|share0.3333_via_attacker,full,4.9927777777777775,4.0,3.0,0.6008679203293646,1.645,0.0,0.0,0.0,2.242479911315462,False,False,,,
+replay monitor (subidas da união),ba|pfail0.10|share0.3333_via_attacker,norep,4.9927777777777775,4.0,4.0,0.8011572271058196,1.645,3.0,1.8237082066869301,0.3760924759243777,5.32964928251813,True,False,,,
+replay monitor (subidas da união),ba|pfail0.10|share0.3333_via_attacker,qnt,4.9927777777777775,4.0,4.0,0.8011572271058196,1.645,2.0,1.21580547112462,0.14723968300544982,4.391907396792681,True,False,,,
+replay monitor (subidas da união),ba|pfail0.10|share0.3333_via_attacker,rep,4.9927777777777775,4.0,4.0,0.8011572271058196,1.645,5.0,3.03951367781155,0.9869218177011676,7.093210990469708,True,False,,,
+replay monitor (subidas da união),ba|pfail0.20|share0.0833_uniform,e2e,4.9927777777777775,4.0,4.0,0.8011572271058196,1.645,0.0,0.0,0.0,2.242479911315462,False,False,,,
+replay monitor (subidas da união),ba|pfail0.20|share0.0833_uniform,full,4.9927777777777775,4.0,3.0,0.6008679203293646,1.645,0.0,0.0,0.0,2.242479911315462,False,False,,,
+replay monitor (subidas da união),ba|pfail0.20|share0.0833_uniform,norep,4.9927777777777775,4.0,4.0,0.8011572271058196,1.645,0.0,0.0,0.0,2.242479911315462,False,False,,,
+replay monitor (subidas da união),ba|pfail0.20|share0.0833_uniform,qnt,4.9927777777777775,4.0,4.0,0.8011572271058196,1.645,0.0,0.0,0.0,2.242479911315462,False,False,,,
+replay monitor (subidas da união),ba|pfail0.20|share0.0833_uniform,rep,4.9927777777777775,4.0,4.0,0.8011572271058196,1.645,1.0,0.60790273556231,0.01539076473209111,3.387017258929421,False,False,,,
+replay monitor (subidas da união),ba|pfail0.20|share0.3333_via_attacker,e2e,4.9927777777777775,4.0,4.0,0.8011572271058196,1.645,1.0,0.60790273556231,0.01539076473209111,3.387017258929421,False,False,,,
+replay monitor (subidas da união),ba|pfail0.20|share0.3333_via_attacker,full,4.9927777777777775,4.0,3.0,0.6008679203293646,1.645,3.0,1.8237082066869301,0.3760924759243777,5.32964928251813,True,False,,,
+replay monitor (subidas da união),ba|pfail0.20|share0.3333_via_attacker,norep,4.9927777777777775,4.0,4.0,0.8011572271058196,1.645,1.0,0.60790273556231,0.01539076473209111,3.387017258929421,False,False,,,
+replay monitor (subidas da união),ba|pfail0.20|share0.3333_via_attacker,qnt,4.9927777777777775,4.0,4.0,0.8011572271058196,1.645,0.0,0.0,0.0,2.242479911315462,False,False,,,
+replay monitor (subidas da união),ba|pfail0.20|share0.3333_via_attacker,rep,4.9927777777777775,4.0,4.0,0.8011572271058196,1.645,2.0,1.21580547112462,0.14723968300544982,4.391907396792681,True,False,,,
+replay monitor (subidas da união),ba|pfail0.30|share0.0833_uniform,e2e,4.9927777777777775,4.0,4.0,0.8011572271058196,1.645,0.0,0.0,0.0,2.242479911315462,False,False,,,
+replay monitor (subidas da união),ba|pfail0.30|share0.0833_uniform,full,4.9927777777777775,4.0,2.0,0.4005786135529098,1.645,2.0,1.21580547112462,0.14723968300544982,4.391907396792681,True,False,,,
+replay monitor (subidas da união),ba|pfail0.30|share0.0833_uniform,norep,4.9927777777777775,4.0,4.0,0.8011572271058196,1.645,2.0,1.21580547112462,0.14723968300544982,4.391907396792681,True,False,,,
+replay monitor (subidas da união),ba|pfail0.30|share0.0833_uniform,qnt,4.9927777777777775,4.0,4.0,0.8011572271058196,1.645,2.0,1.21580547112462,0.14723968300544982,4.391907396792681,True,False,,,
+replay monitor (subidas da união),ba|pfail0.30|share0.0833_uniform,rep,4.9927777777777775,4.0,4.0,0.8011572271058196,1.645,0.0,0.0,0.0,2.242479911315462,False,False,,,
+replay monitor (subidas da união),ba|pfail0.30|share0.3333_via_attacker,e2e,4.9927777777777775,4.0,4.0,0.8011572271058196,1.645,1.0,0.60790273556231,0.01539076473209111,3.387017258929421,False,False,,,
+replay monitor (subidas da união),ba|pfail0.30|share0.3333_via_attacker,full,4.9927777777777775,4.0,3.0,0.6008679203293646,1.645,0.0,0.0,0.0,2.242479911315462,False,False,,,
+replay monitor (subidas da união),ba|pfail0.30|share0.3333_via_attacker,norep,4.9927777777777775,4.0,4.0,0.8011572271058196,1.645,0.0,0.0,0.0,2.242479911315462,False,False,,,
+replay monitor (subidas da união),ba|pfail0.30|share0.3333_via_attacker,qnt,4.9927777777777775,4.0,4.0,0.8011572271058196,1.645,1.0,0.60790273556231,0.01539076473209111,3.387017258929421,False,False,,,
+replay monitor (subidas da união),ba|pfail0.30|share0.3333_via_attacker,rep,4.9927777777777775,4.0,4.0,0.8011572271058196,1.645,2.0,1.21580547112462,0.14723968300544982,4.391907396792681,True,False,,,
+replay monitor (subidas da união),r1r2|pfail0.10|share0.3333_uniform,e2e,2.4905555555555554,2.0,2.0,0.8030336828016953,0.9905555555555555,1.0,1.0095344924284912,0.025559200432822084,5.624766182664059,True,False,,,
+replay monitor (subidas da união),r1r2|pfail0.10|share0.3333_uniform,full,2.4905555555555554,2.0,0.0,0.0,0.9905555555555555,1.0,1.0095344924284912,0.025559200432822084,5.624766182664059,True,False,,,
+replay monitor (subidas da união),r1r2|pfail0.10|share0.3333_uniform,norep,2.4905555555555554,2.0,2.0,0.8030336828016953,0.9905555555555555,0.0,0.0,0.0,3.724051047338802,False,False,,,
+replay monitor (subidas da união),r1r2|pfail0.10|share0.3333_uniform,qnt,2.4905555555555554,2.0,2.0,0.8030336828016953,0.9905555555555555,0.0,0.0,0.0,3.724051047338802,False,False,,,
+replay monitor (subidas da união),r1r2|pfail0.10|share0.3333_uniform,rep,2.4905555555555554,2.0,2.0,0.8030336828016953,0.9905555555555555,2.0,2.0190689848569825,0.24451862107635275,7.293571397590089,True,False,,,
+braço com resposta (aberturas de incidente),diag|pf0.0|b0.2|nominal,full,,,,,1.6420382831447307,2.0,1.2179983990201027,0.1475052567471817,4.3998290063540315,True,False,1.0,20.0,1.0
+braço com resposta (aberturas de incidente),diag|pf0.1|b0.2|jitter,full,,,,,1.6420382831447307,0.0,0.0,0.0,2.246524634644462,False,False,0.0,20.0,0.0
+braço com resposta (aberturas de incidente),diag|pf0.1|b0.2|nominal,full,,,,,1.6420382831447307,0.0,0.0,0.0,2.246524634644462,False,False,0.0,20.0,0.0
+braço com resposta (aberturas de incidente),diag|pf0.1|b0.2|nominal,norep,,,,,1.6420382831447304,3.0,1.8269975985301543,0.3767708276026054,5.339262281359106,True,False,0.0,20.0,0.0
+braço com resposta (aberturas de incidente),diag|pf0.1|b0.5|nominal,full,,,,,1.6420382831447307,0.0,0.0,0.0,2.246524634644462,False,False,0.0,20.0,0.0
+braço com resposta (aberturas de incidente),diag|pf0.2|b0.2|nominal,full,,,,,1.6420382831447304,3.0,1.8269975985301543,0.3767708276026054,5.339262281359106,True,False,3.0,20.0,3.0
+braço com resposta (aberturas de incidente),diag|pf0.3|b0.2|nominal,full,,,,,1.6420382831447307,0.0,0.0,0.0,2.246524634644462,False,False,0.0,20.0,0.0
+braço com resposta (aberturas de incidente),low|pf0.0|b0.2|nominal,full,,,,,1.6420382831447307,0.0,0.0,0.0,2.246524634644462,False,False,0.0,20.0,0.0
+braço com resposta (aberturas de incidente),low|pf0.1|b0.2|nominal,full,,,,,1.6420382831447307,1.0,0.6089991995100513,0.015418524795781721,3.393126365037257,False,False,1.0,20.0,1.0
+braço com resposta (aberturas de incidente),low|pf0.2|b0.2|nominal,full,,,,,1.6420382831447304,0.0,0.0,0.0,2.2465246346444623,False,False,0.0,20.0,0.0
+braço com resposta (aberturas de incidente),low|pf0.3|b0.2|nominal,full,,,,,1.6420382831447307,2.0,1.2179983990201027,0.1475052567471817,4.3998290063540315,True,False,2.0,20.0,2.0
+braço com resposta (aberturas de incidente),r1r2|pf0.1|b0.2|nominal,full,,,,,0.9889489521227072,1.0,1.0111745382343271,0.025600722797619675,5.63390393303898,True,False,1.0,12.0,1.0
+monitor limpo: regras hipotéticas (reinício da referência),diag|pf0.0,full,,,,,,,,,,,,1.0,20.0,1.0
+monitor limpo: regras hipotéticas (reinício da referência),diag|pf0.1,full,,,,,,,,,,,,0.0,20.0,0.0
+monitor limpo: regras hipotéticas (reinício da referência),diag|pf0.2,full,,,,,,,,,,,,3.0,20.0,3.0
+monitor limpo: regras hipotéticas (reinício da referência),diag|pf0.3,full,,,,,,,,,,,,0.0,20.0,0.0
+monitor limpo: regras hipotéticas (reinício da referência),low|pf0.0,full,,,,,,,,,,,,0.0,20.0,0.0
+monitor limpo: regras hipotéticas (reinício da referência),low|pf0.1,full,,,,,,,,,,,,1.0,20.0,1.0
+monitor limpo: regras hipotéticas (reinício da referência),low|pf0.2,full,,,,,,,,,,,,0.0,20.0,0.0
+monitor limpo: regras hipotéticas (reinício da referência),low|pf0.3,full,,,,,,,,,,,,2.0,20.0,2.0
+monitor limpo: regras hipotéticas (reinício da referência),r1r2|pf0.1,full,,,,,,,,,,,,1.0,12.0,1.0

@@ -1,0 +1,44 @@
+\documentclass[12pt]{article}
+
+\usepackage{sbc-template}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{graphicx,url}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+% hyperref não é carregado: o sbc-template.sty de 2017 altera internos do hyperref que a versão atual não tem
+
+% Todo número de resultado é uma macro gerada a partir dos resultados versionados
+% (scripts/sbrc/paper_numbers.py -> generated/numbers.tex); \res{chave} imprime ??chave se faltar.
+\input{generated/numbers}
+
+\sloppy
+
+\title{Detecção, Localização e Mitigação de Ataques Black Hole\\ em Redes de Repetidores Quânticos}
+
+% Versão para revisão: autoria a confirmar pelos autores (o edital do SBRC 2027 não trata de anonimato).
+\author{Autores omitidos para revisão}
+\address{Afiliação omitida para revisão}
+
+\begin{document}
+
+\maketitle
+
+\input{sections/abstract}
+\input{sections/intro}
+\input{sections/background}
+\input{sections/threat}
+\input{sections/control}
+\input{sections/method}
+\input{sections/results}
+\input{sections/discussion}
+
+\bibliographystyle{sbc}
+\bibliography{references}
+
+\end{document}

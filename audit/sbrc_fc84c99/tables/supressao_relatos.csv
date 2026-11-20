@@ -1,0 +1,10 @@
+exposure,report_policy,mode,N,relatos_sucesso_atacante_alvo,relatos_falha_atacante_alvo,relatos_suprimidos,acoes
+diag,honest,monitor,20,470,2925,0,2568
+diag,honest,oracle,3,12,41,0,38
+diag,honest,respond,40,27,760,0,686
+diag,suppress,monitor,20,470,357,2568,2568
+diag,suppress,respond,20,12,48,426,426
+r1r2,honest,monitor,36,1164,3819,0,3325
+r1r2,honest,respond,60,537,2198,0,1921
+r1r2,suppress,monitor,24,676,331,2325,2325
+r1r2,suppress,respond,48,703,417,3072,3072

@@ -1,0 +1,35 @@
+\section{Modelo de ameaça, rede e perfil físico}\label{sec:threat}
+
+\textbf{Atacante.} Um repetidor com controle total do próprio equipamento clássico e do seu procedimento de swap, sem ações físicas novas sobre fibras ou outros nós. No \emph{abort}, não executa a BSM e anuncia falha (os pares são consumidos); na \emph{operação com sucesso anunciado} (\emph{op}), mede $Z\otimes Z$ em vez da BSM e anuncia sucesso, entregando um par sem correlação em $X$ e $Y$. \emph{Com alvo}, só são elegíveis os swaps de reservas de uma origem escolhida; \emph{sem alvo}, todos os swaps do nó. A política maliciosa fica ativa de $t_\mathrm{on}$ a $t_\mathrm{off}$ (programados), com ou sem resposta da rede. Mensagens autenticadas identificam o emissor, mas o atacante pode mentir sobre o próprio swap; como sensibilidade, ele omite os relatos dos swaps que sabotou. Extremos, controlador e registro de caminho do RSVP são confiáveis (premissas).
+
+\textbf{Controles benignos.} Uma falha intermitente de swap (\emph{benign\_avail}) e um canal despolarizante de dois qubits antes da BSM (\emph{benign\_integ}) no mesmo nó e cronograma, sem seletividade, com probabilidade igual à intensidade do ataque vezes a fração dos swaps planejados no nó que pertencem à origem-alvo. A probabilidade iguala os swaps afetados esperados na primeira tentativa de cada requisição planejada; observadas, as ações dos controles foram \res{match/low/bavail/min}--\res{match/low/bavail/max} das do ataque com alvo. A mesma razão define o ataque \emph{sem alvo equiparado} (U$^=$; \res{match/low/ueq/min}--\res{match/low/ueq/max}).
+
+\textbf{Rede.} Simulamos no SeQUeNCe~1.3.1 com formalismo de matriz densidade: geração anunciada Barrett--Kok~\cite{barrett2005efficient} (gerador rápido calibrado contra o fotônico), swap por circuito sobre o estado conjunto, correções de Pauli no extremo, sinalização causal (cada notícia leva saltos$\times L/c$ para chegar), reservas RSVP com até 4 memórias por nó e tráfego Poisson de 2~requisições/s (600 requisições, $\approx$\,300~s; janela de 1~s; orçamento de 2 falhas de swap por requisição). A topologia principal é a família Barabási--Albert BA(12,\,2), uma instância por semente; no piloto, ela e a grade 3$\times$4 tiveram diversidade e carga comparáveis (\res{pilot/alt/ba} e \res{pilot/alt/grid} dos pares que cruzam o atacante têm alternativa que o evita), e a BA custou \res{pilot/costratio} vezes menos por cenário. O caso R1/R2 (Figura~\ref{fig:r1r2}) é controlado: a origem S só alcança seus destinos por R1 e R2 nas rotas mínimas, e com atacante em H não há rota alternativa.
+
+\textbf{Perfil NV.} Usamos o perfil fenomenológico \texttt{nv\_phenom\_v2} (Tabela~\ref{tab:nv}), com quatro níveis de falha honesta de swap $p_f\in\{0;\,0{,}1;\,0{,}2;\,0{,}3\}$ por tentativa; $p_f=0$ é o controle determinístico. A moeda de falha honesta é sorteada antes do efeito da decisão do atacante, que só age em swaps que teriam sucesso; falha de geração, expiração de memória (\emph{cutoff} de 50~ms), degradação dos pares e decisão maliciosa são mecanismos separados. Numa cadeia curta, o perfil é otimista em taxa e fidelidade de enlace e compatível no ruído de memória por tentativa (Tabela~\ref{tab:nv}); mantemos o rótulo ``fenomenológico''.
+
+\begin{table}[t]
+\centering
+\caption{Perfil NV: parâmetros (fonte; classe H = medida de hardware, M = modelo/projeção, S = hipótese) e cadeia curta simulada vs.\ experimentos de três nós.}\label{tab:nv}
+\footnotesize
+\begin{tabular}{@{}p{5.5cm}p{3.0cm}p{5.5cm}@{}}
+\toprule
+parâmetro & valor simulado & fonte / classe \\
+\midrule
+fidelidade do par anunciado & 0,92 & \cite{hensen2015loophole} / H, fora de contexto \\
+emissão$\cdot$coleta$\cdot$conversão; detecção & 0,068; 0,8 & \cite{rozpedek2019nearterm} / M \\
+porta $F_g$; leitura $F_m$; transferência (nós internos) & 0,98; 0,95; $F_g^2$ & \cite{rozpedek2019nearterm} / M; M; S \\
+ruído da memória por tentativa $a_0$, $b_0$ & 1/2000, 1/5000 & \cite{rozpedek2019nearterm} / M \\
+ruído por tempo $a_1$, $b_1$; \emph{cutoff} & 1/3~s$^{-1}$; 50~ms & \cite{rozpedek2019nearterm} / M; S \\
+enlace; atenuação; interfaces ópticas/nó & 2~km; 0,2~dB/km; 1 & S \\
+falha honesta de swap $p_f$ & 0; 0,1; 0,2; 0,3 & sensibilidade / S \\
+\midrule
+grandeza (cadeia curta) & simulado & experimento \\
+\midrule
+fidelidade de enlace & \res{nv/link_F} (= entrada) & 0,81--0,82~\cite{pompili2021multinode} \\
+taxa de geração elementar & \res{nv/rate} & 9 e 7~Hz~\cite{pompili2021multinode} \\
+fidelidade após um swap (média) & \res{nv/swap_F} & 0,551(13); $\approx$0,61~\cite{pompili2021multinode,hermans2022teleport} \\
+memória: $N_{1/e}$ (tentativas) & $1/a_0=2000$ (entrada); $X/Y$: $\approx$1430 & 1843(32); $\approx$5300~\cite{pompili2021multinode,hermans2022teleport} \\
+\bottomrule
+\end{tabular}
+\end{table}

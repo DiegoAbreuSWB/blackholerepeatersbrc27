@@ -1,0 +1,9 @@
+kind,exposure,execucoes,com_alarme,alarme_antes_t_on,alarme_antes_1a_acao
+attack,diag,280,157,6,6.0
+attack,low,480,146,0,8.0
+attack,r1r2,216,161,14,14.0
+benign,diag,160,93,6,
+benign,low,160,30,0,
+none,diag,140,8,3,
+none,low,80,3,0,
+none,r1r2,12,1,1,
